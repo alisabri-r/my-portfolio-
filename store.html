@@ -708,6 +708,13 @@
             <span id="ppm-stock" class="px-2.5 py-1 rounded-[6px] text-xs font-extrabold"></span>
           </div>
           <p id="ppm-desc" class="text-sm text-[var(--color-muted)] leading-relaxed"></p>
+          <div id="ppm-rent-box" class="hidden p-3 rounded-[10px] bg-[var(--color-accent-soft)]/45 border border-[var(--color-accent)]/40 space-y-1.5 text-xs">
+            <div class="flex items-center justify-between font-extrabold text-[var(--color-accent-text)]">
+              <span id="ppm-rent-badge">متاح للإيجار بالساعة</span>
+              <span id="ppm-rent-rate" dir="ltr"></span>
+            </div>
+            <p id="ppm-rent-terms" class="text-[11px] text-[var(--color-text)] leading-relaxed"></p>
+          </div>
         </div>
 
         <div class="pt-4 border-t border-[var(--color-border)] space-y-4">
@@ -752,8 +759,33 @@
           </div>
           <div class="flex items-center gap-1.5 shrink-0 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[8px] p-1">
             <button type="button" onclick="adjustCheckoutQty(-1)" class="w-7 h-7 rounded bg-[var(--color-bg)] font-black text-sm flex items-center justify-center">-</button>
-            <span id="chk-qty-val" class="w-6 text-center font-heading font-extrabold text-xs">1</span>
+            <span id="chk-qty-val" class="min-w-[28px] px-1 text-center font-heading font-extrabold text-xs">1</span>
             <button type="button" onclick="adjustCheckoutQty(1)" class="w-7 h-7 rounded bg-[var(--color-bg)] font-black text-sm flex items-center justify-center">+</button>
+          </div>
+        </div>
+
+        <!-- خيارات الإيجار (المدة بالساعات، تاريخ البدء، التأمين، وشروط السلامة) -->
+        <div id="chk-rent-section" class="hidden p-3.5 rounded-[10px] bg-[var(--color-accent-soft)]/35 border border-[var(--color-accent)]/40 space-y-3 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="chk-rent-presets-lbl" class="font-extrabold text-[var(--color-text)]">اختيار سريع لمدة الإيجار:</span>
+            <span id="chk-rent-limits" class="text-[11px] font-bold text-[var(--color-muted)]"></span>
+          </div>
+          <div id="chk-rent-presets" class="flex flex-wrap gap-1.5"></div>
+          <div>
+            <label id="chk-rent-start-lbl" class="block text-[11px] font-bold text-[var(--color-muted)] mb-1">تاريخ ووقت بدء الإيجار المطلوب</label>
+            <input type="datetime-local" id="chk-rent-start" dir="ltr" class="form-field-input w-full px-3 py-2 text-xs font-bold" />
+          </div>
+          <div id="chk-rent-deposit-row" class="hidden flex items-center justify-between px-3 py-2 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)] text-[11px] font-bold">
+            <span id="chk-rent-deposit-lbl">تأمين مسترد (يُدفع عند الاستلام):</span>
+            <span id="chk-rent-deposit-val" dir="ltr" class="text-[var(--color-accent-text)] font-extrabold"></span>
+          </div>
+          <div class="p-3 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)] space-y-2">
+            <strong id="chk-rent-terms-title" class="block text-[11px] text-[var(--color-primary)]">شروط الإيجار والسلامة:</strong>
+            <p id="chk-rent-terms-text" class="text-[11px] text-[var(--color-muted)] leading-relaxed"></p>
+            <label class="flex items-start gap-2 pt-1 cursor-pointer">
+              <input type="checkbox" id="chk-rent-agree" class="mt-0.5 w-4 h-4 accent-[var(--color-primary)] shrink-0" />
+              <span id="chk-rent-agree-lbl" class="text-[11px] font-extrabold text-[var(--color-text)]">أوافق على شروط الإيجار وتعليمات السلامة</span>
+            </label>
           </div>
         </div>
 
@@ -1369,9 +1401,17 @@
             id: 'prod2',
             nameAr: 'عدسة بورتريه 85mm f/1.4 احترافية',
             nameEn: '85mm f/1.4 Pro Portrait Lens',
-            descAr: 'عدسة بورتريه فائقة الحدة بفتحة واسعة لعزل مثالي للخلفية، استخدام استوديو نظيف جداً.',
-            descEn: 'Ultra-sharp portrait prime lens with creamy bokeh, clean studio-only condition.',
+            descAr: 'عدسة بورتريه فائقة الحدة بفتحة واسعة لعزل مثالي للخلفية، متاحة للبيع أو الإيجار بالساعة.',
+            descEn: 'Ultra-sharp portrait prime lens with creamy bokeh, available for sale or hourly rental.',
             price: '890',
+            forSale: true,
+            forRent: true,
+            rentRatePerHour: '15',
+            rentMinHours: 4,
+            rentMaxHours: 72,
+            rentDeposit: '100',
+            rentTermsAr: 'يشترط إبراز الهوية الوطنية، ودفع مبلغ التأمين المسترد، والالتزام بتعليمات السلامة وحماية العدسة من الصدمات والماء.',
+            rentTermsEn: 'Valid ID and refundable security deposit required. Follow safety guidelines and protect the lens from impact or moisture.',
             categoryAr: 'معدات تصوير',
             categoryEn: 'Camera Gear',
             conditionAr: 'مستعمل بحالة ممتازة',
@@ -1778,18 +1818,30 @@
             </div>
 
             <div class="px-5 pb-5 pt-3 border-t border-[var(--color-border)] space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <span dir="ltr" class="font-heading text-xl font-black text-[var(--color-text)]">${escapeHTML(prod.price)} <span class="text-sm text-[var(--color-primary)]">${escapeHTML(curr)}</span></span>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                ${prod.forSale !== false ? `
+                  <span dir="ltr" class="font-heading text-xl font-black text-[var(--color-text)]">${escapeHTML(prod.price)} <span class="text-sm text-[var(--color-primary)]">${escapeHTML(curr)}</span></span>
+                ` : ''}
+                ${prod.forRent && prod.rentRatePerHour ? `
+                  <span dir="ltr" class="px-2.5 py-1 rounded-[6px] bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] font-heading text-xs font-extrabold">${escapeHTML(prod.rentRatePerHour)} ${escapeHTML(curr)} / ${isEn ? 'hr' : 'ساعة'}</span>
+                ` : ''}
               </div>
               ${inStock ? `
-                <div class="flex flex-wrap items-center gap-2">
-                  <button type="button" onclick="openDirectCheckout('${prod.id}')" class="flex-1 site-btn-sm site-btn-primary inline-flex items-center justify-center gap-1.5 font-extrabold shadow-sm">
-                    <i data-lucide="shopping-cart" class="w-4 h-4"></i>
-                    <span>${isEn ? 'Buy Now' : 'شراء مباشر'}</span>
-                  </button>
-                  <a href="${waUrl}" target="_blank" rel="noopener noreferrer" title="${isEn ? 'Order via WhatsApp' : 'طلب عبر واتساب'}" class="site-btn-sm bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-emerald-500 text-emerald-500 inline-flex items-center justify-center gap-1.5 font-extrabold">
-                    <i data-lucide="message-circle" class="w-4 h-4"></i>
-                    <span>${isEn ? 'WhatsApp' : 'واتساب'}</span>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  ${prod.forSale !== false ? `
+                    <button type="button" onclick="openDirectCheckout('${prod.id}', 'sale')" class="flex-1 site-btn-sm site-btn-primary inline-flex items-center justify-center gap-1 font-extrabold shadow-sm">
+                      <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
+                      <span>${isEn ? 'Buy' : 'شراء'}</span>
+                    </button>
+                  ` : ''}
+                  ${prod.forRent && prod.rentRatePerHour ? `
+                    <button type="button" onclick="openDirectCheckout('${prod.id}', 'rent')" class="flex-1 site-btn-sm site-btn-accent inline-flex items-center justify-center gap-1 font-extrabold shadow-sm">
+                      <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                      <span>${isEn ? 'Rent' : 'إيجار'}</span>
+                    </button>
+                  ` : ''}
+                  <a href="${waUrl}" target="_blank" rel="noopener noreferrer" title="${isEn ? 'Order via WhatsApp' : 'طلب عبر واتساب'}" class="site-btn-sm bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-emerald-500 text-emerald-500 inline-flex items-center justify-center gap-1 font-extrabold">
+                    <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
                   </a>
                 </div>
               ` : `
@@ -1861,24 +1913,40 @@
       stockEl.textContent = inStock ? (isEn ? 'Available' : 'متوفر') : (isEn ? 'Out of Stock' : 'نفدت الكمية');
       stockEl.className = `px-2.5 py-1 rounded-[6px] text-xs font-extrabold ${inStock ? 'bg-emerald-500/15 text-emerald-500' : 'bg-[var(--color-danger-soft)] text-[var(--color-danger)]'}`;
 
-      document.getElementById('ppm-price').textContent = `${prod.price} ${curr}`;
+      const rentBox = document.getElementById('ppm-rent-box');
+      if (prod.forRent && prod.rentRatePerHour) {
+        rentBox.classList.remove('hidden');
+        document.getElementById('ppm-rent-badge').textContent = isEn ? 'Available for Hourly Rental' : 'متاح للإيجار بالساعة';
+        document.getElementById('ppm-rent-rate').textContent = `${prod.rentRatePerHour} ${curr} / ${isEn ? 'hr' : 'ساعة'}`;
+        document.getElementById('ppm-rent-terms').textContent = isEn ? (prod.rentTermsEn || '') : (prod.rentTermsAr || '');
+      } else {
+        rentBox.classList.add('hidden');
+      }
+
+      document.getElementById('ppm-price').textContent = prod.forSale !== false ? `${prod.price} ${curr}` : `${prod.rentRatePerHour || 0} ${curr}/${isEn ? 'hr' : 'س'}`;
       document.getElementById('ppm-wa-wrap').innerHTML = inStock
-        ? `<div class="flex flex-col sm:flex-row gap-2"><button type="button" onclick="closeProductPreview();openDirectCheckout('${prod.id}')" class="flex-1 site-btn site-btn-primary inline-flex items-center justify-center gap-2 font-heading font-extrabold shadow-md"><i data-lucide="shopping-cart" class="w-4 h-4"></i><span>${isEn ? 'Buy Now' : 'شراء مباشر'}</span></button><a href="${buildWhatsAppOrderUrl(prod)}" target="_blank" rel="noopener noreferrer" class="flex-1 site-btn bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-emerald-500 text-emerald-500 inline-flex items-center justify-center gap-2 font-heading font-extrabold"><i data-lucide="message-circle" class="w-4 h-4"></i><span>${isEn ? 'WhatsApp' : 'طلب عبر واتساب'}</span></a></div>`
+        ? `<div class="flex flex-wrap gap-2">${prod.forSale !== false ? `<button type="button" onclick="closeProductPreview();openDirectCheckout('${prod.id}', 'sale')" class="flex-1 site-btn site-btn-primary inline-flex items-center justify-center gap-2 font-heading font-extrabold shadow-md"><i data-lucide="shopping-cart" class="w-4 h-4"></i><span>${isEn ? 'Buy Now' : 'شراء مباشر'}</span></button>` : ''}${prod.forRent && prod.rentRatePerHour ? `<button type="button" onclick="closeProductPreview();openDirectCheckout('${prod.id}', 'rent')" class="flex-1 site-btn site-btn-accent inline-flex items-center justify-center gap-2 font-heading font-extrabold shadow-md"><i data-lucide="clock" class="w-4 h-4"></i><span>${isEn ? 'Rent Now' : 'حجز إيجار'}</span></button>` : ''}<a href="${buildWhatsAppOrderUrl(prod)}" target="_blank" rel="noopener noreferrer" class="site-btn bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-emerald-500 text-emerald-500 inline-flex items-center justify-center gap-2 font-heading font-extrabold"><i data-lucide="message-circle" class="w-4 h-4"></i></a></div>`
         : `<div class="w-full py-3 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)] text-center text-xs font-bold text-[var(--color-muted)]">${isEn ? 'Currently Out of Stock' : 'نفدت الكمية حالياً'}</div>`;
     }
 
 
-    // ==================== الشراء المباشر وطرق الدفع وإرسال الطلب ====================
+    // ==================== الشراء المباشر والإيجار وطرق الدفع وإرسال الطلب ====================
     let checkoutProd = null;
+    let checkoutMode = 'sale';
     let checkoutQty = 1;
     let selectedPaymentMethodId = null;
 
-    function openDirectCheckout(prodId) {
+    function openDirectCheckout(prodId, mode = 'sale') {
       const products = (appState.store && appState.store.products) || [];
       const prod = products.find(p => p.id === prodId);
       if (!prod) return;
       checkoutProd = prod;
-      checkoutQty = 1;
+      checkoutMode = mode === 'rent' ? 'rent' : 'sale';
+      const isRent = checkoutMode === 'rent';
+      const minH = parseInt(prod.rentMinHours, 10) || 1;
+      const maxH = parseInt(prod.rentMaxHours, 10) || 72;
+      checkoutQty = isRent ? minH : 1;
+
       const isEn = currentLang === 'en';
       const curr = (appState.store && appState.store.currency) || '$';
       const imgs = (prod.images && prod.images.length > 0) ? prod.images.map(normalizeMediaPath) : ['https://placehold.co/300x300/172222/45B0AA?text=Product'];
@@ -1887,18 +1955,56 @@
       document.getElementById('chk-success-view').classList.add('hidden');
       document.getElementById('chk-form').reset();
 
-      document.getElementById('chk-modal-title').textContent = isEn ? 'Direct Checkout' : 'إتمام الشراء المباشر';
-      document.getElementById('chk-modal-sub').textContent = isEn ? 'Select a payment method and enter your details' : 'اختر طريقة الدفع وأدخل بياناتك لتأكيد الطلب';
+      document.getElementById('chk-modal-title').textContent = isRent
+        ? (isEn ? 'Equipment Rental Booking' : 'حجز إيجار بالساعة')
+        : (isEn ? 'Direct Checkout' : 'إتمام الشراء المباشر');
+      document.getElementById('chk-modal-sub').textContent = isRent
+        ? (isEn ? 'Choose rental hours, review safety terms, and confirm' : 'حدد مدة الإيجار بالساعات ووافق على شروط السلامة لتأكيد الحجز')
+        : (isEn ? 'Select a payment method and enter your details' : 'اختر طريقة الدفع وأدخل بياناتك لتأكيد الطلب');
       document.getElementById('chk-lbl-name').textContent = isEn ? 'Full Name *' : 'الاسم الكامل *';
       document.getElementById('chk-lbl-phone').textContent = isEn ? 'Phone / WhatsApp *' : 'رقم الهاتف / واتساب *';
       document.getElementById('chk-lbl-pm').textContent = isEn ? 'Payment Method' : 'طريقة الدفع';
       document.getElementById('chk-lbl-notes').textContent = isEn ? 'Notes or Transfer Reference (Optional)' : 'ملاحظات أو رقم الحوالة (اختياري)';
       document.getElementById('chk-lbl-total').textContent = isEn ? 'Total Amount' : 'الإجمالي';
-      document.getElementById('chk-submit-btn').textContent = isEn ? 'Complete Purchase' : 'تأكيد الشراء';
+      document.getElementById('chk-submit-btn').textContent = isRent
+        ? (isEn ? 'Confirm Rental' : 'تأكيد حجز الإيجار')
+        : (isEn ? 'Complete Purchase' : 'تأكيد الشراء');
 
       document.getElementById('chk-prod-img').src = imgs[0];
       document.getElementById('chk-prod-name').textContent = isEn ? (prod.nameEn || prod.nameAr) : (prod.nameAr || prod.nameEn);
-      document.getElementById('chk-unit-price').textContent = `${prod.price} ${curr}`;
+      document.getElementById('chk-unit-price').textContent = isRent
+        ? `${prod.rentRatePerHour} ${curr} / ${isEn ? 'hr' : 'ساعة'}`
+        : `${prod.price} ${curr}`;
+
+      const rentSec = document.getElementById('chk-rent-section');
+      const rentAgree = document.getElementById('chk-rent-agree');
+      if (isRent) {
+        rentSec.classList.remove('hidden');
+        rentAgree.required = true;
+        document.getElementById('chk-rent-presets-lbl').textContent = isEn ? 'Quick duration (hours):' : 'اختيار سريع لمدة الإيجار:';
+        document.getElementById('chk-rent-limits').textContent = isEn ? `Min ${minH}h • Max ${maxH}h` : `الحد الأدنى ${minH} س • الأقصى ${maxH} س`;
+        document.getElementById('chk-rent-start-lbl').textContent = isEn ? 'Requested Start Date & Time' : 'تاريخ ووقت بدء الإيجار المطلوب';
+        document.getElementById('chk-rent-terms-title').textContent = isEn ? 'Rental & Safety Terms:' : 'شروط الإيجار والسلامة:';
+        document.getElementById('chk-rent-terms-text').textContent = (isEn ? prod.rentTermsEn : prod.rentTermsAr) || (isEn ? 'Valid ID required. Handle gear safely.' : 'يشترط إبراز الهوية الوطنية والالتزام بتعليمات السلامة.');
+        document.getElementById('chk-rent-agree-lbl').textContent = isEn ? 'I agree to the rental & safety terms' : 'أوافق على شروط الإيجار وتعليمات السلامة';
+
+        const depRow = document.getElementById('chk-rent-deposit-row');
+        if (prod.rentDeposit && parseFloat(prod.rentDeposit) > 0) {
+          depRow.classList.remove('hidden');
+          document.getElementById('chk-rent-deposit-lbl').textContent = isEn ? 'Refundable Security Deposit:' : 'تأمين مسترد (يُدفع عند الاستلام):';
+          document.getElementById('chk-rent-deposit-val').textContent = `${prod.rentDeposit} ${curr}`;
+        } else {
+          depRow.classList.add('hidden');
+        }
+
+        const presets = [minH, 8, 12, 24, 48].filter((v, i, a) => v >= minH && v <= maxH && a.indexOf(v) === i);
+        document.getElementById('chk-rent-presets').innerHTML = presets.map(h => `
+          <button type="button" onclick="setRentalHours(${h})" class="px-2.5 py-1 rounded-[6px] bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-[var(--color-primary)] text-[11px] font-extrabold">${h} ${isEn ? 'hrs' : 'ساعات'}</button>
+        `).join('');
+      } else {
+        rentSec.classList.add('hidden');
+        rentAgree.required = false;
+      }
 
       const methods = ((appState.store && appState.store.paymentMethods) || FACTORY_DEFAULT_STATE.store.paymentMethods)
         .filter(m => m.enabled !== false);
@@ -1929,17 +2035,33 @@
       document.body.style.overflow = '';
     }
 
+    function setRentalHours(h) {
+      if (!checkoutProd) return;
+      const minH = parseInt(checkoutProd.rentMinHours, 10) || 1;
+      const maxH = parseInt(checkoutProd.rentMaxHours, 10) || 72;
+      checkoutQty = Math.min(maxH, Math.max(minH, h));
+      updateCheckoutTotalUI();
+    }
+
     function adjustCheckoutQty(delta) {
-      checkoutQty = Math.max(1, checkoutQty + delta);
+      if (checkoutMode === 'rent' && checkoutProd) {
+        const minH = parseInt(checkoutProd.rentMinHours, 10) || 1;
+        const maxH = parseInt(checkoutProd.rentMaxHours, 10) || 72;
+        checkoutQty = Math.min(maxH, Math.max(minH, checkoutQty + delta));
+      } else {
+        checkoutQty = Math.max(1, checkoutQty + delta);
+      }
       updateCheckoutTotalUI();
     }
 
     function updateCheckoutTotalUI() {
       if (!checkoutProd) return;
+      const isEn = currentLang === 'en';
+      const isRent = checkoutMode === 'rent';
       const curr = (appState.store && appState.store.currency) || '$';
-      const unit = parseFloat(checkoutProd.price) || 0;
+      const unit = isRent ? (parseFloat(checkoutProd.rentRatePerHour) || 0) : (parseFloat(checkoutProd.price) || 0);
       const total = Math.round(unit * checkoutQty * 100) / 100;
-      document.getElementById('chk-qty-val').textContent = checkoutQty;
+      document.getElementById('chk-qty-val').textContent = isRent ? `${checkoutQty} ${isEn ? 'h' : 'س'}` : checkoutQty;
       document.getElementById('chk-total-val').textContent = `${total} ${curr}`;
     }
 
@@ -1947,21 +2069,27 @@
       e.preventDefault();
       if (!checkoutProd) return;
       const isEn = currentLang === 'en';
+      const isRent = checkoutMode === 'rent';
       const curr = (appState.store && appState.store.currency) || '$';
-      const unit = parseFloat(checkoutProd.price) || 0;
+      const unit = isRent ? (parseFloat(checkoutProd.rentRatePerHour) || 0) : (parseFloat(checkoutProd.price) || 0);
       const total = Math.round(unit * checkoutQty * 100) / 100;
 
       const methods = (appState.store && appState.store.paymentMethods) || FACTORY_DEFAULT_STATE.store.paymentMethods;
       const pmObj = methods.find(m => m.id === selectedPaymentMethodId) || methods[0];
       const pmLabel = pmObj ? (isEn ? (pmObj.nameEn || pmObj.nameAr) : (pmObj.nameAr || pmObj.nameEn)) : 'Direct';
 
-      const orderId = 'ord_' + Date.now();
+      const orderId = (isRent ? 'rent_' : 'ord_') + Date.now();
+      const rentStart = isRent ? (document.getElementById('chk-rent-start').value || '') : '';
       const orderData = {
         id: orderId,
+        orderType: checkoutMode,
         productId: checkoutProd.id,
         productNameAr: checkoutProd.nameAr || checkoutProd.nameEn,
         productNameEn: checkoutProd.nameEn || checkoutProd.nameAr,
-        quantity: checkoutQty,
+        quantity: isRent ? 1 : checkoutQty,
+        rentHours: isRent ? checkoutQty : 0,
+        rentStart: rentStart,
+        rentDeposit: isRent ? (checkoutProd.rentDeposit || '') : '',
         unitPrice: unit,
         totalAmount: total,
         currency: curr,
@@ -1975,7 +2103,6 @@
         createdAt: new Date().toISOString()
       };
 
-      // حفظ الطلب في Firebase Realtime Database + الذاكرة المحلية
       if (firebaseDb) {
         firebaseDb.ref(`storeOrders/${orderId}`).set(orderData).catch(() => {});
       }
@@ -1984,32 +2111,38 @@
       appState.store.orders.unshift(orderData);
       try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState)); } catch (err) {}
 
-      // عرض شاشة التأكيد
       document.getElementById('chk-form').classList.add('hidden');
       document.getElementById('chk-success-view').classList.remove('hidden');
-      document.getElementById('chk-succ-title').textContent = isEn ? 'Order Received Successfully!' : 'تم استلام طلبك بنجاح!';
+      document.getElementById('chk-succ-title').textContent = isRent
+        ? (isEn ? 'Rental Booking Received!' : 'تم استلام حجز الإيجار بنجاح!')
+        : (isEn ? 'Order Received Successfully!' : 'تم استلام طلبك بنجاح!');
       document.getElementById('chk-succ-desc').textContent = isEn
-        ? 'Your order notification has been sent to the store owner.'
+        ? 'Your request notification has been sent to the store owner.'
         : 'تم إرسال إشعار الطلب لصاحب المتجر بنجاح وسيتم التواصل معك قريباً.';
-      document.getElementById('chk-succ-wa-lbl').textContent = isEn ? 'Send Order Receipt via WhatsApp' : 'إرسال تفاصيل الطلب عبر واتساب';
+      document.getElementById('chk-succ-wa-lbl').textContent = isEn ? 'Send Details via WhatsApp' : 'إرسال تفاصيل الطلب عبر واتساب';
 
       const pName = isEn ? orderData.productNameEn : orderData.productNameAr;
       document.getElementById('chk-succ-summary').innerHTML = `
         <div><strong>${isEn ? 'Order ID:' : 'رقم الطلب:'}</strong> <span dir="ltr">${orderId}</span></div>
-        <div><strong>${isEn ? 'Product:' : 'المنتج:'}</strong> ${escapeHTML(pName)} × ${checkoutQty}</div>
+        <div><strong>${isEn ? 'Item:' : 'الصنف:'}</strong> ${escapeHTML(pName)} ${isRent ? `(${checkoutQty} ${isEn ? 'hrs' : 'ساعات'})` : `× ${checkoutQty}`}</div>
+        ${rentStart ? `<div><strong>${isEn ? 'Start:' : 'وقت البدء:'}</strong> <span dir="ltr">${escapeHTML(rentStart)}</span></div>` : ''}
         <div><strong>${isEn ? 'Total:' : 'الإجمالي:'}</strong> <span dir="ltr">${total} ${escapeHTML(curr)}</span></div>
         <div><strong>${isEn ? 'Payment:' : 'طريقة الدفع:'}</strong> ${escapeHTML(pmLabel)}</div>
       `;
 
       const waRaw = (appState.store && appState.store.whatsapp) || (appState.contact && appState.contact.whatsapp) || '966501234567';
       const cleanWa = String(waRaw).replace(/\D/g, '');
-      const waMsg = isEn
-        ? `New Order #${orderId}\n• Product: ${pName} x${checkoutQty}\n• Total: ${total} ${curr}\n• Payment: ${pmLabel}\n• Name: ${orderData.customerName}\n• Phone: ${orderData.customerPhone}`
-        : `تأكيد طلب شراء #${orderId}\n• المنتج: ${pName} × ${checkoutQty}\n• الإجمالي: ${total} ${curr}\n• طريقة الدفع: ${pmLabel}\n• الاسم: ${orderData.customerName}\n• الهاتف: ${orderData.customerPhone}`;
+      const waMsg = isRent
+        ? (isEn
+            ? `New Rental #${orderId}\n• Item: ${pName} (${checkoutQty} hrs)\n• Start: ${rentStart || 'TBD'}\n• Total: ${total} ${curr}\n• Payment: ${pmLabel}\n• Name: ${orderData.customerName}\n• Phone: ${orderData.customerPhone}`
+            : `حجز إيجار #${orderId}\n• المعدة: ${pName} (${checkoutQty} ساعات)\n• البدء: ${rentStart || 'يُحدد بالتواصل'}\n• الإجمالي: ${total} ${curr}\n• طريقة الدفع: ${pmLabel}\n• الاسم: ${orderData.customerName}\n• الهاتف: ${orderData.customerPhone}`)
+        : (isEn
+            ? `New Order #${orderId}\n• Product: ${pName} x${checkoutQty}\n• Total: ${total} ${curr}\n• Payment: ${pmLabel}\n• Name: ${orderData.customerName}\n• Phone: ${orderData.customerPhone}`
+            : `تأكيد طلب شراء #${orderId}\n• المنتج: ${pName} × ${checkoutQty}\n• الإجمالي: ${total} ${curr}\n• طريقة الدفع: ${pmLabel}\n• الاسم: ${orderData.customerName}\n• الهاتف: ${orderData.customerPhone}`);
       document.getElementById('chk-succ-wa-btn').href = `https://wa.me/${cleanWa}?text=${encodeURIComponent(waMsg)}`;
 
       if (window.lucide) window.lucide.createIcons();
-      showToast(isEn ? 'Order submitted!' : 'تم إرسال طلب الشراء بنجاح!');
+      showToast(isEn ? 'Request submitted!' : 'تم إرسال الطلب بنجاح!');
     }
 
     function escapeHTML(str) {

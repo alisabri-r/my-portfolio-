@@ -2232,6 +2232,51 @@
           </label>
         </div>
 
+        <!-- خيارات البيع والإيجار -->
+        <div class="p-4 rounded-[12px] bg-[var(--color-bg)] border border-[var(--color-border)] space-y-3">
+          <div class="flex flex-wrap items-center gap-4">
+            <label class="inline-flex items-center gap-2 text-xs font-extrabold text-[var(--color-text)] cursor-pointer">
+              <input type="checkbox" id="sp-for-sale" checked class="w-4 h-4 accent-[var(--color-primary)]" />
+              <span>متاح للبيع المباشر</span>
+            </label>
+            <label class="inline-flex items-center gap-2 text-xs font-extrabold text-[var(--color-accent-text)] cursor-pointer">
+              <input type="checkbox" id="sp-for-rent" onchange="document.getElementById('sp-rent-fields').classList.toggle('hidden', !this.checked)" class="w-4 h-4 accent-[var(--color-accent)]" />
+              <span>متاح للإيجار بالساعة</span>
+            </label>
+          </div>
+
+          <div id="sp-rent-fields" class="hidden space-y-3 pt-2 border-t border-[var(--color-border)]">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-[var(--color-muted)] mb-1">سعر الساعة</label>
+                <input type="text" id="sp-rent-rate" dir="ltr" placeholder="15" class="form-field-input w-full px-3 py-2 text-xs font-bold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[var(--color-muted)] mb-1">أقل مدة (ساعات)</label>
+                <input type="number" id="sp-rent-min" dir="ltr" min="1" value="4" class="form-field-input w-full px-3 py-2 text-xs font-bold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[var(--color-muted)] mb-1">أقصى مدة (ساعات)</label>
+                <input type="number" id="sp-rent-max" dir="ltr" min="1" value="72" class="form-field-input w-full px-3 py-2 text-xs font-bold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[var(--color-muted)] mb-1">مبلغ التأمين (اختياري)</label>
+                <input type="text" id="sp-rent-deposit" dir="ltr" placeholder="100" class="form-field-input w-full px-3 py-2 text-xs font-bold" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-[var(--color-muted)] mb-1">شروط الإيجار والسلامة (عربي)</label>
+                <textarea id="sp-rent-terms-ar" rows="2" placeholder="الهوية الوطنية، الحفاظ على المعدات من الصدمات والماء..." class="form-field-input w-full px-3 py-2 text-xs resize-none"></textarea>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[var(--color-muted)] mb-1">Rental & Safety Terms (English)</label>
+                <textarea id="sp-rent-terms-en" dir="ltr" rows="2" placeholder="Valid ID required, handle gear with care..." class="form-field-input w-full px-3 py-2 text-xs resize-none"></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <!-- صور المنتج -->
         <div class="p-4 rounded-[12px] bg-[var(--color-bg)] border border-dashed border-[var(--color-border)] space-y-3">
           <div class="flex items-center justify-between">
@@ -3412,9 +3457,17 @@
             id: 'prod2',
             nameAr: 'عدسة بورتريه 85mm f/1.4 احترافية',
             nameEn: '85mm f/1.4 Pro Portrait Lens',
-            descAr: 'عدسة بورتريه فائقة الحدة بفتحة واسعة لعزل مثالي للخلفية، استخدام استوديو نظيف جداً.',
-            descEn: 'Ultra-sharp portrait prime lens with creamy bokeh, clean studio-only condition.',
+            descAr: 'عدسة بورتريه فائقة الحدة بفتحة واسعة لعزل مثالي للخلفية، متاحة للبيع أو الإيجار بالساعة.',
+            descEn: 'Ultra-sharp portrait prime lens with creamy bokeh, available for sale or hourly rental.',
             price: '890',
+            forSale: true,
+            forRent: true,
+            rentRatePerHour: '15',
+            rentMinHours: 4,
+            rentMaxHours: 72,
+            rentDeposit: '100',
+            rentTermsAr: 'يشترط إبراز الهوية الوطنية، ودفع مبلغ التأمين المسترد، والالتزام بتعليمات السلامة وحماية العدسة من الصدمات والماء.',
+            rentTermsEn: 'Valid ID and refundable security deposit required. Follow safety guidelines and protect the lens from impact or moisture.',
             categoryAr: 'معدات تصوير',
             categoryEn: 'Camera Gear',
             conditionAr: 'مستعمل بحالة ممتازة',
@@ -8057,8 +8110,9 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                   ${!o.isRead ? '<span class="px-1.5 py-0.5 rounded bg-[#DB3736] text-white text-[10px] font-black">جديد</span>' : ''}
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${o.orderType === 'rent' ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent-text)]' : 'bg-[var(--color-primary-soft)] text-[var(--color-primary)]'}">${o.orderType === 'rent' ? `⏱️ إيجار (${o.rentHours || 1} س)` : '🛒 بيع'}</span>
                   <span class="font-heading font-extrabold text-[var(--color-text)]">${escapeHTML(o.productNameAr || o.productNameEn)}</span>
-                  <span class="text-[var(--color-muted)]">× ${o.quantity || 1}</span>
+                  <span class="text-[var(--color-muted)]">${o.orderType === 'rent' && o.rentStart ? `(${escapeHTML(o.rentStart)})` : `× ${o.quantity || 1}`}</span>
                 </div>
                 <span dir="ltr" class="font-heading font-black text-[var(--color-primary)]">${o.totalAmount} ${escapeHTML(o.currency || curr)}</span>
               </div>
@@ -8151,6 +8205,16 @@
       document.getElementById('sp-cond-ar').value = prod ? (prod.conditionAr || '') : 'جديد';
       document.getElementById('sp-cond-en').value = prod ? (prod.conditionEn || '') : 'New';
       document.getElementById('sp-in-stock').checked = prod ? (prod.inStock !== false) : true;
+      document.getElementById('sp-for-sale').checked = prod ? (prod.forSale !== false) : true;
+      const isRent = prod ? Boolean(prod.forRent) : false;
+      document.getElementById('sp-for-rent').checked = isRent;
+      document.getElementById('sp-rent-fields').classList.toggle('hidden', !isRent);
+      document.getElementById('sp-rent-rate').value = prod ? (prod.rentRatePerHour || '') : '';
+      document.getElementById('sp-rent-min').value = prod ? (prod.rentMinHours || 4) : 4;
+      document.getElementById('sp-rent-max').value = prod ? (prod.rentMaxHours || 72) : 72;
+      document.getElementById('sp-rent-deposit').value = prod ? (prod.rentDeposit || '') : '';
+      document.getElementById('sp-rent-terms-ar').value = prod ? (prod.rentTermsAr || '') : 'يشترط إبراز الهوية الوطنية، والالتزام بتعليمات السلامة وحماية المعدات من الصدمات والرطوبة.';
+      document.getElementById('sp-rent-terms-en').value = prod ? (prod.rentTermsEn || '') : 'Valid ID required. Handle equipment safely and protect from impact or moisture.';
       tempStoreProductImages = prod ? [...(prod.images || [])] : [];
       renderStoreProductGallery();
       modal.classList.remove('hidden');
@@ -8221,6 +8285,14 @@
         conditionAr: document.getElementById('sp-cond-ar').value.trim(),
         conditionEn: document.getElementById('sp-cond-en').value.trim(),
         inStock: document.getElementById('sp-in-stock').checked,
+        forSale: document.getElementById('sp-for-sale').checked,
+        forRent: document.getElementById('sp-for-rent').checked,
+        rentRatePerHour: document.getElementById('sp-rent-rate').value.trim(),
+        rentMinHours: parseInt(document.getElementById('sp-rent-min').value, 10) || 1,
+        rentMaxHours: parseInt(document.getElementById('sp-rent-max').value, 10) || 72,
+        rentDeposit: document.getElementById('sp-rent-deposit').value.trim(),
+        rentTermsAr: document.getElementById('sp-rent-terms-ar').value.trim(),
+        rentTermsEn: document.getElementById('sp-rent-terms-en').value.trim(),
         images: tempStoreProductImages.map(normalizeMediaPath).filter(Boolean)
       };
       if (editId) {
