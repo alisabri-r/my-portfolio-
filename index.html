@@ -19,6 +19,10 @@
   <!-- مكتبة تصدير وحفظ السيرة الذاتية كملف PDF حقيقي -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
+  <!-- مكتبات Firebase Realtime Database عبر CDN للمزامنة السحابية الفورية (GitHub Pages / Netlify) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+
   <!-- دوال التشغيل الآمن ومعالجة أخطاء الفيديو قبل تحميل عناصر الصفحة -->
   <script>
     window.safePlayVideo = function (videoEl) {
@@ -38,6 +42,38 @@
       try {
         videoEl.pause();
       } catch (e) {}
+    };
+
+    window.handleCardVideoHoverEnter = function (container) {
+      if (!container) return;
+      const videoEl = container.querySelector('video');
+      const coverEl = container.querySelector('img[data-card-cover]');
+      if (videoEl) {
+        try { videoEl.currentTime = 0; } catch (e) {}
+        videoEl.classList.remove('opacity-0');
+        videoEl.classList.add('opacity-100');
+        window.safePlayVideo(videoEl);
+      }
+      if (coverEl) {
+        coverEl.classList.remove('opacity-100');
+        coverEl.classList.add('opacity-0');
+      }
+    };
+
+    window.handleCardVideoHoverLeave = function (container) {
+      if (!container) return;
+      const videoEl = container.querySelector('video');
+      const coverEl = container.querySelector('img[data-card-cover]');
+      if (videoEl) {
+        window.safePauseVideo(videoEl);
+        try { videoEl.currentTime = 0; } catch (e) {}
+        videoEl.classList.remove('opacity-100');
+        videoEl.classList.add('opacity-0');
+      }
+      if (coverEl) {
+        coverEl.classList.remove('opacity-0');
+        coverEl.classList.add('opacity-100');
+      }
     };
 
     window.handleVideoElementError = function (videoEl, fallbackCoverSrc, projId) {
@@ -76,7 +112,14 @@
       }
 
       if (videoEl.parentNode) {
-        videoEl.parentNode.replaceChild(fallbackImg, videoEl);
+        const existingCover = videoEl.parentNode.querySelector('img[data-card-cover]');
+        if (existingCover) {
+          existingCover.classList.remove('opacity-0');
+          existingCover.classList.add('opacity-100');
+          videoEl.remove();
+        } else {
+          videoEl.parentNode.replaceChild(fallbackImg, videoEl);
+        }
       }
     };
   </script>
@@ -652,6 +695,10 @@
         </span>
         <span id="preview-status-badge" class="hidden text-xs font-bold text-[#FFD57A] bg-[#33260D] px-2.5 py-1 rounded-[8px] border border-[#FCC54E]/30">
           وضع المعاينة كزائر
+        </span>
+        <span id="cloud-sync-badge" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-[8px] bg-white/10 text-[#9BB0AF] border border-white/10">
+          <span class="w-2 h-2 rounded-full bg-[#FAB627]"></span>
+          <span>وضع محلي (أضف مفاتيح Firebase)</span>
         </span>
       </div>
 
@@ -1380,16 +1427,7 @@
           <p class="text-xs text-[var(--color-muted)]">
             © 2026 <span id="footer-copyright-name">طارق المنصور</span>. <span id="footer-rights-text">جميع الحقوق محفوظة.</span>
           </p>
-          <button
-            type="button"
-            id="owner-lock-btn"
-            onclick="handleLockButtonClick()"
-            title="دخول المالك (Ctrl+Shift+E)"
-            aria-label="دخول المالك"
-            class="w-8 h-8 rounded-[8px] border border-[var(--color-border)] bg-[var(--color-bg)] text-[var(--color-muted)] hover:text-[var(--color-primary)] hover:border-[var(--color-primary)] flex items-center justify-center opacity-70 hover:opacity-100 transition"
-          >
-            <i id="owner-lock-icon" data-lucide="lock" class="w-3.5 h-3.5"></i>
-          </button>
+
         </div>
       </div>
     </div>
@@ -1627,7 +1665,7 @@
               <span>رفع فيديو</span>
               <input type="file" accept="video/*" onchange="handleProjectVideoUpload(event)" class="hidden" />
             </label>
-            <input type="url" id="proj-video-url" dir="ltr" oninput="updateProjectVideoPreview(this.value)" placeholder="https://youtube.com/watch?v=... أو رابط .mp4" class="form-field-input flex-1 px-3 py-2 text-xs" />
+            <input type="text" id="proj-video-url" dir="ltr" oninput="updateProjectVideoPreview(this.value)" placeholder="videos/123.mp4 أو رابط YouTube / https://..." class="form-field-input flex-1 px-3 py-2 text-xs" />
           </div>
 
           <!-- إطار معاينة الفيديو الفورية -->
@@ -1673,7 +1711,7 @@
               <input type="file" accept="image/*" multiple onchange="handleProjectMultiFilesUpload(event)" class="hidden" />
             </label>
             <div class="flex-1 flex gap-1.5">
-              <input type="url" id="proj-add-url-input" dir="ltr" placeholder="أو الصق رابط صورة https://..." class="form-field-input flex-1 px-3 py-2 text-xs" />
+              <input type="text" id="proj-add-url-input" dir="ltr" placeholder="images/work-01.jpg أو رابط صورة https://..." class="form-field-input flex-1 px-3 py-2 text-xs" />
               <button type="button" onclick="addProjectImageByUrl()" class="px-3.5 py-2 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)] text-xs font-bold">إضافة</button>
             </div>
           </div>
@@ -1905,7 +1943,7 @@
             <span>رفع أيقونة (PNG / SVG / WebP) من جهازك</span>
             <input type="file" accept="image/*" onchange="handleUipImageUpload(event)" class="hidden" />
           </label>
-          <input type="url" id="uip-image-input" dir="ltr" oninput="onUipManualInput('image', this.value)" placeholder="أو الصق رابط الأيقونة https://..." class="form-field-input w-full px-3.5 py-2 text-xs" />
+          <input type="text" id="uip-image-input" dir="ltr" oninput="onUipManualInput('image', this.value)" placeholder="images/icon.svg أو رابط الأيقونة https://..." class="form-field-input w-full px-3.5 py-2 text-xs" />
         </div>
 
         <div id="uip-panel-text" class="hidden space-y-2.5">
@@ -1944,7 +1982,7 @@
 
         <div>
           <label class="block text-[11px] font-bold text-[var(--color-muted)] mb-1">أو رابط الشعار (URL)</label>
-          <input type="url" id="hlm-url-input" dir="ltr" oninput="previewHeroLogoModalUrl(this.value)" placeholder="https://..." class="form-field-input w-full px-3 py-2 text-xs" />
+          <input type="text" id="hlm-url-input" dir="ltr" oninput="previewHeroLogoModalUrl(this.value)" placeholder="images/logo.png أو https://..." class="form-field-input w-full px-3 py-2 text-xs" />
         </div>
 
         <div class="grid grid-cols-2 gap-3">
@@ -2012,7 +2050,7 @@
             <span>اختيار صورة جديدة</span>
             <input type="file" accept="image/*" onchange="handleAvatarModalFile(event)" class="hidden" />
           </label>
-          <input type="url" id="av-url-input" dir="ltr" oninput="updateAvatarModalPreview()" placeholder="أو رابط الصورة https://..." class="form-field-input flex-1 px-3 py-2 text-xs" />
+          <input type="text" id="av-url-input" dir="ltr" oninput="updateAvatarModalPreview()" placeholder="images/avatar.jpg أو رابط الصورة https://..." class="form-field-input flex-1 px-3 py-2 text-xs" />
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -2409,7 +2447,7 @@
                 <button type="button" onclick="openAvatarEditorModal()" class="px-3 py-1 rounded-[6px] site-btn-primary text-[11px] font-extrabold">ضبط المقاس والقص قبل الحفظ</button>
               </div>
               <input type="file" accept="image/*" onchange="handleAdminAvatarUpload(event)" class="block w-full text-xs text-[var(--color-muted)]" />
-              <input type="url" id="in-avatar-url" dir="ltr" placeholder="أو رابط الصورة الشخصية" class="form-field-input w-full px-3 py-2 text-xs" />
+              <input type="text" id="in-avatar-url" dir="ltr" placeholder="images/avatar.jpg أو رابط الصورة الشخصية" class="form-field-input w-full px-3 py-2 text-xs" />
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -2493,6 +2531,25 @@
             <button type="submit" class="px-5 py-2.5 rounded-[8px] site-btn-primary font-bold text-xs">تحديث بيانات الدخول</button>
           </form>
 
+          <div class="p-5 rounded-[12px] bg-[var(--color-bg)] border border-[var(--color-border)] space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h4 class="font-heading font-extrabold text-sm text-[var(--color-text)]">حالة المزامنة السحابية (Firebase)</h4>
+              <span id="sec-cloud-status" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)]">غير مفعّل</span>
+            </div>
+            <p class="text-xs text-[var(--color-muted)] leading-relaxed">يتم استخدام الذاكرة المحلية (localStorage) كذاكرة تخزين مؤقت (Cache) فقط، بينما تُحفظ البيانات وتُزامن فورياً بين جميع الأجهزة عبر Firebase Realtime Database بمجرد وضع مفاتيح مشروعك في أعلى الكود.</p>
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <button type="button" onclick="exportBackupJSON()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-[8px] site-btn-primary font-heading font-extrabold text-xs shadow-sm">
+                <i data-lucide="database-backup" class="w-4 h-4"></i>
+                <span>تصدير نسخة احتياطية JSON</span>
+              </button>
+              <label class="inline-flex items-center gap-2 px-4 py-2.5 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)] font-heading font-extrabold text-xs cursor-pointer">
+                <i data-lucide="upload" class="w-4 h-4 text-[var(--color-primary)]"></i>
+                <span>استيراد نسخة JSON</span>
+                <input type="file" accept="application/json,.json" onchange="importBackupJSON(event)" class="hidden" />
+              </label>
+            </div>
+          </div>
+
           <div class="p-5 rounded-[12px] bg-[var(--color-primary-soft)] border border-[var(--color-primary)]/40 space-y-3">
             <h4 class="font-heading font-extrabold text-base text-[var(--color-text)]">تصدير ملف HTML جاهز للنشر</h4>
             <p class="text-xs text-[var(--color-muted)]">يحفظ جميع تعديلاتك وألوانك ومشاريعك في ملف HTML مستقل جاهز للرفع على أي استضافة.</p>
@@ -2512,6 +2569,23 @@
 
   <!-- ==================== المنطق البرمجي الكامل ==================== -->
   <script>
+    // =========================================================================
+    // إعدادات الربط السحابي مع Firebase Realtime Database (المجاني)
+    // =========================================================================
+    // لتفعيل المزامنة الفورية بين جميع الأجهزة والزوار على GitHub Pages أو Netlify:
+    // 1. افتح https://console.firebase.google.com وأنشئ مشروعاً مجانياً جديداً.
+    // 2. أضف تطبيق ويب (Web App) وانسخ كائن firebaseConfig وضعه هنا بدلاً من القيم الافتراضية.
+    // 3. من القائمة الجانبية اختر Build -> Realtime Database وأنشئ قاعدة بيانات ثم اضبط القواعد (Rules).
+    const firebaseConfig = {
+      apiKey: "PUT_YOUR_FIREBASE_API_KEY_HERE",
+      authDomain: "PUT_YOUR_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://PUT_YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+      projectId: "PUT_YOUR_PROJECT_ID",
+      storageBucket: "PUT_YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "PUT_YOUR_SENDER_ID",
+      appId: "PUT_YOUR_APP_ID"
+    };
+
     const BAKED_STATE = /*__BAKED_STATE_START__*/null/*__BAKED_STATE_END__*/;
     const LOCAL_STORAGE_KEY = 'arabic_studio_portfolio_v12';
     const SESSION_UNLOCK_KEY = 'arabic_studio_admin_unlocked_v12';
@@ -3074,16 +3148,139 @@
       return target;
     }
 
+    let firebaseDb = null;
+    let isFirebaseReady = false;
+    let isApplyingCloudUpdate = false;
+
+    function isFirebaseConfigured() {
+      return Boolean(
+        firebaseConfig &&
+        firebaseConfig.apiKey &&
+        !firebaseConfig.apiKey.includes('PUT_YOUR_') &&
+        firebaseConfig.databaseURL &&
+        !firebaseConfig.databaseURL.includes('PUT_YOUR_')
+      );
+    }
+
+    function updateCloudStatusUI() {
+      const topBadge = document.getElementById('cloud-sync-badge');
+      const secBadge = document.getElementById('sec-cloud-status');
+      if (isFirebaseReady) {
+        if (topBadge) {
+          topBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>متصل بالسحابة (Firebase)</span>`;
+          topBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-[8px] bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        }
+        if (secBadge) {
+          secBadge.textContent = 'متصل بالسحابة ✓';
+          secBadge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30';
+        }
+      } else {
+        if (topBadge) {
+          topBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#FAB627]"></span><span>وضع محلي (أضف مفاتيح Firebase)</span>`;
+          topBadge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-[8px] bg-white/10 text-[#9BB0AF] border border-white/10';
+        }
+        if (secBadge) {
+          secBadge.textContent = 'وضع محلي (Cache فقط)';
+          secBadge.className = 'text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] border border-[var(--color-border)]';
+        }
+      }
+    }
+
+    function initFirebaseSync() {
+      updateCloudStatusUI();
+      if (!isFirebaseConfigured() || typeof firebase === 'undefined') return;
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp(firebaseConfig);
+        }
+        firebaseDb = firebase.database();
+        isFirebaseReady = true;
+        updateCloudStatusUI();
+
+        firebaseDb.ref('portfolioState').on('value', (snapshot) => {
+          const cloudData = snapshot.val();
+          if (cloudData && typeof cloudData === 'object') {
+            isApplyingCloudUpdate = true;
+            const merged = deepMerge(JSON.parse(JSON.stringify(FACTORY_DEFAULT_STATE)), cloudData);
+            try {
+              const visitorMode = localStorage.getItem(VISITOR_MODE_KEY);
+              if (visitorMode === 'light' || visitorMode === 'dark') {
+                merged.theme.activeMode = visitorMode;
+              }
+            } catch (e) {}
+            appState = merged;
+            try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+            renderAll();
+            isApplyingCloudUpdate = false;
+          } else {
+            firebaseDb.ref('portfolioState').set(appState).catch(() => {});
+          }
+        }, () => {
+          isFirebaseReady = false;
+          updateCloudStatusUI();
+        });
+
+        trackVisitCounterCloud();
+      } catch (err) {
+        isFirebaseReady = false;
+        updateCloudStatusUI();
+      }
+    }
+
+    function trackVisitCounterCloud() {
+      if (!isFirebaseReady || !firebaseDb) return;
+      const visitsRef = firebaseDb.ref('siteStats/visits');
+      visitsRef.on('value', (snap) => {
+        const val = snap.val();
+        if (typeof val === 'number') {
+          const el = document.getElementById('footer-visit-count');
+          if (el) el.textContent = val;
+          try { localStorage.setItem('studio_portfolio_visits_v12', String(val)); } catch (e) {}
+        }
+      });
+      if (!sessionStorage.getItem('studio_cloud_visited_sess')) {
+        visitsRef.transaction((curr) => (typeof curr === 'number' ? curr : 128) + 1)
+          .then(() => sessionStorage.setItem('studio_cloud_visited_sess', '1'))
+          .catch(() => {});
+      }
+    }
+
     function saveState() {
       try {
         localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
       } catch (e) {}
+      if (isFirebaseReady && firebaseDb && !isApplyingCloudUpdate) {
+        firebaseDb.ref('portfolioState').set(appState).catch(() => {
+          showToast('تعذر المزامنة مع السحابة، تم الحفظ مؤقتاً في المتصفح.', 'danger');
+        });
+      }
+    }
+
+    // ==================== المعالجة الذكية لمسارات الصور والفيديوهات (GitHub & نسبي) ====================
+    function normalizeMediaPath(rawUrl) {
+      if (!rawUrl || typeof rawUrl !== 'string') return '';
+      let clean = rawUrl.trim();
+      if (!clean || clean.startsWith('data:') || clean.startsWith('blob:')) return clean;
+
+      const ghBlobMatch = clean.match(/^https?:\/\/(?:www\.)?github\.com\/[^/]+\/[^/]+\/blob\/[^/]+\/(.+)$/i);
+      if (ghBlobMatch && ghBlobMatch[1]) {
+        clean = ghBlobMatch[1].replace(/\?raw=true$/i, '');
+      } else {
+        const blobMainIdx = clean.indexOf('/blob/main/');
+        if (blobMainIdx !== -1) {
+          clean = clean.slice(blobMainIdx + '/blob/main/'.length).replace(/\?raw=true$/i, '');
+        }
+      }
+      if (!clean.startsWith('http://') && !clean.startsWith('https://') && !clean.startsWith('//')) {
+        clean = clean.replace(/^\/+/, '');
+      }
+      return clean;
     }
 
     // ==================== تحليل الفيديو واكتشاف الأبعاد الطولية والعرضية ====================
     function parseVideoSource(url) {
       if (!url || typeof url !== 'string') return { type: 'none', src: '' };
-      const clean = url.trim();
+      const clean = normalizeMediaPath(url);
       if (!clean) return { type: 'none', src: '' };
 
       const ytMatch = clean.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{6,})/);
@@ -3877,10 +4074,19 @@
         }
         return `
           <div
-            onmouseenter="safePlayVideo(this.querySelector('video'))"
-            onmouseleave="safePauseVideo(this.querySelector('video'))"
-            class="relative w-full ${aspectClass} bg-black overflow-hidden"
+            onmouseenter="handleCardVideoHoverEnter(this)"
+            onmouseleave="handleCardVideoHoverLeave(this)"
+            class="relative w-full ${aspectClass} bg-[#0B1111] overflow-hidden"
           >
+            <img
+              data-proj-img="${proj.id}"
+              data-card-cover="true"
+              src="${escapeHTML(coverImg)}"
+              alt="${escapeHTML(proj.title || '')}"
+              onload="detectAutoImageOrientation(this, '${proj.id}')"
+              onerror="this.onerror=null;this.src='https://placehold.co/900x600/172222/45B0AA?text=Work';"
+              class="w-full h-full object-cover group-hover:scale-105 transition-all duration-500 opacity-100"
+            />
             <video
               src="${escapeHTML(parsedVid.src)}"
               poster="${escapeHTML(coverImg)}"
@@ -3890,7 +4096,7 @@
               preload="metadata"
               onloadedmetadata="detectAutoVideoOrientation(this, '${proj.id}')"
               onerror="handleVideoElementError(this, '${escapeHTML(coverImg)}', '${proj.id}')"
-              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+              class="absolute inset-0 w-full h-full object-cover opacity-0 pointer-events-none transition-opacity duration-300"
             ></video>
           </div>
         `;
@@ -4071,6 +4277,8 @@
       void imgEl.offsetWidth;
       imgEl.src = proj.images[nextIdx];
       imgEl.classList.add('cinema-slide-anim');
+      const siblingVid = imgEl.parentNode ? imgEl.parentNode.querySelector('video') : null;
+      if (siblingVid) siblingVid.poster = proj.images[nextIdx];
     }
 
     setInterval(() => {
@@ -4706,8 +4914,21 @@
       isVisitorPreviewMode = false;
       sessionStorage.removeItem(SESSION_UNLOCK_KEY);
       closeAdminDrawer();
+      if (window.location.hash === '#admin') {
+        try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (e) { window.location.hash = ''; }
+      }
       renderAll();
       showToast('تم قفل وضع التعديل والعودة لوضع الزوار.');
+    }
+
+    function checkAdminHashTrigger() {
+      if (window.location.hash === '#admin') {
+        if (isAdminUnlocked) {
+          openAdminDrawer('design');
+        } else {
+          openPasscodeModal();
+        }
+      }
     }
 
     function toggleVisitorPreview() {
@@ -4806,7 +5027,14 @@
     }
 
     function updateProjectVideoPreview(urlVal) {
-      tempProjectVideo = (urlVal || '').trim();
+      const rawTrim = (urlVal || '').trim();
+      const normalized = normalizeMediaPath(rawTrim);
+      if (rawTrim && normalized !== rawTrim) {
+        const inp = document.getElementById('proj-video-url');
+        if (inp) inp.value = normalized;
+        showToast('تم تحويل رابط GitHub إلى المسار المباشر: ' + normalized);
+      }
+      tempProjectVideo = normalized;
       const box = document.getElementById('proj-video-preview-box');
       const vid = document.getElementById('proj-video-preview-player');
       const ifr = document.getElementById('proj-video-preview-iframe');
@@ -4863,9 +5091,13 @@
 
     function addProjectImageByUrl() {
       const inp = document.getElementById('proj-add-url-input');
-      const url = inp.value.trim();
-      if (!url) return;
-      tempProjectImages.push(url);
+      const raw = inp.value.trim();
+      if (!raw) return;
+      const normalized = normalizeMediaPath(raw);
+      if (normalized !== raw) {
+        showToast('تم تحويل رابط GitHub إلى المسار المباشر: ' + normalized);
+      }
+      tempProjectImages.push(normalized);
       inp.value = '';
       renderProjectModalGallery();
     }
@@ -4908,12 +5140,12 @@
         tools: document.getElementById('proj-tools').value.trim(),
         link: document.getElementById('proj-external-link').value.trim(),
         description: document.getElementById('proj-desc').value.trim(),
-        videoUrl: tempProjectVideo,
+        videoUrl: normalizeMediaPath(tempProjectVideo),
         primaryMedia: document.getElementById('proj-primary-media').value,
         orientation: document.getElementById('proj-orientation').value,
         autoCycle: document.getElementById('proj-auto-cycle').checked,
         borderTheme: document.getElementById('proj-border-theme').value,
-        images: [...tempProjectImages]
+        images: tempProjectImages.map(normalizeMediaPath).filter(Boolean)
       };
 
       if (editId) {
@@ -5618,7 +5850,7 @@
       appState.profile.tagline = document.getElementById('in-hero-tagline').value.trim();
       appState.profile.bio = document.getElementById('in-hero-bio').value.trim();
       appState.profile.aboutDetailed = document.getElementById('in-about-text').value.trim();
-      const av = document.getElementById('in-avatar-url').value.trim();
+      const av = normalizeMediaPath(document.getElementById('in-avatar-url').value.trim());
       if (av) appState.profile.avatar = av;
 
       appState.contact.email = document.getElementById('in-email').value.trim();
@@ -5646,6 +5878,41 @@
       document.getElementById('new-passcode-1').value = '';
       document.getElementById('new-passcode-2').value = '';
       showToast('تم تحديث البريد وكلمة المرور بنجاح!');
+    }
+
+    function exportBackupJSON() {
+      const jsonStr = JSON.stringify(appState, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const dateTag = new Date().toISOString().slice(0, 10);
+      a.download = `portfolio-backup-${dateTag}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير النسخة الاحتياطية JSON بنجاح!');
+    }
+
+    function importBackupJSON(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+          appState = deepMerge(JSON.parse(JSON.stringify(FACTORY_DEFAULT_STATE)), parsed);
+          saveState();
+          renderAll();
+          showToast('تم استيراد النسخة الاحتياطية ومزامنتها بنجاح!');
+        } catch (err) {
+          showToast('ملف JSON غير صالح!', 'danger');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
     }
 
     function exportStandaloneHTML() {
@@ -5866,7 +6133,7 @@
     }
 
     function saveHeroLogoModal() {
-      appState.profile.heroLogoUrl = document.getElementById('hlm-url-input').value.trim();
+      appState.profile.heroLogoUrl = normalizeMediaPath(document.getElementById('hlm-url-input').value.trim());
       appState.profile.heroLogoSize = document.getElementById('hlm-size-select').value;
       appState.profile.heroLogoShape = document.getElementById('hlm-shape-select').value;
       appState.profile.heroLogoSyncNav = document.getElementById('hlm-sync-nav').checked;
@@ -6652,7 +6919,7 @@
     }
 
     function updateAvatarModalPreview() {
-      const url = document.getElementById('av-url-input').value.trim();
+      const url = normalizeMediaPath(document.getElementById('av-url-input').value.trim());
       const aspect = document.getElementById('av-aspect-select').value;
       const width = document.getElementById('av-width-select').value;
       const fit = document.getElementById('av-fit-select').value;
@@ -7081,9 +7348,13 @@
       }, { passive: true });
     })();
 
+    window.addEventListener('hashchange', checkAdminHashTrigger);
+
     window.onload = function () {
       trackVisitCounter();
       renderAll();
+      initFirebaseSync();
+      checkAdminHashTrigger();
     };
   </script>
 </body>
