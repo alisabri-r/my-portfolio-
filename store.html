@@ -721,6 +721,95 @@
     </div>
   </div>
 
+  <!-- ==================== نافذة الشراء المباشر والدفع ==================== -->
+  <div id="direct-checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-md" onclick="if(event.target.id==='direct-checkout-modal') closeDirectCheckout()">
+    <div class="w-full max-w-lg bg-[var(--color-surface)] rounded-[14px] border border-[var(--color-border)] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-5 py-4 border-b border-[var(--color-border)] flex items-center justify-between bg-[var(--color-bg)]">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-[8px] bg-[var(--color-primary-soft)] text-[var(--color-primary)] flex items-center justify-center">
+            <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 id="chk-modal-title" class="font-heading text-base sm:text-lg font-black text-[var(--color-text)]">إتمام الشراء المباشر</h3>
+            <p id="chk-modal-sub" class="text-[11px] text-[var(--color-muted)]">اختر طريقة الدفع وأدخل بياناتك لتأكيد الطلب</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeDirectCheckout()" class="p-1.5 rounded-[8px] hover:bg-[var(--color-surface)] text-[var(--color-muted)]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- نموذج الشراء -->
+      <form id="chk-form" onsubmit="submitDirectOrder(event)" class="p-5 space-y-4 overflow-y-auto flex-1">
+        <!-- ملخص المنتج والكمية -->
+        <div class="p-3.5 rounded-[10px] bg-[var(--color-bg)] border border-[var(--color-border)] flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <img id="chk-prod-img" src="" alt="" class="w-12 h-12 rounded-[8px] object-cover shrink-0 bg-black" />
+            <div class="min-w-0">
+              <h4 id="chk-prod-name" class="font-heading font-extrabold text-xs sm:text-sm text-[var(--color-text)] truncate"></h4>
+              <span id="chk-unit-price" dir="ltr" class="text-[11px] font-bold text-[var(--color-primary)]"></span>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-[8px] p-1">
+            <button type="button" onclick="adjustCheckoutQty(-1)" class="w-7 h-7 rounded bg-[var(--color-bg)] font-black text-sm flex items-center justify-center">-</button>
+            <span id="chk-qty-val" class="w-6 text-center font-heading font-extrabold text-xs">1</span>
+            <button type="button" onclick="adjustCheckoutQty(1)" class="w-7 h-7 rounded bg-[var(--color-bg)] font-black text-sm flex items-center justify-center">+</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label id="chk-lbl-name" class="block text-xs font-bold text-[var(--color-muted)] mb-1">الاسم الكامل *</label>
+            <input type="text" id="chk-cust-name" required class="form-field-input w-full px-3.5 py-2.5 text-xs" />
+          </div>
+          <div>
+            <label id="chk-lbl-phone" class="block text-xs font-bold text-[var(--color-muted)] mb-1">رقم الهاتف / واتساب *</label>
+            <input type="text" id="chk-cust-phone" dir="ltr" required placeholder="+966..." class="form-field-input w-full px-3.5 py-2.5 text-xs" />
+          </div>
+        </div>
+
+        <!-- طرق الدفع -->
+        <div class="space-y-2">
+          <label id="chk-lbl-pm" class="block text-xs font-extrabold text-[var(--color-text)]">طريقة الدفع</label>
+          <div id="chk-payment-methods" class="space-y-2"></div>
+        </div>
+
+        <div>
+          <label id="chk-lbl-notes" class="block text-xs font-bold text-[var(--color-muted)] mb-1">ملاحظات أو رقم الحوالة (اختياري)</label>
+          <textarea id="chk-cust-notes" rows="2" class="form-field-input w-full px-3.5 py-2 text-xs resize-none"></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-[var(--color-border)] flex items-center justify-between gap-3">
+          <div>
+            <span id="chk-lbl-total" class="block text-[11px] font-bold text-[var(--color-muted)]">الإجمالي</span>
+            <span id="chk-total-val" dir="ltr" class="font-heading text-xl font-black text-[var(--color-primary)]">0 $</span>
+          </div>
+          <button type="submit" class="site-btn site-btn-primary inline-flex items-center gap-2 font-heading font-extrabold shadow-md">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+            <span id="chk-submit-btn">تأكيد الشراء</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- شاشة تأكيد الطلب -->
+      <div id="chk-success-view" class="hidden p-6 text-center space-y-4 overflow-y-auto">
+        <div class="w-14 h-14 mx-auto rounded-full bg-emerald-500/15 text-emerald-500 flex items-center justify-center">
+          <i data-lucide="check-circle-2" class="w-8 h-8"></i>
+        </div>
+        <h4 id="chk-succ-title" class="font-heading text-xl font-black text-[var(--color-text)]">تم استلام طلبك بنجاح!</h4>
+        <p id="chk-succ-desc" class="text-xs text-[var(--color-muted)] leading-relaxed"></p>
+        <div id="chk-succ-summary" class="p-3.5 rounded-[10px] bg-[var(--color-bg)] border border-[var(--color-border)] text-xs text-start space-y-1"></div>
+        <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+          <a id="chk-succ-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="site-btn-sm site-btn-primary inline-flex items-center gap-1.5 font-extrabold">
+            <i data-lucide="message-circle" class="w-4 h-4"></i>
+            <span id="chk-succ-wa-lbl">إرسال تفاصيل الطلب عبر واتساب</span>
+          </a>
+          <button type="button" onclick="closeDirectCheckout()" class="px-4 py-2 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)] text-xs font-bold">إغلاق</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== التذييل (Footer) ==================== -->
   <footer class="bg-[var(--color-surface)] border-t border-[var(--color-border)] pt-12 pb-24 lg:pb-12">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -1025,6 +1114,7 @@
         nav_services: { type: 'lucide', value: 'layers' },
         nav_testimonials: { type: 'lucide', value: 'quote' },
         nav_cv: { type: 'lucide', value: 'file-text' },
+        nav_store: { type: 'lucide', value: 'shopping-bag' },
         nav_contact: { type: 'lucide', value: 'send' }
       },
       responsive: {
@@ -1064,7 +1154,7 @@
           { num: '+55', label: 'عميل سعيد' }
         ]
       },
-      sectionOrder: ['home', 'about', 'portfolio', 'services', 'testimonials', 'cv', 'contact'],
+      sectionOrder: ['home', 'about', 'portfolio', 'services', 'testimonials', 'cv', 'store', 'contact'],
       navLabels: {
         home: 'الرئيسية',
         about: 'نبذة عني',
@@ -1072,6 +1162,7 @@
         services: 'خدماتي',
         testimonials: 'آراء العملاء',
         cv: 'السيرة الذاتية',
+        store: 'المتجر',
         contact: 'تواصل معي'
       },
       portfolioViewMode: 'gallery',
@@ -1250,6 +1341,13 @@
         enabled: false,
         whatsapp: '966501234567',
         currency: '$',
+        paymentMethods: [
+          { id: 'pm_cod', nameAr: 'الدفع عند الاستلام', nameEn: 'Cash on Delivery', details: 'يتم الدفع نقداً عند استلام الطلب.', enabled: true },
+          { id: 'pm_bank', nameAr: 'تحويل بنكي', nameEn: 'Bank Transfer', details: 'حساب بنك الراجحي / الكريمي — أرسل رقم الحوالة في الملاحظات.', enabled: true },
+          { id: 'pm_wallet', nameAr: 'محفظة إلكترونية', nameEn: 'E-Wallet (STC Pay / Jawali)', details: 'التحويل عبر المحفظة الإلكترونية على رقم الهاتف المسجل.', enabled: true },
+          { id: 'pm_card', nameAr: 'بطاقة ائتمانية / PayPal', nameEn: 'Credit Card / PayPal', details: 'سيتم إرسال رابط الدفع الآمن فور تأكيد الطلب.', enabled: true }
+        ],
+        orders: [],
         products: [
           {
             id: 'prod1',
@@ -1679,17 +1777,25 @@
               </div>
             </div>
 
-            <div class="px-5 pb-5 pt-3 border-t border-[var(--color-border)] flex items-center justify-between gap-3">
-              <span dir="ltr" class="font-heading text-xl font-black text-[var(--color-text)]">${escapeHTML(prod.price)} <span class="text-sm text-[var(--color-primary)]">${escapeHTML(curr)}</span></span>
+            <div class="px-5 pb-5 pt-3 border-t border-[var(--color-border)] space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span dir="ltr" class="font-heading text-xl font-black text-[var(--color-text)]">${escapeHTML(prod.price)} <span class="text-sm text-[var(--color-primary)]">${escapeHTML(curr)}</span></span>
+              </div>
               ${inStock ? `
-                <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="site-btn-sm site-btn-primary inline-flex items-center gap-1.5 font-extrabold shadow-sm">
-                  <i data-lucide="message-circle" class="w-4 h-4"></i>
-                  <span>${isEn ? 'Order via WhatsApp' : 'اطلب الآن عبر واتساب'}</span>
-                </a>
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="openDirectCheckout('${prod.id}')" class="flex-1 site-btn-sm site-btn-primary inline-flex items-center justify-center gap-1.5 font-extrabold shadow-sm">
+                    <i data-lucide="shopping-cart" class="w-4 h-4"></i>
+                    <span>${isEn ? 'Buy Now' : 'شراء مباشر'}</span>
+                  </button>
+                  <a href="${waUrl}" target="_blank" rel="noopener noreferrer" title="${isEn ? 'Order via WhatsApp' : 'طلب عبر واتساب'}" class="site-btn-sm bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-emerald-500 text-emerald-500 inline-flex items-center justify-center gap-1.5 font-extrabold">
+                    <i data-lucide="message-circle" class="w-4 h-4"></i>
+                    <span>${isEn ? 'WhatsApp' : 'واتساب'}</span>
+                  </a>
+                </div>
               ` : `
-                <span class="px-3 py-2 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-muted)] opacity-70">
+                <div class="w-full text-center px-3 py-2 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-muted)] opacity-70">
                   ${isEn ? 'Unavailable' : 'غير متوفر'}
-                </span>
+                </div>
               `}
             </div>
           </article>
@@ -1757,8 +1863,153 @@
 
       document.getElementById('ppm-price').textContent = `${prod.price} ${curr}`;
       document.getElementById('ppm-wa-wrap').innerHTML = inStock
-        ? `<a href="${buildWhatsAppOrderUrl(prod)}" target="_blank" rel="noopener noreferrer" class="w-full site-btn site-btn-primary inline-flex items-center justify-center gap-2 font-heading font-extrabold shadow-md"><i data-lucide="message-circle" class="w-4 h-4"></i><span>${isEn ? 'Order via WhatsApp' : 'اطلب الآن عبر واتساب'}</span></a>`
+        ? `<div class="flex flex-col sm:flex-row gap-2"><button type="button" onclick="closeProductPreview();openDirectCheckout('${prod.id}')" class="flex-1 site-btn site-btn-primary inline-flex items-center justify-center gap-2 font-heading font-extrabold shadow-md"><i data-lucide="shopping-cart" class="w-4 h-4"></i><span>${isEn ? 'Buy Now' : 'شراء مباشر'}</span></button><a href="${buildWhatsAppOrderUrl(prod)}" target="_blank" rel="noopener noreferrer" class="flex-1 site-btn bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-emerald-500 text-emerald-500 inline-flex items-center justify-center gap-2 font-heading font-extrabold"><i data-lucide="message-circle" class="w-4 h-4"></i><span>${isEn ? 'WhatsApp' : 'طلب عبر واتساب'}</span></a></div>`
         : `<div class="w-full py-3 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)] text-center text-xs font-bold text-[var(--color-muted)]">${isEn ? 'Currently Out of Stock' : 'نفدت الكمية حالياً'}</div>`;
+    }
+
+
+    // ==================== الشراء المباشر وطرق الدفع وإرسال الطلب ====================
+    let checkoutProd = null;
+    let checkoutQty = 1;
+    let selectedPaymentMethodId = null;
+
+    function openDirectCheckout(prodId) {
+      const products = (appState.store && appState.store.products) || [];
+      const prod = products.find(p => p.id === prodId);
+      if (!prod) return;
+      checkoutProd = prod;
+      checkoutQty = 1;
+      const isEn = currentLang === 'en';
+      const curr = (appState.store && appState.store.currency) || '$';
+      const imgs = (prod.images && prod.images.length > 0) ? prod.images.map(normalizeMediaPath) : ['https://placehold.co/300x300/172222/45B0AA?text=Product'];
+
+      document.getElementById('chk-form').classList.remove('hidden');
+      document.getElementById('chk-success-view').classList.add('hidden');
+      document.getElementById('chk-form').reset();
+
+      document.getElementById('chk-modal-title').textContent = isEn ? 'Direct Checkout' : 'إتمام الشراء المباشر';
+      document.getElementById('chk-modal-sub').textContent = isEn ? 'Select a payment method and enter your details' : 'اختر طريقة الدفع وأدخل بياناتك لتأكيد الطلب';
+      document.getElementById('chk-lbl-name').textContent = isEn ? 'Full Name *' : 'الاسم الكامل *';
+      document.getElementById('chk-lbl-phone').textContent = isEn ? 'Phone / WhatsApp *' : 'رقم الهاتف / واتساب *';
+      document.getElementById('chk-lbl-pm').textContent = isEn ? 'Payment Method' : 'طريقة الدفع';
+      document.getElementById('chk-lbl-notes').textContent = isEn ? 'Notes or Transfer Reference (Optional)' : 'ملاحظات أو رقم الحوالة (اختياري)';
+      document.getElementById('chk-lbl-total').textContent = isEn ? 'Total Amount' : 'الإجمالي';
+      document.getElementById('chk-submit-btn').textContent = isEn ? 'Complete Purchase' : 'تأكيد الشراء';
+
+      document.getElementById('chk-prod-img').src = imgs[0];
+      document.getElementById('chk-prod-name').textContent = isEn ? (prod.nameEn || prod.nameAr) : (prod.nameAr || prod.nameEn);
+      document.getElementById('chk-unit-price').textContent = `${prod.price} ${curr}`;
+
+      const methods = ((appState.store && appState.store.paymentMethods) || FACTORY_DEFAULT_STATE.store.paymentMethods)
+        .filter(m => m.enabled !== false);
+      selectedPaymentMethodId = (methods[0] && methods[0].id) || 'pm_cod';
+
+      document.getElementById('chk-payment-methods').innerHTML = methods.map((m, idx) => `
+        <label class="block p-3 rounded-[10px] bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-[var(--color-primary)] cursor-pointer transition">
+          <div class="flex items-center gap-2.5">
+            <input type="radio" name="chk_pm" value="${m.id}" ${idx === 0 ? 'checked' : ''} onchange="selectedPaymentMethodId='${m.id}'" class="accent-[var(--color-primary)]" />
+            <span class="font-heading font-extrabold text-xs text-[var(--color-text)]">${escapeHTML(isEn ? (m.nameEn || m.nameAr) : (m.nameAr || m.nameEn))}</span>
+          </div>
+          ${m.details ? `<p class="text-[11px] text-[var(--color-muted)] mt-1 ps-6 leading-relaxed">${escapeHTML(m.details)}</p>` : ''}
+        </label>
+      `).join('');
+
+      updateCheckoutTotalUI();
+      const modal = document.getElementById('direct-checkout-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeDirectCheckout() {
+      const modal = document.getElementById('direct-checkout-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function adjustCheckoutQty(delta) {
+      checkoutQty = Math.max(1, checkoutQty + delta);
+      updateCheckoutTotalUI();
+    }
+
+    function updateCheckoutTotalUI() {
+      if (!checkoutProd) return;
+      const curr = (appState.store && appState.store.currency) || '$';
+      const unit = parseFloat(checkoutProd.price) || 0;
+      const total = Math.round(unit * checkoutQty * 100) / 100;
+      document.getElementById('chk-qty-val').textContent = checkoutQty;
+      document.getElementById('chk-total-val').textContent = `${total} ${curr}`;
+    }
+
+    function submitDirectOrder(e) {
+      e.preventDefault();
+      if (!checkoutProd) return;
+      const isEn = currentLang === 'en';
+      const curr = (appState.store && appState.store.currency) || '$';
+      const unit = parseFloat(checkoutProd.price) || 0;
+      const total = Math.round(unit * checkoutQty * 100) / 100;
+
+      const methods = (appState.store && appState.store.paymentMethods) || FACTORY_DEFAULT_STATE.store.paymentMethods;
+      const pmObj = methods.find(m => m.id === selectedPaymentMethodId) || methods[0];
+      const pmLabel = pmObj ? (isEn ? (pmObj.nameEn || pmObj.nameAr) : (pmObj.nameAr || pmObj.nameEn)) : 'Direct';
+
+      const orderId = 'ord_' + Date.now();
+      const orderData = {
+        id: orderId,
+        productId: checkoutProd.id,
+        productNameAr: checkoutProd.nameAr || checkoutProd.nameEn,
+        productNameEn: checkoutProd.nameEn || checkoutProd.nameAr,
+        quantity: checkoutQty,
+        unitPrice: unit,
+        totalAmount: total,
+        currency: curr,
+        paymentMethodId: selectedPaymentMethodId,
+        paymentMethodLabel: pmLabel,
+        customerName: document.getElementById('chk-cust-name').value.trim(),
+        customerPhone: document.getElementById('chk-cust-phone').value.trim(),
+        notes: document.getElementById('chk-cust-notes').value.trim(),
+        status: 'new',
+        isRead: false,
+        createdAt: new Date().toISOString()
+      };
+
+      // حفظ الطلب في Firebase Realtime Database + الذاكرة المحلية
+      if (firebaseDb) {
+        firebaseDb.ref(`storeOrders/${orderId}`).set(orderData).catch(() => {});
+      }
+      if (!appState.store) appState.store = {};
+      if (!Array.isArray(appState.store.orders)) appState.store.orders = [];
+      appState.store.orders.unshift(orderData);
+      try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState)); } catch (err) {}
+
+      // عرض شاشة التأكيد
+      document.getElementById('chk-form').classList.add('hidden');
+      document.getElementById('chk-success-view').classList.remove('hidden');
+      document.getElementById('chk-succ-title').textContent = isEn ? 'Order Received Successfully!' : 'تم استلام طلبك بنجاح!';
+      document.getElementById('chk-succ-desc').textContent = isEn
+        ? 'Your order notification has been sent to the store owner.'
+        : 'تم إرسال إشعار الطلب لصاحب المتجر بنجاح وسيتم التواصل معك قريباً.';
+      document.getElementById('chk-succ-wa-lbl').textContent = isEn ? 'Send Order Receipt via WhatsApp' : 'إرسال تفاصيل الطلب عبر واتساب';
+
+      const pName = isEn ? orderData.productNameEn : orderData.productNameAr;
+      document.getElementById('chk-succ-summary').innerHTML = `
+        <div><strong>${isEn ? 'Order ID:' : 'رقم الطلب:'}</strong> <span dir="ltr">${orderId}</span></div>
+        <div><strong>${isEn ? 'Product:' : 'المنتج:'}</strong> ${escapeHTML(pName)} × ${checkoutQty}</div>
+        <div><strong>${isEn ? 'Total:' : 'الإجمالي:'}</strong> <span dir="ltr">${total} ${escapeHTML(curr)}</span></div>
+        <div><strong>${isEn ? 'Payment:' : 'طريقة الدفع:'}</strong> ${escapeHTML(pmLabel)}</div>
+      `;
+
+      const waRaw = (appState.store && appState.store.whatsapp) || (appState.contact && appState.contact.whatsapp) || '966501234567';
+      const cleanWa = String(waRaw).replace(/\D/g, '');
+      const waMsg = isEn
+        ? `New Order #${orderId}\n• Product: ${pName} x${checkoutQty}\n• Total: ${total} ${curr}\n• Payment: ${pmLabel}\n• Name: ${orderData.customerName}\n• Phone: ${orderData.customerPhone}`
+        : `تأكيد طلب شراء #${orderId}\n• المنتج: ${pName} × ${checkoutQty}\n• الإجمالي: ${total} ${curr}\n• طريقة الدفع: ${pmLabel}\n• الاسم: ${orderData.customerName}\n• الهاتف: ${orderData.customerPhone}`;
+      document.getElementById('chk-succ-wa-btn').href = `https://wa.me/${cleanWa}?text=${encodeURIComponent(waMsg)}`;
+
+      if (window.lucide) window.lucide.createIcons();
+      showToast(isEn ? 'Order submitted!' : 'تم إرسال طلب الشراء بنجاح!');
     }
 
     function escapeHTML(str) {

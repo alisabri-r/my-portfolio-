@@ -733,6 +733,12 @@
           <span id="toggle-preview-text">معاينة كزائر</span>
         </button>
 
+        <button type="button" id="admin-orders-bell-btn" onclick="openAdminDrawer('store');setTimeout(()=>switchStoreAdminSubTab('analytics'),50);" title="طلبات الشراء الجديدة" class="relative inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] bg-white/10 hover:bg-white/20 text-xs font-bold transition">
+          <i data-lucide="bell" class="w-3.5 h-3.5 text-[#FCC54E]"></i>
+          <span class="hidden md:inline">الطلبات</span>
+          <span id="admin-orders-unread-badge" class="hidden px-1.5 py-0.5 rounded-full bg-[#DB3736] text-white text-[10px] font-black leading-none">0</span>
+        </button>
+
         <button type="button" onclick="openExternalAccountingSystem()" title="الانتقال إلى النظام المحاسبي الخارجي" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] bg-white/10 hover:bg-white/20 text-xs font-bold transition">
           <i data-lucide="calculator" class="w-3.5 h-3.5 text-[#45B0AA]"></i>
           <span class="hidden lg:inline">النظام المحاسبي</span>
@@ -2664,54 +2670,122 @@
           </div>
         </div>
 
-        <!-- 6.5 تبويب إدارة المتجر والمنتجات -->
+        <!-- 6.5 تبويب إدارة المتجر والمنتجات والمبيعات -->
         <div id="ad-tab-store" class="hidden space-y-5">
-          <!-- مفتاح تفعيل وإخفاء المتجر -->
-          <div class="p-4 rounded-[12px] bg-[var(--color-bg)] border border-[var(--color-primary)]/40 flex flex-wrap items-center justify-between gap-4">
-            <div class="space-y-1">
-              <h4 class="font-heading font-extrabold text-sm text-[var(--color-text)]">حالة ظهور المتجر للزوار (store.html)</h4>
-              <p class="text-[11px] text-[var(--color-muted)]">عند الإيقاف يختفي رابط المتجر من القائمة وتظهر رسالة عدم التوفر في store.html</p>
+          <!-- شريط التنقل الفرعي داخل إدارة المتجر -->
+          <div class="grid grid-cols-3 gap-1.5 p-1.5 rounded-[10px] bg-[var(--color-bg)] border border-[var(--color-border)] text-xs">
+            <button type="button" id="store-subbtn-products" onclick="switchStoreAdminSubTab('products')" class="py-2 px-2 rounded-[8px] font-heading font-extrabold bg-[var(--color-primary)] text-[var(--color-primary-text)] transition">المنتجات والإعدادات</button>
+            <button type="button" id="store-subbtn-payments" onclick="switchStoreAdminSubTab('payments')" class="py-2 px-2 rounded-[8px] font-heading font-extrabold text-[var(--color-muted)] transition">طرق الدفع</button>
+            <button type="button" id="store-subbtn-analytics" onclick="switchStoreAdminSubTab('analytics')" class="py-2 px-2 rounded-[8px] font-heading font-extrabold text-[var(--color-muted)] transition flex items-center justify-center gap-1.5">
+              <span>المبيعات والتحليلات</span>
+              <span id="subtab-orders-badge" class="hidden px-1.5 py-0.5 rounded-full bg-[#DB3736] text-white text-[10px] font-black leading-none">0</span>
+            </button>
+          </div>
+
+          <!-- 1) المنتجات والإعدادات -->
+          <div id="store-subpanel-products" class="space-y-5">
+            <div class="p-4 rounded-[12px] bg-[var(--color-bg)] border border-[var(--color-primary)]/40 flex flex-wrap items-center justify-between gap-4">
+              <div class="space-y-1">
+                <h4 class="font-heading font-extrabold text-sm text-[var(--color-text)]">حالة ظهور المتجر للزوار (store.html)</h4>
+                <p class="text-[11px] text-[var(--color-muted)]">عند الإيقاف يختفي رابط المتجر من القائمة وتظهر رسالة عدم التوفر في store.html</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <label class="relative inline-flex items-center cursor-pointer gap-2.5">
+                  <input type="checkbox" id="store-enabled-toggle" onchange="toggleStoreEnabled(this.checked)" class="sr-only peer" />
+                  <div class="w-11 h-6 bg-[var(--color-border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[var(--color-primary)]"></div>
+                  <span id="store-enabled-lbl" class="text-xs font-extrabold text-[var(--color-text)]">مخفي</span>
+                </label>
+                <a href="store.html" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)] text-xs font-bold text-[var(--color-primary)]">
+                  <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                  <span>معاينة المتجر</span>
+                </a>
+                <button type="button" onclick="openSectionColorModal('store_page')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)] text-xs font-bold text-[var(--color-text)]">
+                  <i data-lucide="palette" class="w-3.5 h-3.5 text-[var(--color-primary)]"></i>
+                  <span>ألوان المتجر</span>
+                </button>
+              </div>
             </div>
-            <div class="flex items-center gap-3">
-              <label class="relative inline-flex items-center cursor-pointer gap-2.5">
-                <input type="checkbox" id="store-enabled-toggle" onchange="toggleStoreEnabled(this.checked)" class="sr-only peer" />
-                <div class="w-11 h-6 bg-[var(--color-border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[var(--color-primary)]"></div>
-                <span id="store-enabled-lbl" class="text-xs font-extrabold text-[var(--color-text)]">مخفي</span>
-              </label>
-              <a href="store.html" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)] text-xs font-bold text-[var(--color-primary)]">
-                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
-                <span>معاينة المتجر</span>
-              </a>
-              <button type="button" onclick="openSectionColorModal('store_page')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)] text-xs font-bold text-[var(--color-text)]">
-                <i data-lucide="palette" class="w-3.5 h-3.5 text-[var(--color-primary)]"></i>
-                <span>ألوان المتجر</span>
-              </button>
+
+            <div class="p-4 rounded-[12px] bg-[var(--color-bg)] border border-[var(--color-border)] space-y-3">
+              <h4 class="font-heading font-extrabold text-sm text-[var(--color-primary)]">إعدادات الطلب والعملة</h4>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold text-[var(--color-muted)] mb-1">رقم واتساب لاستقبال الطلبات (بدون +)</label>
+                  <input type="text" id="store-whatsapp-input" dir="ltr" placeholder="966501234567" class="form-field-input w-full px-3 py-2 text-xs font-bold" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-[var(--color-muted)] mb-1">العملة الافتراضية (مثل $ أو ر.ي أو ر.س)</label>
+                  <input type="text" id="store-currency-input" placeholder="$" class="form-field-input w-full px-3 py-2 text-xs font-bold" />
+                </div>
+              </div>
+              <button type="button" onclick="saveStoreSettings()" class="px-4 py-2 rounded-[8px] site-btn-primary font-extrabold text-xs">حفظ إعدادات المتجر</button>
+            </div>
+
+            <div class="p-4 rounded-[12px] bg-[var(--color-bg)] border border-[var(--color-border)] space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="font-heading font-extrabold text-sm text-[var(--color-text)]">قائمة المنتجات</h4>
+                <button type="button" onclick="openStoreProductModal()" class="px-3.5 py-2 rounded-[8px] site-btn-primary font-extrabold text-xs">+ إضافة منتج</button>
+              </div>
+              <div id="admin-store-products-list" class="space-y-2.5"></div>
             </div>
           </div>
 
-          <!-- إعدادات الواتساب والعملة -->
-          <div class="p-4 rounded-[12px] bg-[var(--color-bg)] border border-[var(--color-border)] space-y-3">
-            <h4 class="font-heading font-extrabold text-sm text-[var(--color-primary)]">إعدادات الطلب والعملة</h4>
+          <!-- 2) إدارة طرق الدفع -->
+          <div id="store-subpanel-payments" class="hidden space-y-4">
+            <div class="p-4 rounded-[12px] bg-[var(--color-bg)] border border-[var(--color-border)] space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h4 class="font-heading font-extrabold text-sm text-[var(--color-primary)]">طرق الدفع المتاحة عند الشراء المباشر</h4>
+                  <p class="text-[11px] text-[var(--color-muted)]">فعّل أو خصص طرق الدفع التي تظهر للعملاء في صفحة الشراء</p>
+                </div>
+                <button type="button" onclick="openPaymentMethodModal()" class="px-3.5 py-2 rounded-[8px] site-btn-primary font-extrabold text-xs">+ طريقة دفع</button>
+              </div>
+              <div id="admin-payment-methods-list" class="space-y-2.5"></div>
+            </div>
+          </div>
+
+          <!-- 3) تحليل عمليات البيع والشراء والطلبات -->
+          <div id="store-subpanel-analytics" class="hidden space-y-5">
+            <!-- بطاقات الإحصائيات السريعة -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="p-3.5 rounded-[10px] bg-[var(--color-bg)] border border-[var(--color-primary)]/40">
+                <span class="block text-[11px] font-bold text-[var(--color-muted)]">إجمالي الدخل</span>
+                <span id="stat-total-revenue" dir="ltr" class="block font-heading text-xl font-black text-[var(--color-primary)] mt-1">0 $</span>
+              </div>
+              <div class="p-3.5 rounded-[10px] bg-[var(--color-bg)] border border-[var(--color-border)]">
+                <span class="block text-[11px] font-bold text-[var(--color-muted)]">الطلبات المكتملة / الكل</span>
+                <span id="stat-total-orders" class="block font-heading text-xl font-black text-[var(--color-text)] mt-1">0</span>
+              </div>
+              <div class="p-3.5 rounded-[10px] bg-[var(--color-bg)] border border-[var(--color-border)]">
+                <span class="block text-[11px] font-bold text-[var(--color-muted)]">عدد القطع المباعة</span>
+                <span id="stat-units-sold" class="block font-heading text-xl font-black sec1-dynamic-text mt-1">0</span>
+              </div>
+              <div class="p-3.5 rounded-[10px] bg-[var(--color-bg)] border border-[var(--color-border)]">
+                <span class="block text-[11px] font-bold text-[var(--color-muted)]">متوسط قيمة الطلب</span>
+                <span id="stat-avg-order" dir="ltr" class="block font-heading text-xl font-black sec2-dynamic-text mt-1">0 $</span>
+              </div>
+            </div>
+
+            <!-- المنتج الأكثر مبيعاً وتوزيع طرق الدفع -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-[11px] font-bold text-[var(--color-muted)] mb-1">رقم واتساب لاستقبال الطلبات (بدون +)</label>
-                <input type="text" id="store-whatsapp-input" dir="ltr" placeholder="966501234567" class="form-field-input w-full px-3 py-2 text-xs font-bold" />
+              <div class="p-4 rounded-[12px] bg-[var(--color-bg)] border border-[var(--color-border)] space-y-2">
+                <h5 class="font-heading font-extrabold text-xs text-[var(--color-primary)]">الأكثر مبيعاً</h5>
+                <div id="stat-top-products" class="space-y-2 text-xs"></div>
               </div>
-              <div>
-                <label class="block text-[11px] font-bold text-[var(--color-muted)] mb-1">العملة الافتراضية (مثل $ أو ر.ي أو ر.س)</label>
-                <input type="text" id="store-currency-input" placeholder="$" class="form-field-input w-full px-3 py-2 text-xs font-bold" />
+              <div class="p-4 rounded-[12px] bg-[var(--color-bg)] border border-[var(--color-border)] space-y-2">
+                <h5 class="font-heading font-extrabold text-xs text-[var(--color-primary)]">توزيع طرق الدفع</h5>
+                <div id="stat-payment-breakdown" class="space-y-2 text-xs"></div>
               </div>
             </div>
-            <button type="button" onclick="saveStoreSettings()" class="px-4 py-2 rounded-[8px] site-btn-primary font-extrabold text-xs">حفظ إعدادات المتجر</button>
-          </div>
 
-          <!-- قائمة المنتجات -->
-          <div class="p-4 rounded-[12px] bg-[var(--color-bg)] border border-[var(--color-border)] space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <h4 class="font-heading font-extrabold text-sm text-[var(--color-text)]">قائمة المنتجات</h4>
-              <button type="button" onclick="openStoreProductModal()" class="px-3.5 py-2 rounded-[8px] site-btn-primary font-extrabold text-xs">+ إضافة منتج</button>
+            <!-- سجل الطلبات الواردة -->
+            <div class="p-4 rounded-[12px] bg-[var(--color-bg)] border border-[var(--color-border)] space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="font-heading font-extrabold text-sm text-[var(--color-text)]">سجل عمليات الشراء الواردة</h4>
+                <button type="button" onclick="markAllOrdersRead()" class="px-3 py-1.5 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)] text-[11px] font-bold">تحديد الكل كمقروء</button>
+              </div>
+              <div id="admin-store-orders-list" class="space-y-2.5 max-h-96 overflow-y-auto"></div>
             </div>
-            <div id="admin-store-products-list" class="space-y-2.5"></div>
           </div>
         </div>
 
@@ -3310,6 +3384,13 @@
         enabled: false,
         whatsapp: '966501234567',
         currency: '$',
+        paymentMethods: [
+          { id: 'pm_cod', nameAr: 'الدفع عند الاستلام', nameEn: 'Cash on Delivery', details: 'يتم الدفع نقداً عند استلام الطلب.', enabled: true },
+          { id: 'pm_bank', nameAr: 'تحويل بنكي', nameEn: 'Bank Transfer', details: 'حساب بنك الراجحي / الكريمي — أرسل رقم الحوالة في الملاحظات.', enabled: true },
+          { id: 'pm_wallet', nameAr: 'محفظة إلكترونية', nameEn: 'E-Wallet (STC Pay / Jawali)', details: 'التحويل عبر المحفظة الإلكترونية على رقم الهاتف المسجل.', enabled: true },
+          { id: 'pm_card', nameAr: 'بطاقة ائتمانية / PayPal', nameEn: 'Credit Card / PayPal', details: 'سيتم إرسال رابط الدفع الآمن فور تأكيد الطلب.', enabled: true }
+        ],
+        orders: [],
         products: [
           {
             id: 'prod1',
@@ -3479,6 +3560,20 @@
         }, () => {
           isFirebaseReady = false;
           updateCloudStatusUI();
+        });
+
+        firebaseDb.ref('storeOrders').on('value', (snap) => {
+          const val = snap.val();
+          const ordersArr = val ? Object.values(val).sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)) : [];
+          ensureStoreState();
+          const prevUnread = (appState.store.orders || []).filter(o => !o.isRead).length;
+          appState.store.orders = ordersArr;
+          try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+          const newUnread = ordersArr.filter(o => !o.isRead).length;
+          if (isAdminUnlocked && newUnread > prevUnread && ordersArr[0]) {
+            showToast(`🛒 طلب شراء جديد: ${ordersArr[0].productNameAr || ordersArr[0].productNameEn} (${ordersArr[0].totalAmount} ${ordersArr[0].currency || ''})`);
+          }
+          renderStoreOrdersAndAnalytics();
         });
 
         firebaseDb.ref('settings/storeEnabled').on('value', (snap) => {
@@ -3956,6 +4051,7 @@
       renderContact();
       applyResponsiveSettings();
       syncAdminLockUI();
+      renderStoreOrdersAndAnalytics();
       initScrollRevealObserver();
       if (window.lucide) window.lucide.createIcons();
     }
@@ -7794,7 +7890,230 @@
           </div>
         `;
       }).join('');
+      renderPaymentMethodsAdmin();
+      renderStoreOrdersAndAnalytics();
       if (window.lucide) window.lucide.createIcons();
+    }
+
+    function switchStoreAdminSubTab(sub) {
+      ['products', 'payments', 'analytics'].forEach(k => {
+        const panel = document.getElementById(`store-subpanel-${k}`);
+        const btn = document.getElementById(`store-subbtn-${k}`);
+        if (panel) panel.classList.toggle('hidden', k !== sub);
+        if (btn) {
+          btn.className = `py-2 px-2 rounded-[8px] font-heading font-extrabold transition flex items-center justify-center gap-1.5 ${k === sub ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)]' : 'text-[var(--color-muted)]'}`;
+        }
+      });
+      if (sub === 'analytics') renderStoreOrdersAndAnalytics();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderPaymentMethodsAdmin() {
+      ensureStoreState();
+      if (!Array.isArray(appState.store.paymentMethods)) {
+        appState.store.paymentMethods = JSON.parse(JSON.stringify(FACTORY_DEFAULT_STATE.store.paymentMethods));
+      }
+      const list = document.getElementById('admin-payment-methods-list');
+      if (!list) return;
+      list.innerHTML = appState.store.paymentMethods.map(pm => `
+        <div class="p-3 rounded-[10px] bg-[var(--color-surface)] border border-[var(--color-border)] flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <span class="font-heading font-extrabold text-xs text-[var(--color-text)]">${escapeHTML(pm.nameAr)}</span>
+              <span class="text-[11px] text-[var(--color-muted)]">(${escapeHTML(pm.nameEn)})</span>
+            </div>
+            ${pm.details ? `<p class="text-[11px] text-[var(--color-muted)] mt-0.5 truncate">${escapeHTML(pm.details)}</p>` : ''}
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="togglePaymentMethod('${pm.id}')" class="px-2.5 py-1 rounded text-[11px] font-bold ${pm.enabled !== false ? 'bg-emerald-500/15 text-emerald-500' : 'bg-[var(--color-danger-soft)] text-[var(--color-danger)]'}">${pm.enabled !== false ? 'مفعّل' : 'معطّل'}</button>
+            <button type="button" onclick="openPaymentMethodModal('${pm.id}')" class="px-2.5 py-1 rounded bg-[var(--color-bg)] border border-[var(--color-border)] text-xs font-bold">تعديل</button>
+            <button type="button" onclick="deletePaymentMethod('${pm.id}')" class="px-2.5 py-1 rounded bg-[var(--color-danger-soft)] text-[var(--color-danger)] text-xs font-bold">حذف</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function togglePaymentMethod(pmId) {
+      ensureStoreState();
+      const pm = (appState.store.paymentMethods || []).find(p => p.id === pmId);
+      if (!pm) return;
+      pm.enabled = pm.enabled === false;
+      saveState();
+      renderPaymentMethodsAdmin();
+    }
+
+    function openPaymentMethodModal(pmId = null) {
+      ensureStoreState();
+      const pm = pmId ? (appState.store.paymentMethods || []).find(p => p.id === pmId) : null;
+      openEntityModal({
+        title: pm ? 'تعديل طريقة الدفع' : 'إضافة طريقة دفع',
+        fieldsHTML: `
+          <input type="text" id="ent-pm-ar" required value="${pm ? escapeHTML(pm.nameAr) : ''}" placeholder="الاسم بالعربية (مثال: تحويل بنكي)" class="form-field-input w-full px-3.5 py-2 text-xs" />
+          <input type="text" id="ent-pm-en" dir="ltr" required value="${pm ? escapeHTML(pm.nameEn) : ''}" placeholder="English Name (e.g. Bank Transfer)" class="form-field-input w-full px-3.5 py-2 text-xs" />
+          <textarea id="ent-pm-det" rows="2" placeholder="التفاصيل / رقم الحساب أو المحفظة..." class="form-field-input w-full px-3.5 py-2 text-xs resize-none">${pm ? escapeHTML(pm.details || '') : ''}</textarea>
+        `,
+        onSave: () => {
+          const obj = {
+            id: pm ? pm.id : ('pm_' + Date.now()),
+            nameAr: document.getElementById('ent-pm-ar').value.trim(),
+            nameEn: document.getElementById('ent-pm-en').value.trim(),
+            details: document.getElementById('ent-pm-det').value.trim(),
+            enabled: pm ? (pm.enabled !== false) : true
+          };
+          if (pm) {
+            const idx = appState.store.paymentMethods.findIndex(x => x.id === pm.id);
+            appState.store.paymentMethods[idx] = obj;
+          } else {
+            appState.store.paymentMethods.push(obj);
+          }
+          saveState();
+          closeEntityModal();
+          renderPaymentMethodsAdmin();
+          showToast('تم حفظ طريقة الدفع!');
+        }
+      });
+    }
+
+    function deletePaymentMethod(pmId) {
+      ensureStoreState();
+      appState.store.paymentMethods = (appState.store.paymentMethods || []).filter(p => p.id !== pmId);
+      saveState();
+      renderPaymentMethodsAdmin();
+    }
+
+    function renderStoreOrdersAndAnalytics() {
+      ensureStoreState();
+      const orders = appState.store.orders || [];
+      const curr = appState.store.currency || '$';
+      const unreadCount = orders.filter(o => !o.isRead).length;
+
+      const topBadge = document.getElementById('admin-orders-unread-badge');
+      const subBadge = document.getElementById('subtab-orders-badge');
+      if (topBadge) {
+        topBadge.textContent = unreadCount;
+        topBadge.classList.toggle('hidden', unreadCount === 0);
+      }
+      if (subBadge) {
+        subBadge.textContent = unreadCount;
+        subBadge.classList.toggle('hidden', unreadCount === 0);
+      }
+
+      const validOrders = orders.filter(o => o.status !== 'cancelled');
+      const totalRevenue = validOrders.reduce((sum, o) => sum + (parseFloat(o.totalAmount) || 0), 0);
+      const totalUnits = validOrders.reduce((sum, o) => sum + (parseInt(o.quantity, 10) || 1), 0);
+      const completedCount = orders.filter(o => o.status === 'completed').length;
+      const avgVal = validOrders.length > 0 ? (totalRevenue / validOrders.length) : 0;
+
+      const revEl = document.getElementById('stat-total-revenue');
+      const ordEl = document.getElementById('stat-total-orders');
+      const unitEl = document.getElementById('stat-units-sold');
+      const avgEl = document.getElementById('stat-avg-order');
+      if (revEl) revEl.textContent = `${totalRevenue.toFixed(2).replace(/\.00$/, '')} ${curr}`;
+      if (ordEl) ordEl.textContent = `${completedCount} / ${orders.length}`;
+      if (unitEl) unitEl.textContent = totalUnits;
+      if (avgEl) avgEl.textContent = `${avgVal.toFixed(1).replace(/\.0$/, '')} ${curr}`;
+
+      // Top products
+      const prodStats = {};
+      validOrders.forEach(o => {
+        const key = o.productNameAr || o.productNameEn || 'منتج';
+        if (!prodStats[key]) prodStats[key] = { qty: 0, rev: 0 };
+        prodStats[key].qty += (parseInt(o.quantity, 10) || 1);
+        prodStats[key].rev += (parseFloat(o.totalAmount) || 0);
+      });
+      const topProdEl = document.getElementById('stat-top-products');
+      if (topProdEl) {
+        const entries = Object.entries(prodStats).sort((a, b) => b[1].qty - a[1].qty).slice(0, 4);
+        topProdEl.innerHTML = entries.length
+          ? entries.map(([name, st]) => `<div class="flex justify-between gap-2"><span class="truncate font-bold">${escapeHTML(name)}</span><span class="text-[var(--color-primary)] font-extrabold shrink-0">${st.qty} مبيعة (${st.rev} ${escapeHTML(curr)})</span></div>`).join('')
+          : `<p class="text-[var(--color-muted)]">لا توجد مبيعات مسجلة بعد.</p>`;
+      }
+
+      // Payment breakdown
+      const pmStats = {};
+      validOrders.forEach(o => {
+        const key = o.paymentMethodLabel || 'غير محدد';
+        pmStats[key] = (pmStats[key] || 0) + 1;
+      });
+      const pmBreakEl = document.getElementById('stat-payment-breakdown');
+      if (pmBreakEl) {
+        const entries = Object.entries(pmStats).sort((a, b) => b[1] - a[1]);
+        pmBreakEl.innerHTML = entries.length
+          ? entries.map(([pmName, cnt]) => {
+              const pct = Math.round((cnt / validOrders.length) * 100);
+              return `<div><div class="flex justify-between mb-1"><span class="font-bold truncate">${escapeHTML(pmName)}</span><span class="font-extrabold">${cnt} (${pct}%)</span></div><div class="h-1.5 rounded-full bg-[var(--color-surface)] overflow-hidden"><div class="h-full bg-[var(--color-primary)]" style="width:${pct}%"></div></div></div>`;
+            }).join('')
+          : `<p class="text-[var(--color-muted)]">لا توجد بيانات دفع بعد.</p>`;
+      }
+
+      // Orders list
+      const listEl = document.getElementById('admin-store-orders-list');
+      if (listEl) {
+        if (orders.length === 0) {
+          listEl.innerHTML = `<p class="text-xs text-[var(--color-muted)] text-center py-6">لا توجد طلبات شراء حتى الآن.</p>`;
+        } else {
+          listEl.innerHTML = orders.map(o => `
+            <div class="p-3 rounded-[10px] bg-[var(--color-surface)] border ${!o.isRead ? 'border-[var(--color-accent)]' : 'border-[var(--color-border)]'} space-y-2 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  ${!o.isRead ? '<span class="px-1.5 py-0.5 rounded bg-[#DB3736] text-white text-[10px] font-black">جديد</span>' : ''}
+                  <span class="font-heading font-extrabold text-[var(--color-text)]">${escapeHTML(o.productNameAr || o.productNameEn)}</span>
+                  <span class="text-[var(--color-muted)]">× ${o.quantity || 1}</span>
+                </div>
+                <span dir="ltr" class="font-heading font-black text-[var(--color-primary)]">${o.totalAmount} ${escapeHTML(o.currency || curr)}</span>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--color-muted)]">
+                <span>العميل: <strong class="text-[var(--color-text)]">${escapeHTML(o.customerName)}</strong> (${escapeHTML(o.customerPhone)}) • الدفع: ${escapeHTML(o.paymentMethodLabel)}</span>
+                <div class="flex items-center gap-1.5">
+                  <select onchange="updateOrderStatus('${o.id}', this.value)" class="form-field-input px-2 py-1 text-[11px] font-bold">
+                    <option value="new" ${o.status === 'new' ? 'selected' : ''}>قيد المراجعة</option>
+                    <option value="completed" ${o.status === 'completed' ? 'selected' : ''}>مكتمل (تم البيع)</option>
+                    <option value="cancelled" ${o.status === 'cancelled' ? 'selected' : ''}>ملغي</option>
+                  </select>
+                  <button type="button" onclick="deleteStoreOrder('${o.id}')" class="px-2 py-1 rounded bg-[var(--color-danger-soft)] text-[var(--color-danger)] font-bold">حذف</button>
+                </div>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function updateOrderStatus(orderId, newStatus) {
+      ensureStoreState();
+      const ord = (appState.store.orders || []).find(o => o.id === orderId);
+      if (!ord) return;
+      ord.status = newStatus;
+      ord.isRead = true;
+      if (isFirebaseReady && firebaseDb) {
+        firebaseDb.ref(`storeOrders/${orderId}`).update({ status: newStatus, isRead: true }).catch(() => {});
+      }
+      saveState();
+      renderStoreOrdersAndAnalytics();
+      showToast('تم تحديث حالة الطلب!');
+    }
+
+    function markAllOrdersRead() {
+      ensureStoreState();
+      (appState.store.orders || []).forEach(o => {
+        o.isRead = true;
+        if (isFirebaseReady && firebaseDb) {
+          firebaseDb.ref(`storeOrders/${o.id}/isRead`).set(true).catch(() => {});
+        }
+      });
+      saveState();
+      renderStoreOrdersAndAnalytics();
+    }
+
+    function deleteStoreOrder(orderId) {
+      ensureStoreState();
+      appState.store.orders = (appState.store.orders || []).filter(o => o.id !== orderId);
+      if (isFirebaseReady && firebaseDb) {
+        firebaseDb.ref(`storeOrders/${orderId}`).remove().catch(() => {});
+      }
+      saveState();
+      renderStoreOrdersAndAnalytics();
     }
 
     function toggleStoreEnabled(isEnabled) {
