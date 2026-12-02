@@ -733,6 +733,11 @@
           <span id="toggle-preview-text">معاينة كزائر</span>
         </button>
 
+        <button type="button" onclick="openExternalAccountingSystem()" title="الانتقال إلى النظام المحاسبي الخارجي" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[8px] bg-white/10 hover:bg-white/20 text-xs font-bold transition">
+          <i data-lucide="calculator" class="w-3.5 h-3.5 text-[#45B0AA]"></i>
+          <span class="hidden lg:inline">النظام المحاسبي</span>
+        </button>
+
         <button type="button" onclick="exportStandaloneHTML()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-[#2D8883] hover:bg-[#246E6A] text-white text-xs font-bold transition">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
           <span class="hidden md:inline">تصدير HTML</span>
@@ -911,6 +916,12 @@
                 </a>
                 <button type="button" onclick="openUniversalIconPicker('ctaCv')" title="تغيير الأيقونة" class="admin-only -top-2 -right-2 absolute w-5 h-5 rounded-full bg-[var(--color-accent)] text-[#151E1E] items-center justify-center shadow z-10"><i data-lucide="edit-2" class="w-2.5 h-2.5"></i></button>
               </div>
+              <div id="hero-store-cta-wrap" class="relative hidden">
+                <a href="store.html" class="site-btn site-btn-accent inline-flex items-center gap-2.5 font-extrabold shadow-md">
+                  <i data-lucide="shopping-bag" class="site-icon"></i>
+                  <span id="hero-cta-store">المتجر</span>
+                </a>
+              </div>
             </div>
 
             <div class="pt-6 border-t border-[var(--color-border)] flex flex-col sm:flex-row items-center justify-between gap-6">
@@ -952,17 +963,6 @@
           <div>
             <span id="about-section-subtitle" class="inline-block text-xs font-extrabold uppercase tracking-wider text-[var(--color-primary)] mb-1.5">رؤيتي وأسلوبي الفني</span>
             <h2 id="about-section-title" class="font-heading dynamic-h2 font-black text-[var(--color-text)]">نبذة عني</h2>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button type="button" onclick="saveCvAsPdf()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-[8px] site-btn-primary font-extrabold text-xs shadow-sm">
-              <i data-lucide="file-down" class="w-4 h-4"></i>
-              <span id="cv-btn-pdf">حفظ السيرة الذاتية PDF</span>
-            </button>
-            <button type="button" onclick="exportCVDocument()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-[var(--color-primary)] text-xs font-extrabold text-[var(--color-text)]">
-              <i data-lucide="file-code-2" class="w-3.5 h-3.5 text-[var(--color-primary)]"></i>
-              <span id="cv-btn-html">حفظ كملف HTML</span>
-            </button>
           </div>
 
           <div class="admin-only-flex hidden flex-wrap items-center gap-2">
@@ -1104,6 +1104,23 @@
         </div>
 
         <div id="services-grid" class="grid grid-cols-1 md:grid-cols-2 dynamic-grid"></div>
+
+        <!-- دعوة لزيارة المتجر أسفل قسم الخدمات (تظهر فقط عند تفعيل المتجر) -->
+        <div id="services-store-cta-wrap" class="hidden p-5 sm:p-6 dynamic-card bg-[var(--color-bg)] border border-[var(--color-accent)]/45 flex-wrap items-center justify-between gap-4 shadow-sm">
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-[10px] sec1-dynamic-bg sec1-dynamic-text flex items-center justify-center shrink-0">
+              <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <h3 id="services-store-cta-title" class="font-heading font-extrabold text-base text-[var(--color-text)]">تصفح المتجر والمنتجات الجاهزة</h3>
+              <p id="services-store-cta-desc" class="text-xs text-[var(--color-muted)]">معدات تصوير منتقاة، فلاتر رقمية، ومنتجات خاصة متاحة للطلب المباشر.</p>
+            </div>
+          </div>
+          <a href="store.html" class="site-btn site-btn-accent inline-flex items-center gap-2 font-heading font-extrabold shadow-sm shrink-0">
+            <span id="services-store-cta-btn">زيارة المتجر</span>
+            <i id="services-store-cta-arrow" data-lucide="arrow-left" class="w-4 h-4"></i>
+          </a>
+        </div>
       </div>
     </section>
 
@@ -1143,6 +1160,17 @@
           <div>
             <span id="cv-section-subtitle" class="inline-block text-xs font-extrabold uppercase tracking-wider text-[var(--color-primary)] mb-1.5">المسيرة المهنية والمؤهلات والمهارات</span>
             <h2 id="cv-section-title" class="font-heading dynamic-h2 font-black text-[var(--color-text)]">السيرة الذاتية</h2>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="saveCvAsPdf()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-[8px] site-btn-primary font-extrabold text-xs shadow-sm">
+              <i data-lucide="file-down" class="w-4 h-4"></i>
+              <span id="cv-btn-pdf">حفظ السيرة الذاتية PDF</span>
+            </button>
+            <button type="button" onclick="exportCVDocument()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-[var(--color-primary)] text-xs font-extrabold text-[var(--color-text)]">
+              <i data-lucide="file-code-2" class="w-3.5 h-3.5 text-[var(--color-primary)]"></i>
+              <span id="cv-btn-html">حفظ كملف HTML</span>
+            </button>
           </div>
 
           <div class="admin-only-flex hidden flex-wrap items-center gap-2">
@@ -2453,6 +2481,10 @@
                 <h4 class="font-heading font-extrabold text-sm text-[var(--color-primary)]">طريقة عرض المشاريع في الموقع (7 أنماط متكيفة)</h4>
                 <p class="text-[11px] text-[var(--color-muted)]">جميع الأنماط تحترم الأبعاد الطولية (9:16) والعرضية (16:9) تلقائياً</p>
               </div>
+              <button type="button" onclick="openSectionColorModal('works_page')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)] text-xs font-bold shrink-0">
+                <i data-lucide="palette" class="w-3.5 h-3.5 text-[var(--color-primary)]"></i>
+                <span>ألوان صفحة المعرض الشامل</span>
+              </button>
             </div>
             <div id="admin-view-mode-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
           </div>
@@ -2650,6 +2682,10 @@
                 <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
                 <span>معاينة المتجر</span>
               </a>
+              <button type="button" onclick="openSectionColorModal('store_page')" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)] text-xs font-bold text-[var(--color-text)]">
+                <i data-lucide="palette" class="w-3.5 h-3.5 text-[var(--color-primary)]"></i>
+                <span>ألوان المتجر</span>
+              </button>
             </div>
           </div>
 
@@ -2693,6 +2729,15 @@
             </div>
             <button type="submit" class="px-5 py-2.5 rounded-[8px] site-btn-primary font-bold text-xs">تحديث بيانات الدخول</button>
           </form>
+
+          <div class="p-5 rounded-[12px] bg-[var(--color-bg)] border border-[var(--color-border)] space-y-3">
+            <h4 class="font-heading font-extrabold text-sm text-[var(--color-text)]">رابط النظام المحاسبي الخارجي</h4>
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="url" id="sec-accounting-url" dir="ltr" placeholder="https://your-accounting-system.com" class="form-field-input flex-1 px-3.5 py-2 text-xs font-bold" />
+              <button type="button" onclick="saveAccountingUrlFromTab()" class="px-4 py-2 rounded-[8px] site-btn-primary font-bold text-xs shrink-0">حفظ الرابط</button>
+              <button type="button" onclick="openExternalAccountingSystem()" class="px-4 py-2 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)] font-bold text-xs shrink-0">فتح</button>
+            </div>
+          </div>
 
           <div class="p-5 rounded-[12px] bg-[var(--color-bg)] border border-[var(--color-border)] space-y-3">
             <div class="flex items-center justify-between gap-2">
@@ -3038,6 +3083,7 @@
         nav_services: { type: 'lucide', value: 'layers' },
         nav_testimonials: { type: 'lucide', value: 'quote' },
         nav_cv: { type: 'lucide', value: 'file-text' },
+        nav_store: { type: 'lucide', value: 'shopping-bag' },
         nav_contact: { type: 'lucide', value: 'send' }
       },
       responsive: {
@@ -3077,7 +3123,7 @@
           { num: '+55', label: 'عميل سعيد' }
         ]
       },
-      sectionOrder: ['home', 'about', 'portfolio', 'services', 'testimonials', 'cv', 'contact'],
+      sectionOrder: ['home', 'about', 'portfolio', 'services', 'testimonials', 'cv', 'store', 'contact'],
       navLabels: {
         home: 'الرئيسية',
         about: 'نبذة عني',
@@ -3085,6 +3131,7 @@
         services: 'خدماتي',
         testimonials: 'آراء العملاء',
         cv: 'السيرة الذاتية',
+        store: 'المتجر',
         contact: 'تواصل معي'
       },
       portfolioViewMode: 'gallery',
@@ -3337,6 +3384,14 @@
       if (state.theme.sec2Percent === undefined) state.theme.sec2Percent = 15;
       if (!state.sectionColors) state.sectionColors = {};
       if (!state.cardBorders) state.cardBorders = {};
+      if (!Array.isArray(state.sectionOrder)) state.sectionOrder = [...FACTORY_DEFAULT_STATE.sectionOrder];
+      if (!state.sectionOrder.includes('store')) {
+        const cIdx = state.sectionOrder.indexOf('contact');
+        if (cIdx !== -1) state.sectionOrder.splice(cIdx, 0, 'store');
+        else state.sectionOrder.push('store');
+      }
+      if (!state.navLabels) state.navLabels = { ...FACTORY_DEFAULT_STATE.navLabels };
+      if (!state.navLabels.store) state.navLabels.store = 'المتجر';
       return state;
     }
 
@@ -3853,7 +3908,8 @@
         ['lb-lbl-ext', 'معاينة رابط المشروع', 'lbExternalLink'],
         ['lb-lbl-inquire', 'اطلب عملاً مشابهاً', 'lbInquire'],
         ['lb-other-projects-heading', 'بقية المشاريع', 'otherProjects'],
-        ['portfolio-view-all-btn', 'استعراض جميع الأعمال', 'viewAllWorks']
+        ['portfolio-view-all-btn', 'استعراض جميع الأعمال', 'viewAllWorks'],
+        ['hero-cta-store', (appState.navLabels && appState.navLabels.store) ? appState.navLabels.store : 'المتجر', 'storeShort']
       ];
 
       textMap.forEach(([id, arTxt, enKey]) => {
@@ -3865,6 +3921,14 @@
       if (lbArrow) lbArrow.setAttribute('data-lucide', isEn ? 'arrow-right' : 'arrow-left');
       const allArrow = document.getElementById('portfolio-view-all-arrow');
       if (allArrow) allArrow.setAttribute('data-lucide', isEn ? 'arrow-right' : 'arrow-left');
+      const srvStoreTitle = document.getElementById('services-store-cta-title');
+      const srvStoreDesc = document.getElementById('services-store-cta-desc');
+      const srvStoreBtn = document.getElementById('services-store-cta-btn');
+      const srvStoreArrow = document.getElementById('services-store-cta-arrow');
+      if (srvStoreTitle) srvStoreTitle.textContent = isEn ? 'Explore Ready Products & Gear in the Store' : 'تصفح المتجر والمنتجات الجاهزة';
+      if (srvStoreDesc) srvStoreDesc.textContent = isEn ? 'Curated camera gear, digital presets, and special editions ready for direct order.' : 'معدات تصوير منتقاة، فلاتر رقمية، ومنتجات خاصة متاحة للطلب المباشر.';
+      if (srvStoreBtn) srvStoreBtn.textContent = isEn ? 'Visit Store' : 'زيارة المتجر';
+      if (srvStoreArrow) srvStoreArrow.setAttribute('data-lucide', isEn ? 'arrow-right' : 'arrow-left');
 
       const nameIn = document.getElementById('contact-name');
       if (nameIn) nameIn.placeholder = tUI('أدخل اسمك الكريم', 'formNamePlaceholder');
@@ -3951,23 +4015,30 @@
         services: { href: '#services', label: getNavLbl('services', s.services?.title || 'خدماتي', 'servicesShort'), iconSpec: getNavIcon('services', 'layers') },
         testimonials: { href: '#testimonials', label: getNavLbl('testimonials', s.testimonials?.title || 'آراء العملاء', 'testimonialsShort'), iconSpec: getNavIcon('testimonials', 'quote') },
         cv: { href: '#cv', label: getNavLbl('cv', s.cv?.title || 'السيرة الذاتية', 'cvShort'), iconSpec: getNavIcon('cv', 'file-text') },
+        store: { href: 'store.html', label: getNavLbl('store', nl.store || 'المتجر', 'storeShort'), iconSpec: getNavIcon('store', 'shopping-bag') },
         contact: { href: '#contact', label: getNavLbl('contact', s.contact?.title || 'تواصل معي', 'contactShort'), iconSpec: getNavIcon('contact', 'send') }
       };
 
+      const isStoreEnabled = Boolean(appState.store && appState.store.enabled === true);
+      const heroStoreCta = document.getElementById('hero-store-cta-wrap');
+      const srvStoreCta = document.getElementById('services-store-cta-wrap');
+      if (heroStoreCta) {
+        heroStoreCta.classList.toggle('hidden', !isStoreEnabled);
+        heroStoreCta.classList.toggle('inline-flex', isStoreEnabled);
+      }
+      if (srvStoreCta) {
+        srvStoreCta.classList.toggle('hidden', !isStoreEnabled);
+        srvStoreCta.classList.toggle('flex', isStoreEnabled);
+      }
+
       const navItems = order
         .map(k => ({ key: k, ...navMeta[k] }))
-        .filter(item => item.href && (item.key === 'home' || (s[item.key] && s[item.key].visible !== false)));
-      if (appState.store && appState.store.enabled === true) {
-        const contactIdx = navItems.findIndex(x => x.key === 'contact');
-        const storeNavItem = {
-          key: 'store',
-          href: 'store.html',
-          label: currentLang === 'en' ? 'Store' : 'المتجر',
-          iconSpec: { type: 'lucide', value: 'shopping-bag' }
-        };
-        if (contactIdx !== -1) navItems.splice(contactIdx, 0, storeNavItem);
-        else navItems.push(storeNavItem);
-      }
+        .filter(item => {
+          if (!item.href) return false;
+          if (item.key === 'home') return true;
+          if (item.key === 'store') return isStoreEnabled;
+          return Boolean(s[item.key] && s[item.key].visible !== false);
+        });
 
       const canDrag = isAdminUnlocked && !isVisitorPreviewMode;
       const desktopNav = document.getElementById('desktop-nav-links');
@@ -5953,16 +6024,21 @@
       const defaultLabels = {
         home: 'الرئيسية',
         about: 'نبذة عني',
-        portfolio: 'معرض الأعمال',
+        portfolio: 'أعمالي (المعرض الشامل)',
         services: 'خدماتي',
         testimonials: 'آراء العملاء',
         cv: 'السيرة الذاتية',
+        store: 'المتجر',
         contact: 'تواصل معي'
       };
       const nl = appState.navLabels || {};
       const order = appState.sectionOrder || [];
       list.innerHTML = order.map((key, idx) => {
-        const isVis = key === 'home' || (appState.sections[key] && appState.sections[key].visible !== false);
+        const isVis = key === 'home'
+          ? true
+          : (key === 'store'
+              ? Boolean(appState.store && appState.store.enabled === true)
+              : (appState.sections[key] && appState.sections[key].visible !== false));
         const curLabel = nl[key] || defaultLabels[key] || key;
         return `
           <div class="p-2.5 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)] flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -6001,6 +6077,12 @@
     }
 
     function toggleSectionVisibility(key) {
+      if (key === 'store') {
+        const nextVal = !(appState.store && appState.store.enabled === true);
+        toggleStoreEnabled(nextVal);
+        renderSectionsControlList();
+        return;
+      }
       if (!appState.sections[key]) return;
       appState.sections[key].visible = appState.sections[key].visible === false;
       saveState();
@@ -6097,6 +6179,8 @@
       document.getElementById('in-whatsapp').value = c.whatsapp || '';
       document.getElementById('in-location').value = c.location || '';
       document.getElementById('sec-admin-email').value = appState.security.email || 'alsabriali@gmail.com';
+      const acctInp = document.getElementById('sec-accounting-url');
+      if (acctInp) acctInp.value = appState.security.accountingUrl || '';
     }
 
     function handleAdminAvatarUpload(e) {
@@ -6129,6 +6213,40 @@
       saveState();
       renderAll();
       showToast('تم حفظ بيانات الهوية والتواصل بنجاح!');
+    }
+
+    function saveAccountingUrlFromTab() {
+      const inp = document.getElementById('sec-accounting-url');
+      if (!inp) return;
+      appState.security.accountingUrl = inp.value.trim();
+      saveState();
+      showToast('تم حفظ رابط النظام المحاسبي بنجاح!');
+    }
+
+    function openExternalAccountingSystem() {
+      const url = (appState.security && appState.security.accountingUrl || '').trim();
+      if (url) {
+        window.open(url, '_blank', 'noopener,noreferrer');
+        return;
+      }
+      openEntityModal({
+        title: 'رابط النظام المحاسبي الخارجي',
+        fieldsHTML: `
+          <p class="text-xs text-[var(--color-muted)]">أدخل رابط نظامك المحاسبي المستقل ليتم فتحه مباشرة بضغطة زر:</p>
+          <input type="url" id="ent-acct-url" dir="ltr" required placeholder="https://..." class="form-field-input w-full px-3.5 py-2.5 text-xs font-bold" />
+        `,
+        onSave: () => {
+          const val = document.getElementById('ent-acct-url').value.trim();
+          if (!val) return;
+          appState.security.accountingUrl = val;
+          const tabInp = document.getElementById('sec-accounting-url');
+          if (tabInp) tabInp.value = val;
+          saveState();
+          closeEntityModal();
+          window.open(val, '_blank', 'noopener,noreferrer');
+          showToast('تم حفظ الرابط وفتح النظام المحاسبي!');
+        }
+      });
     }
 
     function changeAdminPasscode(e) {
@@ -6591,6 +6709,7 @@
         nav_services: 'أيقونة الخدمات (الجوال)',
         nav_testimonials: 'أيقونة آراء العملاء (الجوال)',
         nav_cv: 'أيقونة السيرة (الجوال)',
+        nav_store: 'أيقونة المتجر (الجوال)',
         nav_contact: 'أيقونة تواصل (الجوال)'
       };
       const icons = appState.icons || {};

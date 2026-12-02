@@ -1615,6 +1615,23 @@
       const labelEl = document.getElementById('theme-mode-label');
       if (iconEl) iconEl.setAttribute('data-lucide', mode === 'dark' ? 'sun' : 'moon');
       if (labelEl) labelEl.textContent = mode === 'dark' ? tUI('الوضع الفاتح', 'lightModeLabel') : tUI('الوضع الداكن', 'darkModeLabel');
+      const custom = (appState.sectionColors || {}).works_page || (appState.sectionColors || {}).portfolio;
+      const mainSec = document.querySelector('main section');
+      if (mainSec) {
+        if (custom) {
+          if (custom.bg) { mainSec.style.setProperty('--color-bg', custom.bg); mainSec.style.backgroundColor = custom.bg; }
+          if (custom.surface) mainSec.style.setProperty('--color-surface', custom.surface);
+          if (custom.primary) mainSec.style.setProperty('--color-primary', custom.primary);
+          if (custom.accent) { mainSec.style.setProperty('--color-accent', custom.accent); mainSec.style.setProperty('--color-accent-text', custom.accent); }
+          if (custom.tertiary) mainSec.style.setProperty('--color-tertiary', custom.tertiary);
+          if (custom.text) { mainSec.style.setProperty('--color-text', custom.text); mainSec.style.color = custom.text; }
+          if (custom.border) mainSec.style.setProperty('--color-border', custom.border);
+        } else {
+          ['--color-bg', '--color-surface', '--color-primary', '--color-accent', '--color-accent-text', '--color-tertiary', '--color-text', '--color-border'].forEach(v => mainSec.style.removeProperty(v));
+          mainSec.style.backgroundColor = '';
+          mainSec.style.color = '';
+        }
+      }
     }
 
     function toggleColorMode() {
@@ -1712,13 +1729,20 @@
         services: { href: 'index.html#services', label: getNavLbl('services', s.services?.title || 'خدماتي', 'servicesShort'), icon: 'layers' },
         testimonials: { href: 'index.html#testimonials', label: getNavLbl('testimonials', s.testimonials?.title || 'آراء العملاء', 'testimonialsShort'), icon: 'quote' },
         cv: { href: 'index.html#cv', label: getNavLbl('cv', s.cv?.title || 'السيرة الذاتية', 'cvShort'), icon: 'file-text' },
+        store: { href: 'store.html', label: getNavLbl('store', nl.store || 'المتجر', 'storeShort'), icon: 'shopping-bag' },
         contact: { href: 'index.html#contact', label: getNavLbl('contact', s.contact?.title || 'تواصل معي', 'contactShort'), icon: 'send' }
       };
 
-      const order = appState.sectionOrder || ['home', 'about', 'portfolio', 'services', 'testimonials', 'cv', 'contact'];
+      const isStoreEnabled = Boolean(appState.store && appState.store.enabled === true);
+      const order = appState.sectionOrder || ['home', 'about', 'portfolio', 'services', 'testimonials', 'cv', 'store', 'contact'];
       const navItems = order
         .map(k => ({ key: k, ...navMeta[k] }))
-        .filter(item => item.href && (item.key === 'home' || item.key === 'portfolio' || (s[item.key] && s[item.key].visible !== false)));
+        .filter(item => {
+          if (!item.href) return false;
+          if (item.key === 'home' || item.key === 'portfolio') return true;
+          if (item.key === 'store') return isStoreEnabled;
+          return Boolean(s[item.key] && s[item.key].visible !== false);
+        });
 
       document.getElementById('desktop-nav-links').innerHTML = navItems.map(item => `
         <a
