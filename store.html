@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المتجر | طارق المنصور</title>
+  <meta name="description" content="متجر معدات التصوير والمنتجات الرقمية والأعمال الخاصة." />
+
+  <!-- استيراد الخطوط العربية من Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700;800&family=Almarai:wght@400;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800;900&family=Changa:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Kufi+Arabic:wght@400;500;600;700;800&family=Readex+Pro:wght@400;500;600;700&family=Rubik:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- مكتبة Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- مكتبة أيقونات Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- مكتبات Firebase Realtime Database عبر CDN للمزامنة السحابية الفورية -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
+
+  <style>
+    :root {
+      /* لوحة ألوان الوضع الفاتح */
+      --color-bg: #FFFFFF;
+      --color-surface: #F4F7F7;
+      --color-border: #DCE4E4;
+      --color-text: #151E1E;
+      --color-muted: #526362;
+
+      --color-primary: #2D8883;
+      --color-primary-hover: #246E6A;
+      --color-primary-soft: #E8F4F3;
+      --color-primary-text: #FFFFFF;
+
+      /* اللون الثانوي الأول (ذهبي دافئ) */
+      --color-accent: #FAB627;
+      --color-accent-text: #9A6000;
+      --color-accent-btn-text: #151E1E;
+      --color-accent-soft: #FFF6E0;
+
+      /* اللون الثانوي الثاني (مرجاني / نحاسي هادئ) */
+      --color-tertiary: #E06D53;
+      --color-tertiary-soft: #FDECE8;
+
+      /* نسب حضور الألوان الثانوية (0% - 100%) */
+      --sec1-pct: 25%;
+      --sec2-pct: 15%;
+
+      --color-danger: #DB3736;
+      --color-danger-soft: #FDECEC;
+
+      /* الخطوط */
+      --font-heading: 'Cairo', sans-serif;
+      --font-body: 'Tajawal', sans-serif;
+      --font-button: 'Cairo', sans-serif;
+
+      /* الأحجام والحواف */
+      --size-h1: 3.1rem;
+      --size-h2: 2.05rem;
+      --size-body: 1rem;
+      --btn-font-size: 0.92rem;
+      --btn-px: 1.4rem;
+      --btn-py: 0.75rem;
+      --btn-radius: 8px;
+      --section-py: 5rem;
+      --grid-gap: 1.5rem;
+      --card-radius: 12px;
+      --icon-size: 1.2rem;
+      --icon-stroke: 2;
+
+      /* متغيرات الأنيميشن */
+      --anim-duration: 0.65s;
+      --anim-ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html.dark {
+      --color-bg: #0E1515;
+      --color-surface: #172222;
+      --color-border: #263636;
+      --color-text: #EBF2F2;
+      --color-muted: #9BB0AF;
+
+      --color-primary: #45B0AA;
+      --color-primary-hover: #62C7C1;
+      --color-primary-soft: #163331;
+      --color-primary-text: #0E1515;
+
+      --color-accent: #FCC54E;
+      --color-accent-text: #FFD57A;
+      --color-accent-btn-text: #151E1E;
+      --color-accent-soft: #33260D;
+
+      --color-tertiary: #F28B73;
+      --color-tertiary-soft: #361E19;
+
+      --color-danger: #F06463;
+      --color-danger-soft: #3B1818;
+    }
+
+    html, body {
+      overflow-x: clip;
+      max-width: 100%;
+    }
+
+    body {
+      font-family: var(--font-body);
+      font-size: var(--size-body);
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      transition: background-color 0.28s ease, color 0.28s ease;
+    }
+
+    h1, h2, h3, h4, .font-heading {
+      font-family: var(--font-heading);
+    }
+
+    .dynamic-h1 {
+      font-size: clamp(1.95rem, 4.6vw, var(--size-h1));
+      line-height: 1.2;
+    }
+
+    .dynamic-h2 {
+      font-size: clamp(1.45rem, 3.2vw, var(--size-h2));
+      line-height: 1.28;
+    }
+
+    /* الأزرار */
+    .site-btn {
+      font-family: var(--font-button);
+      font-size: var(--btn-font-size);
+      padding-inline: var(--btn-px);
+      padding-block: var(--btn-py);
+      border-radius: var(--btn-radius);
+      transition: transform 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .site-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .site-btn-sm {
+      font-family: var(--font-button);
+      font-size: calc(var(--btn-font-size) * 0.88);
+      padding-inline: calc(var(--btn-px) * 0.78);
+      padding-block: calc(var(--btn-py) * 0.65);
+      border-radius: var(--btn-radius);
+      transition: all 0.22s ease;
+    }
+
+    .site-btn-primary {
+      background-color: var(--color-primary);
+      color: var(--color-primary-text);
+    }
+    .site-btn-primary:hover {
+      background-color: var(--color-primary-hover);
+    }
+
+    .site-btn-accent {
+      background-color: var(--color-accent);
+      color: var(--color-accent-btn-text);
+    }
+    .site-btn-accent:hover {
+      filter: brightness(0.95);
+    }
+
+    .dynamic-section {
+      padding-block: clamp(3rem, 6vw, var(--section-py));
+    }
+
+    .dynamic-grid {
+      gap: clamp(1rem, 2.5vw, var(--grid-gap));
+    }
+
+    .dynamic-card {
+      border-radius: var(--card-radius);
+    }
+
+    /* تطبيق نسب حضور اللون الثانوي الأول والثاني بشكل واقعي ومتناغم */
+    .sec1-dynamic-border {
+      border-color: color-mix(in srgb, var(--color-accent) var(--sec1-pct), var(--color-border)) !important;
+    }
+    .sec2-dynamic-border {
+      border-color: color-mix(in srgb, var(--color-tertiary) var(--sec2-pct), var(--color-border)) !important;
+    }
+    .sec1-dynamic-text {
+      color: color-mix(in srgb, var(--color-accent-text) var(--sec1-pct), var(--color-primary)) !important;
+    }
+    .sec2-dynamic-text {
+      color: color-mix(in srgb, var(--color-tertiary) var(--sec2-pct), var(--color-primary)) !important;
+    }
+    .sec1-dynamic-bg {
+      background-color: color-mix(in srgb, var(--color-accent-soft) var(--sec1-pct), var(--color-primary-soft)) !important;
+    }
+    .sec2-dynamic-bg {
+      background-color: color-mix(in srgb, var(--color-tertiary-soft) var(--sec2-pct), var(--color-primary-soft)) !important;
+    }
+    .skill-bar-dynamic {
+      background: linear-gradient(
+        90deg,
+        var(--color-primary) 0%,
+        color-mix(in srgb, var(--color-accent) var(--sec1-pct), var(--color-primary)) 75%,
+        color-mix(in srgb, var(--color-tertiary) var(--sec2-pct), var(--color-primary)) 100%
+      );
+    }
+
+    /* شبكات المعرض الذكية للطولي (9:16) والعرضي (16:9) */
+    .smart-dense-grid {
+      display: grid;
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+      grid-auto-flow: dense;
+    }
+    @media (min-width: 768px) {
+      .smart-dense-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (min-width: 1024px) {
+      .smart-dense-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+      .smart-portrait-span {
+        grid-row: span 2;
+      }
+    }
+
+    /* حركة انتقال سينمائية عند تقليب صور المشروع الواحد */
+    @keyframes cinemaSlideCrossfade {
+      0% {
+        opacity: 0.35;
+        transform: scale(1.04);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+    .cinema-slide-anim {
+      animation: cinemaSlideCrossfade 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* حركات ظهور الأقسام عند التمرير */
+    .reveal-on-scroll {
+      opacity: 0;
+      transition: opacity var(--anim-duration) var(--anim-ease), transform var(--anim-duration) var(--anim-ease), filter var(--anim-duration) var(--anim-ease);
+    }
+    .reveal-on-scroll.is-visible {
+      opacity: 1 !important;
+      transform: none !important;
+      filter: none !important;
+    }
+    body[data-reveal-style="fade-up"] .reveal-on-scroll {
+      transform: translateY(26px);
+    }
+    body[data-reveal-style="zoom-in"] .reveal-on-scroll {
+      transform: scale(0.94);
+    }
+    body[data-reveal-style="slide-side"] .reveal-on-scroll {
+      transform: translateX(-28px);
+    }
+    body[data-reveal-style="blur-reveal"] .reveal-on-scroll {
+      filter: blur(8px);
+      transform: translateY(14px);
+    }
+    body[data-reveal-style="none"] .reveal-on-scroll {
+      opacity: 1 !important;
+      transform: none !important;
+      filter: none !important;
+    }
+
+    .lightbox-fullscreen-active {
+      position: fixed !important;
+      inset: 0 !important;
+      z-index: 45 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      max-height: 100vh !important;
+      background-color: #070B0B !important;
+    }
+    .lightbox-fullscreen-active #lightbox-img {
+      width: 100% !important;
+      height: 100% !important;
+      max-width: 100vw !important;
+      max-height: 100% !important;
+      object-fit: contain !important;
+      cursor: zoom-out !important;
+    }
+
+    .site-icon {
+      width: var(--icon-size) !important;
+      height: var(--icon-size) !important;
+      stroke-width: var(--icon-stroke) !important;
+    }
+
+    .studio-grid {
+      background-image: radial-gradient(color-mix(in srgb, var(--color-primary) 15%, transparent) 1px, transparent 1px);
+      background-size: 26px 26px;
+    }
+
+    .form-field-input {
+      background-color: var(--color-bg);
+      border: 1.5px solid var(--color-border);
+      color: var(--color-text);
+      border-radius: 8px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .form-field-input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 20%, transparent);
+    }
+    .form-field-input.field-invalid {
+      border-color: var(--color-danger) !important;
+    }
+    .field-error-text {
+      color: var(--color-danger);
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-top: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    /* أنيميشن كلمة PORTFOLIO الافتتاحية */
+    @keyframes portfolioHeroReveal {
+      0% {
+        opacity: 0;
+        transform: translateY(-22px) scale(0.94);
+        letter-spacing: 0.36em;
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        letter-spacing: 0.16em;
+      }
+    }
+    @keyframes portfolioShineSweep {
+      0% { background-position: 200% center; }
+      100% { background-position: -200% center; }
+    }
+    .portfolio-marquee-title {
+      font-family: 'Cairo', 'Rubik', sans-serif;
+      font-size: clamp(2.7rem, 11vw, 8.4rem);
+      font-weight: 900;
+      line-height: 0.96;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      background: linear-gradient(
+        115deg,
+        var(--color-text) 15%,
+        var(--color-primary) 42%,
+        var(--color-accent) 52%,
+        var(--color-primary) 62%,
+        var(--color-text) 85%
+      );
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation:
+        portfolioHeroReveal 1s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+        portfolioShineSweep 7.5s linear 1.1s infinite;
+      user-select: none;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .animate-shake {
+      animation: shakeX 0.38s ease-in-out;
+    }
+
+    section.section-hidden-owner {
+      opacity: 0.48;
+      outline: 2px dashed var(--color-danger);
+      outline-offset: -6px;
+    }
+
+    .admin-only {
+      display: none !important;
+    }
+    body.admin-unlocked:not(.visitor-preview-mode) .admin-only {
+      display: inline-flex !important;
+    }
+    body.admin-unlocked:not(.visitor-preview-mode) .admin-only-flex {
+      display: flex !important;
+    }
+    body.admin-unlocked:not(.visitor-preview-mode) .nav-draggable-item {
+      cursor: grab;
+      border: 1px dashed color-mix(in srgb, var(--color-primary) 50%, transparent);
+    }
+    body.admin-unlocked:not(.visitor-preview-mode) .nav-draggable-item:active {
+      cursor: grabbing;
+    }
+
+
+    /* شبكة الفسيفساء الغامرة المتوازنة (Multi-Column Masonry) بدون تشويه أو تداخل */
+    .masonry-dense-grid {
+      display: block;
+      column-count: 1;
+      column-gap: 1rem;
+    }
+    .masonry-dense-grid article {
+      break-inside: avoid;
+      margin-bottom: 1rem;
+      width: 100%;
+      display: inline-block;
+    }
+    @media (min-width: 768px) {
+      .masonry-dense-grid {
+        column-count: 2;
+        column-gap: 1.25rem;
+      }
+      .masonry-dense-grid article {
+        margin-bottom: 1.25rem;
+      }
+    }
+    @media (min-width: 1024px) {
+      .masonry-dense-grid {
+        column-count: 3;
+        column-gap: 1.5rem;
+      }
+      .masonry-dense-grid article {
+        margin-bottom: 1.5rem;
+      }
+    }
+
+
+    /* إصلاح عرض السيرة الذاتية على الجوال والتابلت ومنع التداخل والانضغاط */
+    #cv-printable-area, #cv-printable-area * {
+      min-width: 0;
+    }
+    @media (max-width: 767px) {
+      #cv-printable-area {
+        padding: 1rem !important;
+      }
+      #cv-box-exp, #cv-box-edu, #cv-box-skills {
+        padding: 0.5rem 0.15rem !important;
+      }
+      #cv-experience-list {
+        padding-right: 1.15rem !important;
+      }
+      #cv-experience-list > div > span.rounded-full {
+        right: -24px !important;
+      }
+    }
+    body.preview-device-mobile #cv-printable-area {
+      padding: 1rem !important;
+    }
+    body.preview-device-mobile #cv-box-exp,
+    body.preview-device-mobile #cv-box-edu,
+    body.preview-device-mobile #cv-box-skills {
+      padding: 0.5rem 0.15rem !important;
+    }
+    body.preview-device-mobile #cv-experience-list {
+      padding-right: 1.15rem !important;
+    }
+    body.preview-device-mobile #cv-experience-list > div > span.rounded-full {
+      right: -24px !important;
+    }
+
+
+    /* قواعد الطباعة الحقيقية للسيرة الذاتية (A4) بدون تاريخ أو روابط المتصفح ومع إظهار البارات */
+    @media print {
+      @page {
+        size: A4;
+        margin: 0 !important;
+      }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+      }
+      html, body {
+        background: #FFFFFF !important;
+        color: #151E1E !important;
+        overflow: visible !important;
+        padding: 12mm !important;
+        margin: 0 !important;
+      }
+      .skill-bar-dynamic {
+        background: #2D8883 !important;
+        background-image: linear-gradient(90deg, #2D8883, #FAB627) !important;
+        display: block !important;
+        min-height: 10px !important;
+      }
+      .no-print, #owner-top-banner, header, footer, #mobile-bottom-nav, #floating-contact-btn, #back-to-top-btn {
+        display: none !important;
+      }
+      #site-preview-frame {
+        max-width: 100% !important;
+        border: none !important;
+        box-shadow: none !important;
+      }
+      #cv {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        background: #FFFFFF !important;
+        border: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      #cv-printable-area {
+        border: none !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        box-shadow: none !important;
+      }
+      #cv-print-header {
+        display: block !important;
+      }
+      #cv-box-exp, #cv-box-edu, #cv-box-skills {
+        display: block !important;
+        border-color: #DCE4E4 !important;
+        padding: 0.5rem 0 !important;
+        page-break-inside: avoid;
+      }
+      #cv-responsive-tabs {
+        display: none !important;
+      }
+    }
+
+    /* معاينة الجوال والتابلت المباشرة للمالك */
+    body.preview-device-mobile #site-preview-frame {
+      max-width: 412px !important;
+      margin-inline: auto !important;
+      border-inline: 2px solid var(--color-primary) !important;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.35);
+      min-height: 100vh;
+    }
+    body.preview-device-tablet #site-preview-frame {
+      max-width: 780px !important;
+      margin-inline: auto !important;
+      border-inline: 2px solid var(--color-primary) !important;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.35);
+      min-height: 100vh;
+    }
+    body.preview-device-mobile #mobile-bottom-nav,
+    body.preview-device-tablet #mobile-bottom-nav {
+      display: flex !important;
+      max-width: 390px;
+      margin-inline: auto;
+    }
+    body.preview-device-mobile #desktop-nav-links,
+    body.preview-device-tablet #desktop-nav-links {
+      display: none !important;
+    }
+    body.preview-device-mobile #theme-mode-label {
+      display: none !important;
+    }
+    /* تمرير أفقي أنيق للأقسام على الجوال والتابلت عند اختياره */
+    .resp-scroll-row {
+      display: flex !important;
+      flex-wrap: nowrap !important;
+      overflow-x: auto !important;
+      scroll-snap-type: x mandatory;
+      gap: 1rem !important;
+      padding-bottom: 0.75rem;
+      -webkit-overflow-scrolling: touch;
+    }
+    .resp-scroll-row > * {
+      flex: 0 0 82% !important;
+      scroll-snap-align: start;
+    }
+    @media (min-width: 768px) {
+      .resp-scroll-row > * {
+        flex: 0 0 48% !important;
+      }
+    }
+  </style>
+</head>
+<body data-reveal-style="fade-up" class="antialiased selection:bg-[var(--color-primary)] selection:text-[var(--color-primary-text)] min-h-screen flex flex-col">
+
+  <!-- شريط تقدم القراءة العلوي -->
+  <div class="fixed top-0 inset-x-0 h-[3px] z-50 bg-transparent pointer-events-none">
+    <div id="reading-progress-fill" class="h-full skill-bar-dynamic transition-all duration-150" style="width: 0%;"></div>
+  </div>
+
+  <!-- ==================== شريط التنقل العلوي ==================== -->
+  <header class="sticky top-0 z-40 backdrop-blur-xl bg-[var(--color-bg)]/90 border-b border-[var(--color-border)] transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 sm:h-20 gap-3">
+        <a href="index.html" class="flex items-center gap-3 group shrink-0">
+          <div id="nav-brand-logo-box" class="w-11 h-11 rounded-[10px] overflow-hidden bg-[var(--color-primary)] text-[var(--color-primary-text)] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform shrink-0">
+            <i data-lucide="aperture" class="site-icon"></i>
+          </div>
+          <div>
+            <span id="nav-brand-name" class="block font-heading font-extrabold text-lg sm:text-xl tracking-tight text-[var(--color-text)]">طارق المنصور</span>
+            <span id="nav-brand-subtitle" class="block text-xs text-[var(--color-muted)] font-medium">استوديو التصوير والتصميم</span>
+          </div>
+        </a>
+
+        <nav id="desktop-nav-links" class="hidden lg:flex items-center gap-1 bg-[var(--color-surface)] p-1.5 rounded-[12px] border border-[var(--color-border)]"></nav>
+
+        <div class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <button
+            type="button"
+            id="lang-mode-toggle-btn"
+            onclick="toggleLanguage()"
+            aria-label="تبديل اللغة / Switch Language"
+            class="inline-flex items-center gap-1.5 px-3 py-2.5 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)] text-[var(--color-text)] font-heading font-extrabold text-xs shadow-sm transition-all"
+          >
+            <i data-lucide="languages" class="w-4 h-4 text-[var(--color-primary)]"></i>
+            <span id="lang-mode-label">EN</span>
+          </button>
+
+          <button
+            type="button"
+            id="theme-mode-toggle-btn"
+            onclick="toggleColorMode()"
+            aria-label="تبديل الوضع الفاتح والداكن"
+            class="inline-flex items-center gap-2 px-3 py-2.5 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)] text-[var(--color-text)] font-heading font-bold text-xs shadow-sm transition-all"
+          >
+            <span class="w-5 h-5 rounded-full bg-[var(--color-primary-soft)] text-[var(--color-primary)] flex items-center justify-center">
+              <i id="theme-mode-icon" data-lucide="moon" class="w-3.5 h-3.5"></i>
+            </span>
+            <span id="theme-mode-label" class="hidden sm:inline">الوضع الداكن</span>
+          </button>
+
+          <button type="button" onclick="toggleMobileMenu()" aria-label="القائمة" class="lg:hidden p-2.5 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)]">
+            <i data-lucide="menu" class="site-icon"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="mobile-menu" class="hidden lg:hidden border-t border-[var(--color-border)] bg-[var(--color-bg)] px-4 pt-3 pb-5 space-y-1.5"></div>
+  </header>
+
+  <!-- ==================== المحتوى الرئيسي للمتجر ==================== -->
+  <main class="flex-1 studio-grid">
+    <section class="dynamic-section">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+
+        <!-- واجهة عدم توفر المتجر عند storeEnabled = false -->
+        <div id="store-unavailable-view" class="hidden max-w-xl mx-auto my-12 p-8 sm:p-10 dynamic-card bg-[var(--color-surface)] border border-[var(--color-border)] text-center space-y-5 shadow-lg">
+          <div class="w-16 h-16 mx-auto rounded-full bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] flex items-center justify-center">
+            <i data-lucide="shopping-bag" class="w-8 h-8"></i>
+          </div>
+          <h1 id="store-unavail-title" class="font-heading text-2xl sm:text-3xl font-black text-[var(--color-text)]">المتجر غير متاح حالياً</h1>
+          <p id="store-unavail-desc" class="text-sm text-[var(--color-muted)] leading-relaxed">
+            نقوم حالياً بتحديث المنتجات وإعداد تشكيلة جديدة. يمكنك تصفح الأعمال أو التواصل معنا مباشرة.
+          </p>
+          <div class="pt-2">
+            <a href="index.html" class="site-btn site-btn-primary inline-flex items-center gap-2 font-heading font-extrabold shadow-sm">
+              <i id="store-unavail-arrow" data-lucide="arrow-right" class="w-4 h-4"></i>
+              <span id="store-unavail-btn">العودة إلى الصفحة الرئيسية</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- واجهة المتجر الفعالة عند storeEnabled = true -->
+        <div id="store-active-view" class="hidden space-y-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 border-b border-[var(--color-border)]">
+            <div class="space-y-2">
+              <a href="index.html" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)] text-xs font-heading font-bold text-[var(--color-primary)] transition">
+                <i id="back-home-arrow" data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                <span id="store-back-home-lbl">العودة للرئيسية</span>
+              </a>
+              <span id="store-page-subtitle" class="block text-xs font-extrabold uppercase tracking-wider text-[var(--color-primary)] pt-1">معدات التصوير • المنتجات الرقمية • الأعمال الخاصة</span>
+              <h1 id="store-page-title" class="font-heading dynamic-h1 font-black text-[var(--color-text)]">المتجر</h1>
+            </div>
+          </div>
+
+          <!-- أزرار تصفية المنتجات حسب التصنيف -->
+          <div id="store-filters" class="flex flex-wrap items-center gap-2"></div>
+
+          <!-- شبكة عرض المنتجات -->
+          <div id="store-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 dynamic-grid"></div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== نافذة معاينة صور وتفاصيل المنتج ==================== -->
+  <div id="product-preview-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-md" onclick="if(event.target.id==='product-preview-modal') closeProductPreview()">
+    <div class="w-full max-w-4xl bg-[var(--color-surface)] rounded-[14px] border border-[var(--color-border)] shadow-2xl overflow-hidden grid grid-cols-1 md:grid-cols-12 max-h-[90vh]">
+      <div class="md:col-span-7 bg-[#0B1111] flex flex-col justify-between relative min-h-[260px]">
+        <div class="relative flex-1 flex items-center justify-center p-4 min-h-[240px]">
+          <img id="ppm-main-img" src="" alt="" class="max-h-[52vh] w-auto object-contain rounded-[8px]" />
+          <button type="button" id="ppm-prev-btn" onclick="stepProductPreviewImage(-1)" class="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/65 hover:bg-[var(--color-primary)] text-white flex items-center justify-center transition">
+            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+          </button>
+          <button type="button" id="ppm-next-btn" onclick="stepProductPreviewImage(1)" class="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/65 hover:bg-[var(--color-primary)] text-white flex items-center justify-center transition">
+            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <div id="ppm-thumbs" class="flex items-center justify-center gap-2 p-3 bg-black/60 overflow-x-auto"></div>
+      </div>
+
+      <div class="md:col-span-5 p-6 flex flex-col justify-between space-y-5 overflow-y-auto">
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span id="ppm-category" class="px-2.5 py-1 rounded-full bg-[var(--color-primary-soft)] text-[var(--color-primary)] text-[11px] font-extrabold"></span>
+            <button type="button" onclick="closeProductPreview()" class="p-1.5 rounded-[8px] hover:bg-[var(--color-bg)] text-[var(--color-muted)]">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+          <h3 id="ppm-title" class="font-heading text-xl font-black text-[var(--color-text)]"></h3>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="ppm-condition" class="px-2.5 py-1 rounded-[6px] bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] text-xs font-extrabold"></span>
+            <span id="ppm-stock" class="px-2.5 py-1 rounded-[6px] text-xs font-extrabold"></span>
+          </div>
+          <p id="ppm-desc" class="text-sm text-[var(--color-muted)] leading-relaxed"></p>
+        </div>
+
+        <div class="pt-4 border-t border-[var(--color-border)] space-y-4">
+          <div class="flex items-baseline justify-between">
+            <span id="ppm-price-lbl" class="text-xs font-bold text-[var(--color-muted)]">السعر</span>
+            <span id="ppm-price" dir="ltr" class="font-heading text-2xl font-black text-[var(--color-primary)]"></span>
+          </div>
+          <div id="ppm-wa-wrap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== التذييل (Footer) ==================== -->
+  <footer class="bg-[var(--color-surface)] border-t border-[var(--color-border)] pt-12 pb-24 lg:pb-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+        <div class="flex items-center gap-3">
+          <div id="footer-brand-logo-box" class="w-10 h-10 rounded-[10px] overflow-hidden bg-[var(--color-primary)] text-[var(--color-primary-text)] flex items-center justify-center shrink-0">
+            <i data-lucide="aperture" class="site-icon"></i>
+          </div>
+          <div>
+            <span id="footer-brand-name" class="font-heading font-extrabold text-[var(--color-text)] text-lg">طارق المنصور</span>
+            <span id="footer-brand-subtitle" class="block text-xs text-[var(--color-muted)]">مصور فوتوغرافي ومصمم جرافيك</span>
+          </div>
+        </div>
+
+        <div id="footer-nav-links" class="flex flex-wrap items-center justify-center gap-6 text-sm font-medium text-[var(--color-muted)]"></div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--color-bg)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-muted)]">
+            <i data-lucide="eye" class="w-3.5 h-3.5 text-[var(--color-primary)]"></i>
+            <span id="footer-visit-label">الزيارات:</span>
+            <span id="footer-visit-count" class="text-[var(--color-text)] font-heading font-extrabold">0</span>
+          </div>
+          <p class="text-xs text-[var(--color-muted)]">
+            © 2026 <span id="footer-copyright-name">طارق المنصور</span>. <span id="footer-rights-text">جميع الحقوق محفوظة.</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- شريط التنقل السفلي للهواتف -->
+  <nav id="mobile-bottom-nav" class="lg:hidden fixed bottom-3 inset-x-3 z-40 rounded-[12px] bg-[var(--color-surface)]/95 backdrop-blur-xl border border-[var(--color-border)] shadow-xl px-1.5 py-1.5 flex items-center justify-around gap-1"></nav>
+
+  <!-- حاوية الإشعارات -->
+  <div id="toast-container" class="fixed top-20 right-3 left-3 sm:left-auto sm:right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-md"></div>
+
+  <script>
+    // =========================================================================
+    // إعدادات الربط السحابي المشترك مع Firebase Realtime Database
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "PUT_YOUR_FIREBASE_API_KEY_HERE",
+      authDomain: "PUT_YOUR_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://PUT_YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+      projectId: "PUT_YOUR_PROJECT_ID",
+      storageBucket: "PUT_YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "PUT_YOUR_SENDER_ID",
+      appId: "PUT_YOUR_APP_ID"
+    };
+
+    const LOCAL_STORAGE_KEY = 'arabic_studio_portfolio_v12';
+    const VISITOR_MODE_KEY = 'arabic_studio_visitor_color_mode_v12';
+    const VISITOR_LANG_KEY = 'arabic_studio_visitor_lang_v12';
+
+    let currentLang = 'ar';
+    try {
+      const savedLang = localStorage.getItem(VISITOR_LANG_KEY);
+      if (savedLang === 'en' || savedLang === 'ar') currentLang = savedLang;
+    } catch (e) {}
+
+    const MODE_PALETTES = {
+      light: {
+        bg: '#FFFFFF',
+        surface: '#F4F7F7',
+        border: '#DCE4E4',
+        text: '#151E1E',
+        muted: '#526362',
+        primary: '#2D8883',
+        primaryHover: '#246E6A',
+        primarySoft: '#E8F4F3',
+        primaryText: '#FFFFFF',
+        accent: '#FAB627',
+        accentText: '#9A6000',
+        accentBtnText: '#151E1E',
+        accentSoft: '#FFF6E0',
+        tertiary: '#E06D53',
+        tertiarySoft: '#FDECE8',
+        danger: '#DB3736',
+        dangerSoft: '#FDECEC'
+      },
+      dark: {
+        bg: '#0E1515',
+        surface: '#172222',
+        border: '#263636',
+        text: '#EBF2F2',
+        muted: '#9BB0AF',
+        primary: '#45B0AA',
+        primaryHover: '#62C7C1',
+        primarySoft: '#163331',
+        primaryText: '#0E1515',
+        accent: '#FCC54E',
+        accentText: '#FFD57A',
+        accentBtnText: '#151E1E',
+        accentSoft: '#33260D',
+        tertiary: '#F28B73',
+        tertiarySoft: '#361E19',
+        danger: '#F06463',
+        dangerSoft: '#3B1818'
+      }
+    };
+
+    const EN_TRANSLATIONS = {
+      profile: {
+        brandName: 'Tarek Al-Mansour',
+        brandSubtitle: 'Photography & Design Studio',
+        badge: 'Available for Photography, Video & Design Projects in 2026',
+        headline: 'Photographer & Graphic Designer',
+        tagline: 'Brand Identity • Product & Portrait Photography • Art Direction',
+        bio: 'I blend precise camera optics with creative graphic design to craft unforgettable visual stories. Specialized in commercial product photography, cinematic video, portraits, and comprehensive brand identities.',
+        aboutDetailed: 'I believe every brand and every human moment deserves to be told visually with the highest level of craftsmanship. Throughout my journey in photography and graphic design, I have combined thoughtful visual composition with cinematic lighting and modern typography.',
+        stats: [
+          { num: '+7', label: 'Years Experience' },
+          { num: '+160', label: 'Completed Projects' },
+          { num: '+55', label: 'Happy Clients' }
+        ]
+      },
+      sections: {
+        about: { title: 'About Me', subtitle: 'My Vision & Artistic Style' },
+        portfolio: { title: 'Featured Works', subtitle: 'Selected Highlights of Photography, Video & Design' },
+        services: { title: 'Creative Services', subtitle: 'Complete Visual Solutions for Your Brand' },
+        testimonials: { title: 'Client Testimonials', subtitle: 'Real Experiences from Success Partners' },
+        cv: { title: 'Resume / CV', subtitle: 'Career Journey, Qualifications & Skills', expTitle: 'Work Experience', eduTitle: 'Education & Certifications', skillsTitle: 'Skills & Tools' },
+        contact: { title: 'Contact Me', subtitle: 'Let’s Start Your Next Creative Project' }
+      },
+      categories: {
+        photography: 'Photography',
+        graphic: 'Graphic Design',
+        branding: 'Brand Identity',
+        visual: 'Visual & Video'
+      },
+      projects: {
+        p1: { title: 'Luxury Oriental Perfumes Collection', client: 'Dar Al-Tayeb Perfumes', description: 'Commercial photoshoot and cinematic video showcase for a luxury perfume line.' },
+        p2: { title: 'Arabica Roastery Brand Identity', client: 'Arabica Specialty Roastery', description: 'Comprehensive logo and visual identity design for a specialty coffee brand.' },
+        p3: { title: 'Cinematic Portrait Reel', client: 'Independent Art Project', description: 'Vertical portrait series exploring natural light and deep shadows.' },
+        p4: { title: 'Contemporary Arts Festival Campaign', client: 'Culture & Arts Authority', description: 'Key posters and visual identity for the Contemporary Visual Arts Festival.' },
+        p5: { title: 'Short Documentary Visual Direction', client: 'Athar Documentary Platform', description: 'Cinematography direction and color grading for a short documentary.' },
+        p6: { title: 'Vertical Brand Motion Story', client: 'Dar Al-Mada', description: 'Vertical 9:16 visual storytelling and editorial design.' }
+      },
+      services: {
+        s1: { title: 'Commercial Photography & Video', description: 'Professional shoots for products, food, portraits, and commercial reels.' },
+        s2: { title: 'Brand Identity Design', description: 'Building cohesive visual identities from logo design to full brand guidelines.' },
+        s3: { title: 'Social Media Visuals', description: 'Designing engaging ad campaigns and creative social media content.' },
+        s4: { title: 'Color Grading & Retouching', description: 'Professional color grading and high-precision advertising retouching.' }
+      },
+      experience: {
+        e1: { role: 'Senior Photographer & Brand Identity Designer', company: 'Ofoq Creative Studio', period: '2023 - Present', description: 'Leading commercial shoots and brand identities for over 45 brands.' },
+        e2: { role: 'Graphic Designer & Product Photographer', company: 'Nabd Digital Agency', period: '2021 - 2023', description: 'Producing visual content for ad campaigns and managing the product studio.' },
+        e3: { role: 'Freelance Photographer & Designer', company: 'Self-Employed', period: '2019 - 2021', description: 'Delivered portrait photography, events, and logo design projects.' }
+      },
+      education: {
+        ed1: { degree: 'B.A. in Graphic Design & Multimedia', institution: 'College of Arts & Design', year: '2016 - 2020' },
+        ed2: { degree: 'Diploma in Studio Lighting & Commercial Photography', institution: 'Visual Arts Academy', year: '2021' }
+      },
+      testimonials: {
+        t1: { name: 'Khaled Al-Otaibi', role: 'Marketing Director — Dar Al-Tayeb', quote: 'The photoshoot elevated our product identity to a whole new level.' },
+        t2: { name: 'Sara Al-Qahtani', role: 'Founder — Arabica Roastery', quote: 'The visual identity Tarek designed gave our coffee shop a unique character.' },
+        t3: { name: 'Fahad Al-Dosari', role: 'Executive Producer — Athar Platform', quote: 'High professionalism in visual direction and color grading from day one.' }
+      },
+      skillCategories: {
+        photography: { title: 'Photography & Video Skills', subtitle: 'Lighting, Composition & Grading' },
+        design: { title: 'Design Skills', subtitle: 'Brand Identities, Print & UI' }
+      },
+      skills: {
+        sk2: 'Studio Lighting',
+        sk3: 'Product & Commercial Photography',
+        sk5: 'Adobe Illustrator (Brand Identities)',
+        sk6: 'Figma & InDesign (Print & UI)'
+      },
+      ui: {
+        home: 'Home',
+        aboutShort: 'About',
+        portfolioShort: 'Works',
+        viewAllWorks: 'View All Works',
+        storeShort: 'Store',
+        servicesShort: 'Services',
+        testimonialsShort: 'Reviews',
+        cvShort: 'Resume',
+        contactShort: 'Contact',
+        greetingPrefix: 'Hi, I am',
+        ctaPortfolio: 'Explore My Work',
+        ctaContact: 'Contact Me',
+        ctaCv: 'Resume / CV',
+        heroStudioTag: 'Creative Lens & Brush',
+        aboutPillar1Title: 'Optical & Lighting Precision',
+        aboutPillar1Desc: 'Masterful control of studio and natural lighting to highlight the finest details.',
+        aboutPillar2Title: 'Distinctive Visual Identities',
+        aboutPillar2Desc: 'Designing comprehensive visual systems that reflect your brand personality.',
+        filterAll: 'All',
+        emptyCategory: 'No projects in this category yet.',
+        orderService: 'Request Service',
+        contactDesc: 'Have a photography, video, or brand identity project in mind? Let’s talk.',
+        lblEmail: 'Email Address',
+        lblWhatsapp: 'Direct WhatsApp',
+        waBadge: 'Chat',
+        lblPhone: 'Phone Number',
+        lblLocation: 'City / Country',
+        locationVal: 'Riyadh, Saudi Arabia',
+        formAlert: 'Please complete the required fields before submitting.',
+        formName: 'Full Name',
+        formNamePlaceholder: 'Enter your full name',
+        formNameErr: 'Please enter your full name.',
+        formEmail: 'Email Address',
+        formEmailErr: 'Please enter a valid email address.',
+        formService: 'Requested Service',
+        formServiceGeneral: 'General Inquiry or Collaboration',
+        formMessage: 'Project Details',
+        formMessagePlaceholder: 'Tell me briefly about your project...',
+        formMessageErr: 'Please write a brief description of your project.',
+        formSubmit: 'Send Message',
+        formWhatsapp: 'Send via WhatsApp',
+        footerVisits: 'Visits:',
+        footerRights: 'All rights reserved.',
+        darkModeLabel: 'Dark Mode',
+        lightModeLabel: 'Light Mode',
+        lbClient: 'Client / Organization',
+        lbTools: 'Equipment / Software',
+        lbExternalLink: 'Preview External Link',
+        lbInquire: 'Request Similar Work',
+        cvSavePdf: 'Save CV as PDF',
+        cvSaveHtml: 'Save as HTML',
+        cvTabExp: 'Experience',
+        cvTabEdu: 'Education',
+        cvTabSkills: 'Skills',
+        otherProjects: 'Other Projects',
+        zoomIn: 'Zoom In',
+        zoomOut: 'Reset Zoom',
+        prev: 'Previous',
+        next: 'Next'
+      }
+    };
+
+    const DYN_WORD_DICT = {
+      'تصوير': 'Photography', 'فيديو': 'Video', 'هوية': 'Identity', 'بصرية': 'Visual',
+      'تصميم': 'Design', 'جرافيك': 'Graphic', 'إعلان': 'Commercial', 'منتجات': 'Products',
+      'بورتريه': 'Portrait', 'عطور': 'Perfumes', 'قهوة': 'Coffee', 'مشروع': 'Project',
+      'جديد': 'New', 'إبداعي': 'Creative', 'مونتاج': 'Editing', 'إخراج': 'Direction',
+      'شعار': 'Logo', 'مطبوعات': 'Print', 'سوشيال': 'Social Media', 'ميديا': 'Media'
+    };
+
+    function syncTranslateText(text) {
+      if (currentLang !== 'en' || !text) return text;
+      let out = String(text);
+      Object.keys(DYN_WORD_DICT).forEach(arWord => {
+        if (out.includes(arWord)) out = out.split(arWord).join(DYN_WORD_DICT[arWord]);
+      });
+      return out;
+    }
+
+    function tUI(arText, enKey) {
+      if (currentLang === 'en' && EN_TRANSLATIONS.ui[enKey]) return EN_TRANSLATIONS.ui[enKey];
+      return arText;
+    }
+
+    function getLocalizedField(section, idOrKey, fieldName, fallbackVal) {
+      if (currentLang !== 'en') return fallbackVal;
+      const secObj = EN_TRANSLATIONS[section];
+      if (secObj) {
+        if (idOrKey && secObj[idOrKey] && typeof secObj[idOrKey] === 'object' && secObj[idOrKey][fieldName] !== undefined) {
+          return secObj[idOrKey][fieldName];
+        }
+        if (fieldName && secObj[fieldName] !== undefined) return secObj[fieldName];
+      }
+      return syncTranslateText(fallbackVal);
+    }
+
+    const FACTORY_DEFAULT_STATE = {
+      security: {
+        email: 'alsabriali@gmail.com',
+        passcode: '2026'
+      },
+      theme: {
+        activeMode: 'light',
+        light: { ...MODE_PALETTES.light },
+        dark: { ...MODE_PALETTES.dark },
+        sec1Percent: 25,
+        sec2Percent: 15,
+        fonts: {
+          heading: "'Cairo', sans-serif",
+          body: "'Tajawal', sans-serif",
+          button: "'Cairo', sans-serif"
+        }
+      },
+      animations: {
+        revealStyle: 'fade-up',
+        duration: 650
+      },
+      sectionColors: {},
+      cardBorders: {},
+      icons: {
+        brand: { type: 'lucide', value: 'aperture' },
+        aboutPillar1: { type: 'lucide', value: 'aperture' },
+        aboutPillar2: { type: 'lucide', value: 'pen-tool' },
+        cvExp: { type: 'lucide', value: 'briefcase' },
+        cvEdu: { type: 'lucide', value: 'graduation-cap' },
+        cvSkills: { type: 'lucide', value: 'sparkles' },
+        ctaPortfolio: { type: 'lucide', value: 'layout-grid' },
+        ctaContact: { type: 'lucide', value: 'send' },
+        ctaCv: { type: 'lucide', value: 'file-text' },
+        nav_home: { type: 'lucide', value: 'home' },
+        nav_about: { type: 'lucide', value: 'user' },
+        nav_portfolio: { type: 'lucide', value: 'layout-grid' },
+        nav_services: { type: 'lucide', value: 'layers' },
+        nav_testimonials: { type: 'lucide', value: 'quote' },
+        nav_cv: { type: 'lucide', value: 'file-text' },
+        nav_contact: { type: 'lucide', value: 'send' }
+      },
+      responsive: {
+        mobileBottomNav: true,
+        mobileBottomNavLabels: true,
+        mobileFontScale: 'normal',
+        mobileSectionPy: '3rem',
+        sections: {
+          home: { showMobile: true, showTablet: true, heroOrderMobile: 'image-first', showBannerWordMobile: true, showStatsMobile: true },
+          about: { showMobile: true, showTablet: true, mobileLayout: 'stack', tabletLayout: 'grid-2' },
+          portfolio: { showMobile: true, showTablet: true, mobileViewMode: 'inherit', tabletViewMode: 'inherit', mobileCols: '1', tabletCols: '2', showFiltersMobile: true },
+          services: { showMobile: true, showTablet: true, mobileCols: '1', tabletCols: '2' },
+          testimonials: { showMobile: true, showTablet: true, mobileCols: '1', tabletCols: '2' },
+          cv: { showMobile: true, showTablet: true, mobileLayout: 'stack', tabletLayout: 'stack', eduColsMobile: '1', eduColsTablet: '2', skillsColsMobile: '1', skillsColsTablet: '2' },
+          contact: { showMobile: true, showTablet: true, mobileOrder: 'info-first', tabletOrder: 'info-first' }
+        }
+      },
+      profile: {
+        bannerWord: 'PORTFOLIO',
+        bannerKicker: 'CREATIVE SHOWCASE • 2026',
+        heroLogoUrl: '',
+        heroLogoSize: 'lg',
+        heroLogoShape: 'clean',
+        heroLogoSyncNav: false,
+        avatarSettings: { aspect: '4/5', width: 'lg', fit: 'cover', zoom: 100, offsetX: 0, offsetY: 0 },
+        brandName: 'طارق المنصور',
+        brandSubtitle: 'استوديو التصوير والتصميم',
+        badge: 'متاح لاستقبال مشاريع التصوير والفيديو والتصميم لعام 2026',
+        headline: 'مصور فوتوغرافي ومصمم جرافيك',
+        tagline: 'صناعة الهويات البصرية • تصوير المنتجات والبورتريه • الإخراج الفني',
+        bio: 'أجمع بين عدسة الكاميرا الدقيقة وريشة التصميم الإبداعي لصناعة قصص بصرية لا تُنسى. متخصص في تصوير المنتجات والفيديو والبورتريه وتصميم الهويات البصرية المتكاملة.',
+        aboutDetailed: 'أؤمن بأن كل علامة تجارية وكل لحظة إنسانية تستحق أن تُروى بصرياً بأعلى درجات الإتقان. خلال مسيرتي في التصوير الفوتوغرافي والتصميم الجرافيكي، عملت على دمج التكوين البصري المدروس مع الإضاءة السينمائية والهوية الطباعية العربية المعاصرة.',
+        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=900&q=85',
+        stats: [
+          { num: '+7', label: 'سنوات خبرة' },
+          { num: '+160', label: 'مشروع مكتمل' },
+          { num: '+55', label: 'عميل سعيد' }
+        ]
+      },
+      sectionOrder: ['home', 'about', 'portfolio', 'services', 'testimonials', 'cv', 'contact'],
+      navLabels: {
+        home: 'الرئيسية',
+        about: 'نبذة عني',
+        portfolio: 'معرض الأعمال',
+        services: 'خدماتي',
+        testimonials: 'آراء العملاء',
+        cv: 'السيرة الذاتية',
+        contact: 'تواصل معي'
+      },
+      portfolioViewMode: 'gallery',
+      sections: {
+        about: { visible: true, title: 'نبذة عني', subtitle: 'رؤيتي وأسلوبي الفني' },
+        portfolio: { visible: true, title: 'أبرز الأعمال', subtitle: 'مختارات مميزة من التصوير والتصميم والفيديو' },
+        services: { visible: true, title: 'خدماتي الإبداعية', subtitle: 'حلول بصرية متكاملة لعلامتك' },
+        testimonials: { visible: true, title: 'آراء العملاء', subtitle: 'تجارب حقيقية من شركاء النجاح' },
+        cv: { visible: true, title: 'السيرة الذاتية', subtitle: 'المسيرة المهنية والمؤهلات والمهارات', expTitle: 'الخبرات العملية', eduTitle: 'التعليم والشهادات', skillsTitle: 'المهارات والأدوات' },
+        contact: { visible: true, title: 'تواصل معي', subtitle: 'لنبدأ مشروعك الإبداعي القادم' }
+      },
+      categories: [
+        { id: 'photography', label: 'تصوير فوتوغرافي' },
+        { id: 'visual', label: 'إنتاج مرئي وفيديو' },
+        { id: 'branding', label: 'هوية بصرية' },
+        { id: 'graphic', label: 'تصميم جرافيك' }
+      ],
+      projects: [
+        {
+          id: 'p1',
+          title: 'تشكيلة عطور الشرق الفاخرة',
+          category: 'visual',
+          client: 'دار الطيب للعطور',
+          year: '2026',
+          tools: 'Sony FX3 • DaVinci Resolve',
+          link: '',
+          videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4',
+          primaryMedia: 'video',
+          orientation: 'landscape',
+          autoCycle: true,
+          borderTheme: 'primary',
+          images: [
+            'https://images.unsplash.com/photo-1594035910387-fea47794261f?auto=format&fit=crop&w=1000&q=85',
+            'https://images.unsplash.com/photo-1541643600914-78b084683601?auto=format&fit=crop&w=1000&q=85'
+          ],
+          description: 'إعلان فيديو وجلسة تصوير متكاملة لمجموعة عطور شرقية بإضاءة استوديو درامية.'
+        },
+        {
+          id: 'p3',
+          title: 'بورتريه الظل والضوء (Reels 9:16)',
+          category: 'photography',
+          client: 'مشروع فني مستقل',
+          year: '2026',
+          tools: 'Canon EOS R5 • 85mm f/1.2L',
+          link: '',
+          videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4',
+          primaryMedia: 'video',
+          orientation: 'portrait',
+          autoCycle: false,
+          borderTheme: 'accent',
+          images: [
+            'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=800&q=85',
+            'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=800&q=85'
+          ],
+          description: 'سلسلة بورتريه طولية تستكشف التباين بين الضوء الطبيعي الدافئ والظلال العميقة.'
+        },
+        {
+          id: 'p2',
+          title: 'الهوية البصرية لمحمصة أرابيكا',
+          category: 'branding',
+          client: 'محمصة أرابيكا المختصة',
+          year: '2026',
+          tools: 'Adobe Illustrator • InDesign',
+          link: '',
+          videoUrl: '',
+          primaryMedia: 'image',
+          orientation: 'landscape',
+          autoCycle: true,
+          borderTheme: 'default',
+          images: [
+            'https://images.unsplash.com/photo-1600093463592-8e36ae95ef56?auto=format&fit=crop&w=1000&q=85',
+            'https://images.unsplash.com/photo-1559056199-641a0ac8b55e?auto=format&fit=crop&w=1000&q=85'
+          ],
+          description: 'تصميم شعار وهوية بصرية شاملة لعلامة قهوة مختصة وتغليف المنتجات.'
+        },
+        {
+          id: 'p4',
+          title: 'حملة مهرجان الفنون المعاصرة',
+          category: 'graphic',
+          client: 'هيئة الثقافة والفنون',
+          year: '2025',
+          tools: 'Photoshop • Illustrator',
+          link: '',
+          videoUrl: '',
+          primaryMedia: 'image',
+          orientation: 'landscape',
+          autoCycle: false,
+          borderTheme: 'default',
+          images: [
+            'https://images.unsplash.com/photo-1561070791-2526d30994b5?auto=format&fit=crop&w=1000&q=85'
+          ],
+          description: 'تصميم البوسترات الرئيسية والمطبوعات الترويجية بأسلوب تايبوغرافي عربي حديث.'
+        },
+        {
+          id: 'p6',
+          title: 'سرد بصري طولي لدار نشر ثقافية',
+          category: 'branding',
+          client: 'دار المدى للنشر',
+          year: '2025',
+          tools: 'Illustrator • InDesign',
+          link: '',
+          videoUrl: '',
+          primaryMedia: 'image',
+          orientation: 'portrait',
+          autoCycle: false,
+          borderTheme: 'tertiary',
+          images: [
+            'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=800&q=85'
+          ],
+          description: 'تحديث شامل للهوية البصرية وأغلفة السلاسل الأدبية.'
+        },
+        {
+          id: 'p5',
+          title: 'الإخراج البصري لفيلم وثائقي قصير',
+          category: 'visual',
+          client: 'منصة أثر الوثائقية',
+          year: '2025',
+          tools: 'RED Komodo 6K • DaVinci Resolve',
+          link: '',
+          videoUrl: 'https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoy.mp4',
+          primaryMedia: 'video',
+          orientation: 'landscape',
+          autoCycle: false,
+          borderTheme: 'primary',
+          images: [
+            'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=1000&q=85'
+          ],
+          description: 'إدارة التصوير والمعالجة اللونية السينمائية لفيلم وثائقي قصير.'
+        }
+      ],
+      services: [
+        { id: 's1', icon: 'camera', borderTheme: 'primary', title: 'التصوير الفوتوغرافي والفيديو', description: 'جلسات تصوير احترافية للمنتجات التجارية، البورتريه، وإنتاج الفيديوهات الإعلانية.' },
+        { id: 's2', icon: 'compass', borderTheme: 'accent', title: 'تصميم الهوية البصرية', description: 'بناء هوية بصرية متكاملة تبدأ من تصميم الشعار وحتى دليل الهوية والتغليف.' },
+        { id: 's3', icon: 'share-2', borderTheme: 'default', title: 'تصاميم السوشيال ميديا', description: 'تصميم حملات إعلانية جذابة ومنشورات إبداعية لمنصات التواصل الاجتماعي.' },
+        { id: 's4', icon: 'wand-2', borderTheme: 'tertiary', title: 'المعالجة اللونية والمونتاج', description: 'تعديل الألوان الاحترافي (Color Grading) ومونتاج الفيديو السينمائي.' }
+      ],
+      experience: [
+        { id: 'e1', role: 'مصور فوتوغرافي ومصمم هوية بصرية أول', company: 'استوديو أفق الإبداعي', period: '2023 - حتى الآن', description: 'قيادة الفريق الإبداعي في تنفيذ جلسات التصوير التجاري وتصميم الهويات البصرية.' },
+        { id: 'e2', role: 'مصمم جرافيك ومصور منتجات', company: 'وكالة نبض للتسويق الرقمي', period: '2021 - 2023', description: 'إنتاج المحتوى البصري للحملات الإعلانية وإدارة استوديو تصوير المنتجات.' },
+        { id: 'e3', role: 'مصور ومصمم مستقل (Freelancer)', company: 'عمل حر', period: '2019 - 2021', description: 'تنفيذ مشاريع تصوير البورتريه والفعاليات وتصميم الشعارات والمطبوعات.' }
+      ],
+      education: [
+        { id: 'ed1', degree: 'بكالوريوس التصميم الجرافيكي والوسائط المتعددة', institution: 'كلية الفنون والتصميم', year: '2016 - 2020' },
+        { id: 'ed2', degree: 'دبلوم احترافي في إضاءة الاستوديو والتصوير التجاري', institution: 'أكاديمية الفنون البصرية', year: '2021' }
+      ],
+      testimonials: [
+        { id: 't1', name: 'خالد العتيبي', role: 'مدير التسويق — دار الطيب للعطور', quote: 'جلسة التصوير الإعلانية نقلت هوية منتجاتنا لمستوى آخر تماماً.' },
+        { id: 't2', name: 'سارة القحطاني', role: 'مؤسسة محمصة أرابيكا', quote: 'الهوية البصرية التي صممها طارق منحت مقهانا طابعاً فريداً يسهل تمييزه.' },
+        { id: 't3', name: 'فهد الدوسري', role: 'منتج منفذ — منصة أثر', quote: 'احترافية عالية في الإخراج البصري والمعالجة اللونية من أول اجتماع.' }
+      ],
+      skillCategories: [
+        { id: 'photography', title: 'مهارات التصوير والفيديو', subtitle: 'الإضاءة، التكوين، والمعالجة', icon: 'camera' },
+        { id: 'design', title: 'مهارات التصميم', subtitle: 'الهويات البصرية، المطبوعات، والواجهات', icon: 'pen-tool' }
+      ],
+      skills: [
+        { id: 'sk1', name: 'Adobe Lightroom & Capture One', category: 'photography', level: 9.5 },
+        { id: 'sk2', name: 'إضاءة الاستوديو (Studio Lighting)', category: 'photography', level: 9 },
+        { id: 'sk3', name: 'تصوير المنتجات والإعلانات', category: 'photography', level: 9.5 },
+        { id: 'sk4', name: 'Adobe Photoshop & Retouching', category: 'design', level: 9.5 },
+        { id: 'sk5', name: 'Adobe Illustrator (الشعارات والهويات)', category: 'design', level: 9.4 },
+        { id: 'sk6', name: 'Figma & InDesign (المطبوعات والواجهات)', category: 'design', level: 8.8 }
+      ],
+      contact: {
+        email: 'alsabriali@gmail.com',
+        phone: '+966 50 123 4567',
+        whatsapp: '966501234567',
+        location: 'الرياض، المملكة العربية السعودية',
+        socialLinks: [
+          { id: 'soc1', label: 'Instagram', url: 'https://instagram.com', icon: 'instagram', text: '' },
+          { id: 'soc2', label: 'Behance', url: 'https://behance.net', icon: '', text: 'Bē' },
+          { id: 'soc3', label: 'LinkedIn', url: 'https://linkedin.com', icon: 'linkedin', text: '' },
+          { id: 'soc4', label: 'YouTube', url: 'https://youtube.com', icon: 'youtube', text: '' }
+        ]
+      },
+      store: {
+        enabled: false,
+        whatsapp: '966501234567',
+        currency: '$',
+        products: [
+          {
+            id: 'prod1',
+            nameAr: 'حزمة فلاتر إضاءة سينمائية (LUTs Pack)',
+            nameEn: 'Cinematic Color Grading LUTs Pack',
+            descAr: '25 فلتر ألوان احترافي متوافق مع DaVinci Resolve و Premiere Pro لتلوين الفيديو الفوتوغرافي والريلز.',
+            descEn: '25 professional color grading LUTs compatible with DaVinci Resolve & Premiere Pro for reels and commercial video.',
+            price: '29',
+            categoryAr: 'منتجات رقمية',
+            categoryEn: 'Digital Products',
+            conditionAr: 'منتج رقمي',
+            conditionEn: 'Digital Product',
+            inStock: true,
+            images: [
+              'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=900&q=85'
+            ]
+          },
+          {
+            id: 'prod2',
+            nameAr: 'عدسة بورتريه 85mm f/1.4 احترافية',
+            nameEn: '85mm f/1.4 Pro Portrait Lens',
+            descAr: 'عدسة بورتريه فائقة الحدة بفتحة واسعة لعزل مثالي للخلفية، استخدام استوديو نظيف جداً.',
+            descEn: 'Ultra-sharp portrait prime lens with creamy bokeh, clean studio-only condition.',
+            price: '890',
+            categoryAr: 'معدات تصوير',
+            categoryEn: 'Camera Gear',
+            conditionAr: 'مستعمل بحالة ممتازة',
+            conditionEn: 'Like New',
+            inStock: true,
+            images: [
+              'https://images.unsplash.com/photo-1617005082133-548c4dd27f35?auto=format&fit=crop&w=900&q=85'
+            ]
+          }
+        ]
+      }
+    };
+
+    let appState = initializeState();
+    let activeStoreCategory = 'all';
+    let currentPreviewProd = null;
+    let currentPreviewImgIdx = 0;
+    let firebaseDb = null;
+
+    function deepMerge(target, source) {
+      for (const key in source) {
+        if (source[key] && typeof source[key] === 'object' && !Array.isArray(source[key])) {
+          if (!target[key]) target[key] = {};
+          deepMerge(target[key], source[key]);
+        } else {
+          target[key] = source[key];
+        }
+      }
+      return target;
+    }
+
+    function initializeState() {
+      let state = JSON.parse(JSON.stringify(FACTORY_DEFAULT_STATE));
+      try {
+        const localSaved = localStorage.getItem(LOCAL_STORAGE_KEY);
+        if (localSaved) state = deepMerge(state, JSON.parse(localSaved));
+        const visitorMode = localStorage.getItem(VISITOR_MODE_KEY);
+        if (visitorMode === 'light' || visitorMode === 'dark') state.theme.activeMode = visitorMode;
+      } catch (e) {}
+      return state;
+    }
+
+    function isFirebaseConfigured() {
+      return Boolean(
+        firebaseConfig &&
+        firebaseConfig.apiKey &&
+        !firebaseConfig.apiKey.includes('PUT_YOUR_') &&
+        firebaseConfig.databaseURL &&
+        !firebaseConfig.databaseURL.includes('PUT_YOUR_')
+      );
+    }
+
+    function initFirebaseSync() {
+      if (!isFirebaseConfigured() || typeof firebase === 'undefined') return;
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        firebaseDb = firebase.database();
+
+        firebaseDb.ref('portfolioState').on('value', (snapshot) => {
+          const cloudData = snapshot.val();
+          if (cloudData && typeof cloudData === 'object') {
+            const merged = deepMerge(JSON.parse(JSON.stringify(FACTORY_DEFAULT_STATE)), cloudData);
+            try {
+              const visitorMode = localStorage.getItem(VISITOR_MODE_KEY);
+              if (visitorMode === 'light' || visitorMode === 'dark') merged.theme.activeMode = visitorMode;
+            } catch (e) {}
+            appState = merged;
+            try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+            renderAll();
+          }
+        });
+
+        firebaseDb.ref('settings/storeEnabled').on('value', (snap) => {
+          const val = snap.val();
+          if (typeof val === 'boolean') {
+            if (!appState.store) appState.store = JSON.parse(JSON.stringify(FACTORY_DEFAULT_STATE.store));
+            appState.store.enabled = val;
+            try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+            renderAll();
+          }
+        });
+
+        const visitsRef = firebaseDb.ref('siteStats/visits');
+        visitsRef.on('value', (snap) => {
+          const val = snap.val();
+          if (typeof val === 'number') {
+            const el = document.getElementById('footer-visit-count');
+            if (el) el.textContent = val;
+            try { localStorage.setItem('studio_portfolio_visits_v12', String(val)); } catch (e) {}
+          }
+        });
+      } catch (e) {}
+    }
+
+    function normalizeMediaPath(rawUrl) {
+      if (!rawUrl || typeof rawUrl !== 'string') return '';
+      let clean = rawUrl.trim();
+      if (!clean || clean.startsWith('data:') || clean.startsWith('blob:')) return clean;
+      const ghBlobMatch = clean.match(/^https?:\/\/(?:www\.)?github\.com\/[^/]+\/[^/]+\/blob\/[^/]+\/(.+)$/i);
+      if (ghBlobMatch && ghBlobMatch[1]) {
+        clean = ghBlobMatch[1].replace(/\?raw=true$/i, '');
+      } else {
+        const blobMainIdx = clean.indexOf('/blob/main/');
+        if (blobMainIdx !== -1) {
+          clean = clean.slice(blobMainIdx + '/blob/main/'.length).replace(/\?raw=true$/i, '');
+        }
+      }
+      if (!clean.startsWith('http://') && !clean.startsWith('https://') && !clean.startsWith('//')) {
+        clean = clean.replace(/^\/+/, '');
+      }
+      return clean;
+    }
+
+    function applyThemeVariables() {
+      const root = document.documentElement;
+      const mode = appState.theme.activeMode === 'dark' ? 'dark' : 'light';
+      root.classList.toggle('dark', mode === 'dark');
+
+      const palette = appState.theme[mode] || MODE_PALETTES[mode];
+      const f = appState.theme.fonts || {};
+
+      root.style.setProperty('--color-bg', palette.bg);
+      root.style.setProperty('--color-surface', palette.surface);
+      root.style.setProperty('--color-border', palette.border);
+      root.style.setProperty('--color-text', palette.text);
+      root.style.setProperty('--color-muted', palette.muted);
+      root.style.setProperty('--color-primary', palette.primary);
+      root.style.setProperty('--color-primary-hover', palette.primaryHover || palette.primary);
+      root.style.setProperty('--color-primary-soft', palette.primarySoft);
+      root.style.setProperty('--color-primary-text', palette.primaryText || '#FFFFFF');
+      root.style.setProperty('--color-accent', palette.accent);
+      root.style.setProperty('--color-accent-text', palette.accentText || palette.accent);
+      root.style.setProperty('--color-accent-btn-text', palette.accentBtnText || '#151E1E');
+      root.style.setProperty('--color-accent-soft', palette.accentSoft);
+      root.style.setProperty('--color-tertiary', palette.tertiary || '#E06D53');
+      root.style.setProperty('--color-tertiary-soft', palette.tertiarySoft || '#FDECE8');
+
+      const s1 = Math.min(100, Math.max(0, parseInt(appState.theme.sec1Percent ?? 25, 10)));
+      const s2 = Math.min(100, Math.max(0, parseInt(appState.theme.sec2Percent ?? 15, 10)));
+      root.style.setProperty('--sec1-pct', `${s1}%`);
+      root.style.setProperty('--sec2-pct', `${s2}%`);
+      root.style.setProperty('--font-heading', f.heading || "'Cairo', sans-serif");
+      root.style.setProperty('--font-body', f.body || "'Tajawal', sans-serif");
+      root.style.setProperty('--font-button', f.button || "'Cairo', sans-serif");
+
+      const iconEl = document.getElementById('theme-mode-icon');
+      const labelEl = document.getElementById('theme-mode-label');
+      if (iconEl) iconEl.setAttribute('data-lucide', mode === 'dark' ? 'sun' : 'moon');
+      if (labelEl) labelEl.textContent = mode === 'dark' ? tUI('الوضع الفاتح', 'lightModeLabel') : tUI('الوضع الداكن', 'darkModeLabel');
+    }
+
+    function toggleColorMode() {
+      appState.theme.activeMode = appState.theme.activeMode === 'dark' ? 'light' : 'dark';
+      try { localStorage.setItem(VISITOR_MODE_KEY, appState.theme.activeMode); } catch (e) {}
+      applyThemeVariables();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      try { localStorage.setItem(VISITOR_LANG_KEY, currentLang); } catch (e) {}
+      renderAll();
+      showToast(currentLang === 'en' ? 'Switched to English (LTR)' : 'تم التبديل إلى العربية (RTL)');
+    }
+
+    function applyLanguageDirection() {
+      const isEn = currentLang === 'en';
+      document.documentElement.lang = isEn ? 'en' : 'ar';
+      document.documentElement.dir = isEn ? 'ltr' : 'rtl';
+      document.title = isEn ? 'Store | Tarek Al-Mansour' : 'المتجر | طارق المنصور';
+
+      const langLabel = document.getElementById('lang-mode-label');
+      if (langLabel) langLabel.textContent = isEn ? 'AR' : 'EN';
+
+      const setTxt = (id, arTxt, enTxt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = isEn ? enTxt : arTxt;
+      };
+
+      setTxt('store-back-home-lbl', 'العودة للرئيسية', 'Back to Home');
+      setTxt('store-page-subtitle', 'معدات التصوير • المنتجات الرقمية • الأعمال الخاصة', 'Camera Gear • Digital Products • Special Editions');
+      setTxt('store-page-title', 'المتجر', 'Store');
+      setTxt('store-unavail-title', 'المتجر غير متاح حالياً', 'Store is currently unavailable');
+      setTxt('store-unavail-desc', 'نقوم حالياً بتحديث المنتجات وإعداد تشكيلة جديدة. يمكنك تصفح الأعمال أو التواصل معنا مباشرة.', 'We are currently updating our catalog. Feel free to browse our works or get in touch directly.');
+      setTxt('store-unavail-btn', 'العودة إلى الصفحة الرئيسية', 'Back to Home');
+      setTxt('footer-visit-label', 'الزيارات:', 'Visits:');
+      setTxt('footer-rights-text', 'جميع الحقوق محفوظة.', 'All rights reserved.');
+      setTxt('ppm-price-lbl', 'السعر', 'Price');
+
+      const backArrow = document.getElementById('back-home-arrow');
+      if (backArrow) backArrow.setAttribute('data-lucide', isEn ? 'arrow-left' : 'arrow-right');
+      const unavailArrow = document.getElementById('store-unavail-arrow');
+      if (unavailArrow) unavailArrow.setAttribute('data-lucide', isEn ? 'arrow-left' : 'arrow-right');
+    }
+
+    function renderBrandAndNav() {
+      const p = appState.profile || {};
+      const s = appState.sections || {};
+      const nl = appState.navLabels || {};
+      const brandName = getLocalizedField('profile', null, 'brandName', p.brandName);
+      const brandSub = getLocalizedField('profile', null, 'brandSubtitle', p.brandSubtitle);
+
+      ['nav-brand-name', 'footer-brand-name', 'footer-copyright-name'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = brandName;
+      });
+      ['nav-brand-subtitle', 'footer-brand-subtitle'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = brandSub;
+      });
+
+      if (p.heroLogoSyncNav && p.heroLogoUrl) {
+        const imgHtml = `<img src="${escapeHTML(p.heroLogoUrl)}" alt="" class="w-full h-full object-contain p-1 bg-white/95" />`;
+        document.getElementById('nav-brand-logo-box').innerHTML = imgHtml;
+        document.getElementById('footer-brand-logo-box').innerHTML = imgHtml;
+      }
+
+      const getNavLbl = (k, arDef, enKey) => currentLang === 'en' ? tUI(arDef, enKey) : ((nl[k] && nl[k].trim()) ? nl[k].trim() : arDef);
+      const navMeta = {
+        home: { href: 'index.html#home', label: getNavLbl('home', 'الرئيسية', 'home'), icon: 'home' },
+        about: { href: 'index.html#section-about', label: getNavLbl('about', s.about?.title || 'نبذة عني', 'aboutShort'), icon: 'user' },
+        portfolio: { href: 'works.html', label: getNavLbl('portfolio', nl.portfolio || 'أعمالي', 'portfolioShort'), icon: 'layout-grid' },
+        services: { href: 'index.html#services', label: getNavLbl('services', s.services?.title || 'خدماتي', 'servicesShort'), icon: 'layers' },
+        testimonials: { href: 'index.html#testimonials', label: getNavLbl('testimonials', s.testimonials?.title || 'آراء العملاء', 'testimonialsShort'), icon: 'quote' },
+        cv: { href: 'index.html#cv', label: getNavLbl('cv', s.cv?.title || 'السيرة الذاتية', 'cvShort'), icon: 'file-text' },
+        store: { href: 'store.html', label: currentLang === 'en' ? 'Store' : 'المتجر', icon: 'shopping-bag', active: true },
+        contact: { href: 'index.html#contact', label: getNavLbl('contact', s.contact?.title || 'تواصل معي', 'contactShort'), icon: 'send' }
+      };
+
+      const order = appState.sectionOrder || ['home', 'about', 'portfolio', 'services', 'testimonials', 'cv', 'contact'];
+      const navItems = order
+        .map(k => ({ key: k, ...navMeta[k] }))
+        .filter(item => item.href && (item.key === 'home' || item.key === 'portfolio' || (s[item.key] && s[item.key].visible !== false)));
+
+      if (appState.store && appState.store.enabled === true) {
+        const cIdx = navItems.findIndex(x => x.key === 'contact');
+        if (cIdx !== -1) navItems.splice(cIdx, 0, navMeta.store);
+        else navItems.push(navMeta.store);
+      }
+
+      document.getElementById('desktop-nav-links').innerHTML = navItems.map(item => `
+        <a
+          href="${item.href}"
+          class="px-3.5 py-2 rounded-[8px] font-heading font-bold text-xs transition ${item.active
+            ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] shadow-sm'
+            : 'text-[var(--color-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-bg)]'}"
+        >
+          ${escapeHTML(item.label)}
+        </a>
+      `).join('');
+
+      document.getElementById('mobile-menu').innerHTML = navItems.map(item => `
+        <a href="${item.href}" onclick="toggleMobileMenu(false)" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-[8px] font-heading font-bold text-sm ${item.active ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary)]' : 'text-[var(--color-text)] hover:bg-[var(--color-surface)]'} transition">
+          <i data-lucide="${item.icon}" class="w-4 h-4 text-[var(--color-primary)]"></i>
+          <span>${escapeHTML(item.label)}</span>
+        </a>
+      `).join('');
+
+      document.getElementById('footer-nav-links').innerHTML = navItems.map(item => `<a href="${item.href}" class="hover:text-[var(--color-primary)] transition">${escapeHTML(item.label)}</a>`).join('');
+
+      const bottomOrderKeys = ['home', 'portfolio', 'store', 'contact'];
+      document.getElementById('mobile-bottom-nav').innerHTML = bottomOrderKeys
+        .filter(k => k !== 'store' || (appState.store && appState.store.enabled === true))
+        .map(k => navMeta[k])
+        .map(item => `
+          <a href="${item.href}" class="flex flex-col items-center justify-center gap-1 py-1.5 px-2 rounded-[8px] ${item.active ? 'text-[var(--color-primary)]' : 'text-[var(--color-muted)] hover:text-[var(--color-primary)]'} transition min-w-0">
+            <i data-lucide="${item.icon}" class="w-4 h-4 shrink-0"></i>
+            <span class="text-[10px] font-heading font-bold truncate max-w-[84px] text-center">${escapeHTML(item.label)}</span>
+          </a>
+        `).join('');
+    }
+
+    function toggleMobileMenu(forceState = null) {
+      const menu = document.getElementById('mobile-menu');
+      if (menu) menu.classList.toggle('hidden', typeof forceState === 'boolean' ? !forceState : undefined);
+    }
+
+    function buildWhatsAppOrderUrl(prod) {
+      const storeCfg = appState.store || {};
+      const waRaw = storeCfg.whatsapp || (appState.contact && appState.contact.whatsapp) || '966501234567';
+      const cleanWa = String(waRaw).replace(/\D/g, '');
+      const curr = storeCfg.currency || '$';
+      const isEn = currentLang === 'en';
+      const prodName = isEn ? (prod.nameEn || prod.nameAr) : (prod.nameAr || prod.nameEn);
+      const msg = isEn
+        ? `Hello, I would like to order:\n• Product: ${prodName}\n• Price: ${prod.price} ${curr}\n• Link: ${window.location.href}`
+        : `مرحباً، أرغب في طلب المنتج التالي:\n• المنتج: ${prodName}\n• السعر: ${prod.price} ${curr}\n• الرابط: ${window.location.href}`;
+      return `https://wa.me/${cleanWa}?text=${encodeURIComponent(msg)}`;
+    }
+
+    function setStoreCategory(catKey) {
+      activeStoreCategory = catKey;
+      renderStore();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderStore() {
+      const store = appState.store || { enabled: false, currency: '$', products: [] };
+      const unavailEl = document.getElementById('store-unavailable-view');
+      const activeEl = document.getElementById('store-active-view');
+      const isEnabled = store.enabled === true;
+
+      unavailEl.classList.toggle('hidden', isEnabled);
+      activeEl.classList.toggle('hidden', !isEnabled);
+      if (!isEnabled) return;
+
+      const products = store.products || [];
+      const curr = store.currency || '$';
+      const isEn = currentLang === 'en';
+
+      // توليد التصنيفات تلقائياً من المنتجات
+      const catMap = new Map();
+      products.forEach(p => {
+        const key = (p.categoryAr || p.categoryEn || '').trim();
+        if (key && !catMap.has(key)) {
+          catMap.set(key, {
+            key,
+            label: isEn ? (p.categoryEn || p.categoryAr) : (p.categoryAr || p.categoryEn)
+          });
+        }
+      });
+
+      const filterBtns = [
+        { key: 'all', label: `${isEn ? 'All' : 'الكل'} (${products.length})` },
+        ...Array.from(catMap.values()).map(c => ({
+          key: c.key,
+          label: `${c.label} (${products.filter(p => (p.categoryAr || p.categoryEn || '').trim() === c.key).length})`
+        }))
+      ];
+
+      if (activeStoreCategory !== 'all' && !filterBtns.some(b => b.key === activeStoreCategory)) {
+        activeStoreCategory = 'all';
+      }
+
+      document.getElementById('store-filters').innerHTML = filterBtns.map(btn => `
+        <button
+          type="button"
+          onclick="setStoreCategory('${escapeHTML(btn.key)}')"
+          class="px-4 py-2 rounded-[8px] font-heading font-bold text-xs sm:text-sm transition border ${activeStoreCategory === btn.key
+            ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] border-[var(--color-primary)] shadow-sm'
+            : 'bg-[var(--color-surface)] text-[var(--color-text)] border-[var(--color-border)] hover:border-[var(--color-primary)]'}"
+        >
+          ${escapeHTML(btn.label)}
+        </button>
+      `).join('');
+
+      const filtered = activeStoreCategory === 'all'
+        ? products
+        : products.filter(p => (p.categoryAr || p.categoryEn || '').trim() === activeStoreCategory);
+
+      const grid = document.getElementById('store-products-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full p-12 text-center dynamic-card bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-muted)] font-bold">${isEn ? 'No products available in this category yet.' : 'لا توجد منتجات في هذا التصنيف حالياً.'}</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(prod => {
+        const imgs = (prod.images && prod.images.length > 0) ? prod.images.map(normalizeMediaPath) : ['https://placehold.co/800x600/172222/45B0AA?text=Product'];
+        const cover = imgs[0];
+        const title = isEn ? (prod.nameEn || prod.nameAr) : (prod.nameAr || prod.nameEn);
+        const desc = isEn ? (prod.descEn || prod.descAr) : (prod.descAr || prod.descEn);
+        const cat = isEn ? (prod.categoryEn || prod.categoryAr) : (prod.categoryAr || prod.categoryEn);
+        const cond = isEn ? (prod.conditionEn || prod.conditionAr) : (prod.conditionAr || prod.conditionEn);
+        const inStock = prod.inStock !== false;
+        const waUrl = buildWhatsAppOrderUrl(prod);
+
+        return `
+          <article class="dynamic-card overflow-hidden bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)] shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
+            <div>
+              <div onclick="openProductPreview('${prod.id}')" class="relative aspect-[4/3] bg-black overflow-hidden cursor-pointer group">
+                <img src="${escapeHTML(cover)}" alt="${escapeHTML(title)}" onerror="this.onerror=null;this.src='https://placehold.co/800x600/172222/45B0AA?text=Product';" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                ${cond ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-[6px] bg-black/75 text-[#FCC54E] text-[11px] font-extrabold backdrop-blur-sm">${escapeHTML(cond)}</span>` : ''}
+                ${imgs.length > 1 ? `<span class="absolute bottom-3 left-3 px-2 py-0.5 rounded bg-black/70 text-white text-[10px] font-bold backdrop-blur-sm">+${imgs.length - 1}</span>` : ''}
+              </div>
+
+              <div class="p-5 space-y-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-extrabold text-[var(--color-primary)]">${escapeHTML(cat)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${inStock ? 'bg-emerald-500/15 text-emerald-500' : 'bg-[var(--color-danger-soft)] text-[var(--color-danger)]'}">
+                    ${inStock ? (isEn ? 'Available' : 'متوفر') : (isEn ? 'Out of Stock' : 'نفدت الكمية')}
+                  </span>
+                </div>
+                <h3 onclick="openProductPreview('${prod.id}')" class="font-heading text-lg font-extrabold text-[var(--color-text)] hover:text-[var(--color-primary)] cursor-pointer transition line-clamp-1">${escapeHTML(title)}</h3>
+                <p class="text-xs text-[var(--color-muted)] leading-relaxed line-clamp-2">${escapeHTML(desc)}</p>
+              </div>
+            </div>
+
+            <div class="px-5 pb-5 pt-3 border-t border-[var(--color-border)] flex items-center justify-between gap-3">
+              <span dir="ltr" class="font-heading text-xl font-black text-[var(--color-text)]">${escapeHTML(prod.price)} <span class="text-sm text-[var(--color-primary)]">${escapeHTML(curr)}</span></span>
+              ${inStock ? `
+                <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="site-btn-sm site-btn-primary inline-flex items-center gap-1.5 font-extrabold shadow-sm">
+                  <i data-lucide="message-circle" class="w-4 h-4"></i>
+                  <span>${isEn ? 'Order via WhatsApp' : 'اطلب الآن عبر واتساب'}</span>
+                </a>
+              ` : `
+                <span class="px-3 py-2 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)] text-xs font-bold text-[var(--color-muted)] opacity-70">
+                  ${isEn ? 'Unavailable' : 'غير متوفر'}
+                </span>
+              `}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openProductPreview(prodId) {
+      const products = (appState.store && appState.store.products) || [];
+      const prod = products.find(p => p.id === prodId);
+      if (!prod) return;
+      currentPreviewProd = prod;
+      currentPreviewImgIdx = 0;
+      renderProductPreviewModal();
+      const modal = document.getElementById('product-preview-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeProductPreview() {
+      const modal = document.getElementById('product-preview-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function stepProductPreviewImage(delta) {
+      if (!currentPreviewProd) return;
+      const imgs = (currentPreviewProd.images && currentPreviewProd.images.length > 0) ? currentPreviewProd.images : [''];
+      if (imgs.length <= 1) return;
+      currentPreviewImgIdx = (currentPreviewImgIdx + delta + imgs.length) % imgs.length;
+      renderProductPreviewModal();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function renderProductPreviewModal() {
+      const prod = currentPreviewProd;
+      if (!prod) return;
+      const isEn = currentLang === 'en';
+      const curr = (appState.store && appState.store.currency) || '$';
+      const imgs = (prod.images && prod.images.length > 0) ? prod.images.map(normalizeMediaPath) : ['https://placehold.co/800x600/172222/45B0AA?text=Product'];
+      if (currentPreviewImgIdx >= imgs.length) currentPreviewImgIdx = 0;
+
+      document.getElementById('ppm-main-img').src = imgs[currentPreviewImgIdx];
+      document.getElementById('ppm-prev-btn').classList.toggle('hidden', imgs.length <= 1);
+      document.getElementById('ppm-next-btn').classList.toggle('hidden', imgs.length <= 1);
+
+      document.getElementById('ppm-thumbs').innerHTML = imgs.map((src, i) => `
+        <button type="button" onclick="currentPreviewImgIdx=${i};renderProductPreviewModal()" class="w-16 h-12 rounded-[6px] overflow-hidden border-2 shrink-0 ${i === currentPreviewImgIdx ? 'border-[var(--color-primary)]' : 'border-transparent opacity-60'}">
+          <img src="${escapeHTML(src)}" alt="" class="w-full h-full object-cover" />
+        </button>
+      `).join('');
+
+      document.getElementById('ppm-category').textContent = isEn ? (prod.categoryEn || prod.categoryAr) : (prod.categoryAr || prod.categoryEn);
+      document.getElementById('ppm-title').textContent = isEn ? (prod.nameEn || prod.nameAr) : (prod.nameAr || prod.nameEn);
+      document.getElementById('ppm-desc').textContent = isEn ? (prod.descEn || prod.descAr) : (prod.descAr || prod.descEn);
+      document.getElementById('ppm-condition').textContent = isEn ? (prod.conditionEn || prod.conditionAr) : (prod.conditionAr || prod.conditionEn);
+
+      const inStock = prod.inStock !== false;
+      const stockEl = document.getElementById('ppm-stock');
+      stockEl.textContent = inStock ? (isEn ? 'Available' : 'متوفر') : (isEn ? 'Out of Stock' : 'نفدت الكمية');
+      stockEl.className = `px-2.5 py-1 rounded-[6px] text-xs font-extrabold ${inStock ? 'bg-emerald-500/15 text-emerald-500' : 'bg-[var(--color-danger-soft)] text-[var(--color-danger)]'}`;
+
+      document.getElementById('ppm-price').textContent = `${prod.price} ${curr}`;
+      document.getElementById('ppm-wa-wrap').innerHTML = inStock
+        ? `<a href="${buildWhatsAppOrderUrl(prod)}" target="_blank" rel="noopener noreferrer" class="w-full site-btn site-btn-primary inline-flex items-center justify-center gap-2 font-heading font-extrabold shadow-md"><i data-lucide="message-circle" class="w-4 h-4"></i><span>${isEn ? 'Order via WhatsApp' : 'اطلب الآن عبر واتساب'}</span></a>`
+        : `<div class="w-full py-3 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)] text-center text-xs font-bold text-[var(--color-muted)]">${isEn ? 'Currently Out of Stock' : 'نفدت الكمية حالياً'}</div>`;
+    }
+
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto px-4 py-3 rounded-[10px] shadow-xl text-xs font-heading font-bold flex items-center gap-2 transition-all duration-300 bg-[#0E1515] text-[#EBF2F2] border border-[var(--color-primary)]/50';
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-[var(--color-primary)] shrink-0"></span><span>${escapeHTML(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function trackVisitCounterLocal() {
+      try {
+        const count = parseInt(localStorage.getItem('studio_portfolio_visits_v12') || '128', 10);
+        const el = document.getElementById('footer-visit-count');
+        if (el) el.textContent = count;
+      } catch (e) {}
+    }
+
+    function renderAll() {
+      applyLanguageDirection();
+      applyThemeVariables();
+      renderBrandAndNav();
+      renderStore();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    window.onload = function () {
+      trackVisitCounterLocal();
+      renderAll();
+      initFirebaseSync();
+    };
+  </script>
+</body>
+</html>

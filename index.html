@@ -1066,6 +1066,15 @@
 
         <!-- شبكة / منصة عرض المشاريع -->
         <div id="portfolio-grid"></div>
+
+        <!-- زر الانتقال إلى صفحة معرض الأعمال الشاملة (works.html) -->
+        <div class="pt-4 flex justify-center">
+          <a href="works.html" class="site-btn site-btn-primary inline-flex items-center gap-2.5 font-heading font-extrabold shadow-lg hover:shadow-xl">
+            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            <span id="portfolio-view-all-btn">استعراض جميع الأعمال</span>
+            <i id="portfolio-view-all-arrow" data-lucide="arrow-left" class="w-4 h-4"></i>
+          </a>
+        </div>
       </div>
     </section>
 
@@ -1719,8 +1728,19 @@
           <div id="proj-gallery-preview-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-1"></div>
         </div>
 
-        <!-- خيار التقليب الدوري للصور ولون إطار البطاقة -->
+        <!-- خيارات العرض والتمييز -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="p-3 rounded-[10px] bg-[var(--color-accent-soft)]/45 border border-[var(--color-accent)]/40 flex items-center justify-between gap-2 cursor-pointer sm:col-span-2">
+            <div class="flex items-center gap-2">
+              <span class="text-base leading-none">⭐</span>
+              <div>
+                <span class="block text-xs font-extrabold text-[var(--color-text)]">عمل مميز (عرض في الصفحة الرئيسية) / Featured Work</span>
+                <span class="block text-[10px] text-[var(--color-muted)]">يظهر في قسم أبرز الأعمال بالصفحة الرئيسية (بحد أقصى 8 مشاريع)</span>
+              </div>
+            </div>
+            <input type="checkbox" id="proj-featured" class="w-4 h-4 accent-[var(--color-accent)] shrink-0" />
+          </label>
+
           <label class="p-3 rounded-[10px] bg-[var(--color-bg)] border border-[var(--color-border)] flex items-center justify-between gap-2 cursor-pointer">
             <span class="text-xs font-bold text-[var(--color-text)]">تقليب الصور دورياً في الواجهة</span>
             <input type="checkbox" id="proj-auto-cycle" class="w-4 h-4 accent-[var(--color-primary)]" />
@@ -2113,6 +2133,99 @@
     </div>
   </div>
 
+  <!-- ==================== نافذة إضافة / تعديل منتج للمتجر ==================== -->
+  <div id="store-product-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md no-print">
+    <div class="w-full max-w-2xl bg-[var(--color-surface)] rounded-[12px] border border-[var(--color-border)] shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-[var(--color-border)] flex items-center justify-between">
+        <h3 id="sp-modal-heading" class="font-heading text-xl font-extrabold text-[var(--color-text)]">إضافة منتج جديد</h3>
+        <button type="button" onclick="closeStoreProductModal()" class="p-2 rounded-[8px] hover:bg-[var(--color-bg)] text-[var(--color-muted)]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveStoreProductForm(event)" class="p-6 space-y-4 overflow-y-auto">
+        <input type="hidden" id="sp-edit-id" />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-[var(--color-muted)] mb-1">اسم المنتج (بالعربية) *</label>
+            <input type="text" id="sp-name-ar" required placeholder="مثال: عدسة سوني 85mm f/1.4" class="form-field-input w-full px-3.5 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[var(--color-muted)] mb-1">Product Name (English) *</label>
+            <input type="text" id="sp-name-en" dir="ltr" required placeholder="Sony 85mm f/1.4 GM Lens" class="form-field-input w-full px-3.5 py-2 text-xs" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-[var(--color-muted)] mb-1">الوصف (بالعربية)</label>
+            <textarea id="sp-desc-ar" rows="2" placeholder="تفاصيل المنتج ومواصفاته..." class="form-field-input w-full px-3.5 py-2 text-xs resize-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[var(--color-muted)] mb-1">Description (English)</label>
+            <textarea id="sp-desc-en" dir="ltr" rows="2" placeholder="Product details and specs..." class="form-field-input w-full px-3.5 py-2 text-xs resize-none"></textarea>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-[var(--color-muted)] mb-1">السعر *</label>
+            <input type="text" id="sp-price" dir="ltr" required placeholder="450" class="form-field-input w-full px-3.5 py-2 text-xs font-bold" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[var(--color-muted)] mb-1">التصنيف (عربي) *</label>
+            <input type="text" id="sp-cat-ar" required placeholder="معدات تصوير" class="form-field-input w-full px-3.5 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[var(--color-muted)] mb-1">Category (English) *</label>
+            <input type="text" id="sp-cat-en" dir="ltr" required placeholder="Camera Gear" class="form-field-input w-full px-3.5 py-2 text-xs" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-[var(--color-muted)] mb-1">شارة الحالة (عربي)</label>
+            <input type="text" id="sp-cond-ar" placeholder="جديد / مستعمل بحالة ممتازة" class="form-field-input w-full px-3.5 py-2 text-xs" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-[var(--color-muted)] mb-1">Condition (English)</label>
+            <input type="text" id="sp-cond-en" dir="ltr" placeholder="New / Like New" class="form-field-input w-full px-3.5 py-2 text-xs" />
+          </div>
+          <label class="p-2.5 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)] flex items-center justify-between gap-2 cursor-pointer self-end">
+            <span class="text-xs font-bold text-[var(--color-text)]">متوفر في المخزون</span>
+            <input type="checkbox" id="sp-in-stock" checked class="w-4 h-4 accent-[var(--color-primary)]" />
+          </label>
+        </div>
+
+        <!-- صور المنتج -->
+        <div class="p-4 rounded-[12px] bg-[var(--color-bg)] border border-dashed border-[var(--color-border)] space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-extrabold text-[var(--color-text)]">صور المنتج (يدعم المسار النسبي images/... وروابط GitHub)</label>
+            <span id="sp-images-count" class="text-[11px] font-bold text-[var(--color-primary)]">0 صور</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <label class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-[8px] site-btn-primary font-bold text-xs cursor-pointer shrink-0">
+              <i data-lucide="image-plus" class="w-4 h-4"></i>
+              <span>رفع صور</span>
+              <input type="file" accept="image/*" multiple onchange="handleStoreProductFilesUpload(event)" class="hidden" />
+            </label>
+            <div class="flex-1 flex gap-1.5">
+              <input type="text" id="sp-add-url-input" dir="ltr" placeholder="images/product-01.jpg أو رابط https://..." class="form-field-input flex-1 px-3 py-2 text-xs" />
+              <button type="button" onclick="addStoreProductImageByUrl()" class="px-3.5 py-2 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)] text-xs font-bold">إضافة</button>
+            </div>
+          </div>
+          <div id="sp-gallery-preview" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
+        </div>
+
+        <div class="pt-2 flex justify-end gap-3">
+          <button type="button" onclick="closeStoreProductModal()" class="px-5 py-2.5 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)] text-xs font-bold">إلغاء</button>
+          <button type="submit" class="px-6 py-2.5 rounded-[8px] site-btn-primary font-extrabold text-xs">حفظ المنتج</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ==================== لوحة التحكم الشاملة (Admin Drawer) ==================== -->
   <div id="admin-drawer" class="fixed inset-0 z-50 hidden bg-black/75 backdrop-blur-sm no-print">
     <div class="fixed inset-y-0 left-0 w-full max-w-3xl bg-[var(--color-surface)] border-r border-[var(--color-border)] shadow-2xl flex flex-col">
@@ -2157,6 +2270,9 @@
         </button>
         <button type="button" id="ad-tab-btn-cv" onclick="switchAdminTab('cv')" class="ad-tab-btn py-3.5 px-3 font-heading font-bold text-xs sm:text-sm border-b-2 border-transparent text-[var(--color-muted)] shrink-0">
           السيرة الذاتية
+        </button>
+        <button type="button" id="ad-tab-btn-store" onclick="switchAdminTab('store')" class="ad-tab-btn py-3.5 px-3 font-heading font-bold text-xs sm:text-sm border-b-2 border-transparent text-[var(--color-muted)] shrink-0">
+          إدارة المتجر والمنتجات
         </button>
         <button type="button" id="ad-tab-btn-security" onclick="switchAdminTab('security')" class="ad-tab-btn py-3.5 px-3 font-heading font-bold text-xs sm:text-sm border-b-2 border-transparent text-[var(--color-muted)] shrink-0">
           الأمان والتصدير
@@ -2516,6 +2632,53 @@
           </div>
         </div>
 
+        <!-- 6.5 تبويب إدارة المتجر والمنتجات -->
+        <div id="ad-tab-store" class="hidden space-y-5">
+          <!-- مفتاح تفعيل وإخفاء المتجر -->
+          <div class="p-4 rounded-[12px] bg-[var(--color-bg)] border border-[var(--color-primary)]/40 flex flex-wrap items-center justify-between gap-4">
+            <div class="space-y-1">
+              <h4 class="font-heading font-extrabold text-sm text-[var(--color-text)]">حالة ظهور المتجر للزوار (store.html)</h4>
+              <p class="text-[11px] text-[var(--color-muted)]">عند الإيقاف يختفي رابط المتجر من القائمة وتظهر رسالة عدم التوفر في store.html</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <label class="relative inline-flex items-center cursor-pointer gap-2.5">
+                <input type="checkbox" id="store-enabled-toggle" onchange="toggleStoreEnabled(this.checked)" class="sr-only peer" />
+                <div class="w-11 h-6 bg-[var(--color-border)] peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[var(--color-primary)]"></div>
+                <span id="store-enabled-lbl" class="text-xs font-extrabold text-[var(--color-text)]">مخفي</span>
+              </label>
+              <a href="store.html" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)] text-xs font-bold text-[var(--color-primary)]">
+                <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                <span>معاينة المتجر</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- إعدادات الواتساب والعملة -->
+          <div class="p-4 rounded-[12px] bg-[var(--color-bg)] border border-[var(--color-border)] space-y-3">
+            <h4 class="font-heading font-extrabold text-sm text-[var(--color-primary)]">إعدادات الطلب والعملة</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-[var(--color-muted)] mb-1">رقم واتساب لاستقبال الطلبات (بدون +)</label>
+                <input type="text" id="store-whatsapp-input" dir="ltr" placeholder="966501234567" class="form-field-input w-full px-3 py-2 text-xs font-bold" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[var(--color-muted)] mb-1">العملة الافتراضية (مثل $ أو ر.ي أو ر.س)</label>
+                <input type="text" id="store-currency-input" placeholder="$" class="form-field-input w-full px-3 py-2 text-xs font-bold" />
+              </div>
+            </div>
+            <button type="button" onclick="saveStoreSettings()" class="px-4 py-2 rounded-[8px] site-btn-primary font-extrabold text-xs">حفظ إعدادات المتجر</button>
+          </div>
+
+          <!-- قائمة المنتجات -->
+          <div class="p-4 rounded-[12px] bg-[var(--color-bg)] border border-[var(--color-border)] space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="font-heading font-extrabold text-sm text-[var(--color-text)]">قائمة المنتجات</h4>
+              <button type="button" onclick="openStoreProductModal()" class="px-3.5 py-2 rounded-[8px] site-btn-primary font-extrabold text-xs">+ إضافة منتج</button>
+            </div>
+            <div id="admin-store-products-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+
         <!-- 7. تبويب الأمان والتصدير -->
         <div id="ad-tab-security" class="hidden space-y-6">
           <form onsubmit="changeAdminPasscode(event)" class="p-5 rounded-[12px] bg-[var(--color-bg)] border border-[var(--color-border)] space-y-3">
@@ -2576,16 +2739,16 @@
     // 1. افتح https://console.firebase.google.com وأنشئ مشروعاً مجانياً جديداً.
     // 2. أضف تطبيق ويب (Web App) وانسخ كائن firebaseConfig وضعه هنا بدلاً من القيم الافتراضية.
     // 3. من القائمة الجانبية اختر Build -> Realtime Database وأنشئ قاعدة بيانات ثم اضبط القواعد (Rules).
-const firebaseConfig = {
-  apiKey: "AIzaSyBhkaks3UTC6PRTnpEcrrmbF-0VrqjxHUA",
-  authDomain: "my-portfolio-9d420.firebaseapp.com",
-  databaseURL: "https://my-portfolio-9d420-default-rtdb.firebaseio.com",
-  projectId: "my-portfolio-9d420",
-  storageBucket: "my-portfolio-9d420.firebasestorage.app",
-  messagingSenderId: "410057045583",
-  appId: "1:410057045583:web:98f21bf9b8361540eddc3a",
-  measurementId: "G-WF981LM030"
-};
+    const firebaseConfig = {
+      apiKey: "PUT_YOUR_FIREBASE_API_KEY_HERE",
+      authDomain: "PUT_YOUR_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://PUT_YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+      projectId: "PUT_YOUR_PROJECT_ID",
+      storageBucket: "PUT_YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "PUT_YOUR_SENDER_ID",
+      appId: "PUT_YOUR_APP_ID"
+    };
+
     const BAKED_STATE = /*__BAKED_STATE_START__*/null/*__BAKED_STATE_END__*/;
     const LOCAL_STORAGE_KEY = 'arabic_studio_portfolio_v12';
     const SESSION_UNLOCK_KEY = 'arabic_studio_admin_unlocked_v12';
@@ -2683,7 +2846,7 @@ const firebaseConfig = {
       },
       sections: {
         about: { title: 'About Me', subtitle: 'My Vision & Artistic Style' },
-        portfolio: { title: 'Portfolio', subtitle: 'Selected Photography, Video & Design' },
+        portfolio: { title: 'Featured Works', subtitle: 'Selected Highlights of Photography, Video & Design' },
         services: { title: 'Creative Services', subtitle: 'Complete Visual Solutions for Your Brand' },
         testimonials: { title: 'Client Testimonials', subtitle: 'Real Experiences from Success Partners' },
         cv: { title: 'Resume / CV', subtitle: 'Career Journey, Qualifications & Skills', expTitle: 'Work Experience', eduTitle: 'Education & Certifications', skillsTitle: 'Skills & Tools' },
@@ -2736,7 +2899,9 @@ const firebaseConfig = {
       ui: {
         home: 'Home',
         aboutShort: 'About',
-        portfolioShort: 'Work',
+        portfolioShort: 'Works',
+        viewAllWorks: 'View All Works',
+        storeShort: 'Store',
         servicesShort: 'Services',
         testimonialsShort: 'Reviews',
         cvShort: 'Resume',
@@ -2925,7 +3090,7 @@ const firebaseConfig = {
       portfolioViewMode: 'gallery',
       sections: {
         about: { visible: true, title: 'نبذة عني', subtitle: 'رؤيتي وأسلوبي الفني' },
-        portfolio: { visible: true, title: 'معرض الأعمال', subtitle: 'مختارات من التصوير والتصميم والفيديو' },
+        portfolio: { visible: true, title: 'أبرز الأعمال', subtitle: 'مختارات مميزة من التصوير والتصميم والفيديو' },
         services: { visible: true, title: 'خدماتي الإبداعية', subtitle: 'حلول بصرية متكاملة لعلامتك' },
         testimonials: { visible: true, title: 'آراء العملاء', subtitle: 'تجارب حقيقية من شركاء النجاح' },
         cv: { visible: true, title: 'السيرة الذاتية', subtitle: 'المسيرة المهنية والمؤهلات والمهارات', expTitle: 'الخبرات العملية', eduTitle: 'التعليم والشهادات', skillsTitle: 'المهارات والأدوات' },
@@ -3093,6 +3258,45 @@ const firebaseConfig = {
           { id: 'soc3', label: 'LinkedIn', url: 'https://linkedin.com', icon: 'linkedin', text: '' },
           { id: 'soc4', label: 'YouTube', url: 'https://youtube.com', icon: 'youtube', text: '' }
         ]
+      },
+      store: {
+        enabled: false,
+        whatsapp: '966501234567',
+        currency: '$',
+        products: [
+          {
+            id: 'prod1',
+            nameAr: 'حزمة فلاتر إضاءة سينمائية (LUTs Pack)',
+            nameEn: 'Cinematic Color Grading LUTs Pack',
+            descAr: '25 فلتر ألوان احترافي متوافق مع DaVinci Resolve و Premiere Pro لتلوين الفيديو الفوتوغرافي والريلز.',
+            descEn: '25 professional color grading LUTs compatible with DaVinci Resolve & Premiere Pro for reels and commercial video.',
+            price: '29',
+            categoryAr: 'منتجات رقمية',
+            categoryEn: 'Digital Products',
+            conditionAr: 'منتج رقمي',
+            conditionEn: 'Digital Product',
+            inStock: true,
+            images: [
+              'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=900&q=85'
+            ]
+          },
+          {
+            id: 'prod2',
+            nameAr: 'عدسة بورتريه 85mm f/1.4 احترافية',
+            nameEn: '85mm f/1.4 Pro Portrait Lens',
+            descAr: 'عدسة بورتريه فائقة الحدة بفتحة واسعة لعزل مثالي للخلفية، استخدام استوديو نظيف جداً.',
+            descEn: 'Ultra-sharp portrait prime lens with creamy bokeh, clean studio-only condition.',
+            price: '890',
+            categoryAr: 'معدات تصوير',
+            categoryEn: 'Camera Gear',
+            conditionAr: 'مستعمل بحالة ممتازة',
+            conditionEn: 'Like New',
+            inStock: true,
+            images: [
+              'https://images.unsplash.com/photo-1617005082133-548c4dd27f35?auto=format&fit=crop&w=900&q=85'
+            ]
+          }
+        ]
       }
     };
 
@@ -3213,11 +3417,28 @@ const firebaseConfig = {
             renderAll();
             isApplyingCloudUpdate = false;
           } else {
-            firebaseDb.ref('portfolioState').set(appState).catch(() => {});
+            const storeEn = Boolean(appState.store && appState.store.enabled);
+        firebaseDb.ref('settings/storeEnabled').set(storeEn).catch(() => {});
+        firebaseDb.ref('portfolioState').set(appState).catch(() => {});
           }
         }, () => {
           isFirebaseReady = false;
           updateCloudStatusUI();
+        });
+
+        firebaseDb.ref('settings/storeEnabled').on('value', (snap) => {
+          const val = snap.val();
+          if (typeof val === 'boolean') {
+            if (!appState.store) appState.store = JSON.parse(JSON.stringify(FACTORY_DEFAULT_STATE.store));
+            appState.store.enabled = val;
+            try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+            renderNavigationAndSections();
+            syncStoreAdminUI();
+            if (window.lucide) window.lucide.createIcons();
+          } else {
+            const initVal = Boolean(appState.store && appState.store.enabled);
+            firebaseDb.ref('settings/storeEnabled').set(initVal).catch(() => {});
+          }
         });
 
         trackVisitCounterCloud();
@@ -3631,7 +3852,8 @@ const firebaseConfig = {
         ['lb-lbl-tools', 'المعدات / البرامج', 'lbTools'],
         ['lb-lbl-ext', 'معاينة رابط المشروع', 'lbExternalLink'],
         ['lb-lbl-inquire', 'اطلب عملاً مشابهاً', 'lbInquire'],
-        ['lb-other-projects-heading', 'بقية المشاريع', 'otherProjects']
+        ['lb-other-projects-heading', 'بقية المشاريع', 'otherProjects'],
+        ['portfolio-view-all-btn', 'استعراض جميع الأعمال', 'viewAllWorks']
       ];
 
       textMap.forEach(([id, arTxt, enKey]) => {
@@ -3641,6 +3863,8 @@ const firebaseConfig = {
 
       const lbArrow = document.getElementById('lb-inquire-arrow');
       if (lbArrow) lbArrow.setAttribute('data-lucide', isEn ? 'arrow-right' : 'arrow-left');
+      const allArrow = document.getElementById('portfolio-view-all-arrow');
+      if (allArrow) allArrow.setAttribute('data-lucide', isEn ? 'arrow-right' : 'arrow-left');
 
       const nameIn = document.getElementById('contact-name');
       if (nameIn) nameIn.placeholder = tUI('أدخل اسمك الكريم', 'formNamePlaceholder');
@@ -3723,7 +3947,7 @@ const firebaseConfig = {
       const navMeta = {
         home: { href: '#home', label: getNavLbl('home', 'الرئيسية', 'home'), iconSpec: getNavIcon('home', 'home') },
         about: { href: '#section-about', label: getNavLbl('about', s.about?.title || 'نبذة عني', 'aboutShort'), iconSpec: getNavIcon('about', 'user') },
-        portfolio: { href: '#portfolio', label: getNavLbl('portfolio', s.portfolio?.title || 'معرض الأعمال', 'portfolioShort'), iconSpec: getNavIcon('portfolio', 'layout-grid') },
+        portfolio: { href: 'works.html', label: getNavLbl('portfolio', nl.portfolio || 'أعمالي', 'portfolioShort'), iconSpec: getNavIcon('portfolio', 'layout-grid') },
         services: { href: '#services', label: getNavLbl('services', s.services?.title || 'خدماتي', 'servicesShort'), iconSpec: getNavIcon('services', 'layers') },
         testimonials: { href: '#testimonials', label: getNavLbl('testimonials', s.testimonials?.title || 'آراء العملاء', 'testimonialsShort'), iconSpec: getNavIcon('testimonials', 'quote') },
         cv: { href: '#cv', label: getNavLbl('cv', s.cv?.title || 'السيرة الذاتية', 'cvShort'), iconSpec: getNavIcon('cv', 'file-text') },
@@ -3733,6 +3957,17 @@ const firebaseConfig = {
       const navItems = order
         .map(k => ({ key: k, ...navMeta[k] }))
         .filter(item => item.href && (item.key === 'home' || (s[item.key] && s[item.key].visible !== false)));
+      if (appState.store && appState.store.enabled === true) {
+        const contactIdx = navItems.findIndex(x => x.key === 'contact');
+        const storeNavItem = {
+          key: 'store',
+          href: 'store.html',
+          label: currentLang === 'en' ? 'Store' : 'المتجر',
+          iconSpec: { type: 'lucide', value: 'shopping-bag' }
+        };
+        if (contactIdx !== -1) navItems.splice(contactIdx, 0, storeNavItem);
+        else navItems.push(storeNavItem);
+      }
 
       const canDrag = isAdminUnlocked && !isVisitorPreviewMode;
       const desktopNav = document.getElementById('desktop-nav-links');
@@ -3941,10 +4176,23 @@ const firebaseConfig = {
       return 'border border-[var(--color-border)]';
     }
 
+    function toggleProjectFeatured(projId) {
+      const proj = (appState.projects || []).find(p => p.id === projId);
+      if (!proj) return;
+      proj.featured = !proj.featured;
+      saveState();
+      renderPortfolio();
+      renderAdminProjectsList();
+      if (window.lucide) window.lucide.createIcons();
+      showToast(proj.featured ? '⭐ تم تمييز المشروع للعرض في الصفحة الرئيسية!' : 'تمت إزالة المشروع من أبرز الأعمال.');
+    }
+
     function renderCardAdminControlsHtml(proj) {
       const orient = getProjectEffectiveOrientation(proj);
+      const isFeat = Boolean(proj.featured);
       return `
         <div class="admin-only-flex hidden flex-wrap items-center gap-1 pt-2.5 mt-2.5 border-t border-[var(--color-border)]" onclick="event.stopPropagation()">
+          <button type="button" onclick="toggleProjectFeatured('${proj.id}')" title="تمييز للعرض في الصفحة الرئيسية" class="px-1.5 py-1 rounded-[6px] text-[10px] font-extrabold ${isFeat ? 'bg-[var(--color-accent)] text-[#151E1E]' : 'bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-muted)]'}">${isFeat ? '⭐ مميز' : '☆ تمييز'}</button>
           <button type="button" onclick="moveProjectToFirst('${proj.id}')" title="جعله الأول" class="px-1.5 py-1 rounded-[6px] bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] text-[10px] font-extrabold">الأول</button>
           <button type="button" onclick="moveProjectOrder('${proj.id}', -1)" title="تقديم" class="p-1 rounded-[6px] bg-[var(--color-bg)] border border-[var(--color-border)]"><i data-lucide="arrow-right" class="w-3 h-3"></i></button>
           <button type="button" onclick="moveProjectOrder('${proj.id}', 1)" title="تأخير" class="p-1 rounded-[6px] bg-[var(--color-bg)] border border-[var(--color-border)]"><i data-lucide="arrow-left" class="w-3 h-3"></i></button>
@@ -3975,14 +4223,25 @@ const firebaseConfig = {
 
       const categories = appState.categories || [];
       const allProjects = appState.projects || [];
+      const hasAnyFeatured = allProjects.some(p => p.featured === true);
+      const featuredBase = hasAnyFeatured
+        ? allProjects.filter(p => p.featured === true).slice(0, 8)
+        : allProjects.slice(0, 6);
 
       const filterBtns = [
-        { id: 'all', label: `${tUI('الكل', 'filterAll')} (${allProjects.length})` },
-        ...categories.map(c => ({
-          id: c.id,
-          label: `${getLocalizedField('categories', null, c.id, c.label)} (${allProjects.filter(p => p.category === c.id).length})`
-        }))
+        { id: 'all', label: `${tUI('الكل', 'filterAll')} (${featuredBase.length})` },
+        ...categories
+          .map(c => ({
+            id: c.id,
+            count: featuredBase.filter(p => p.category === c.id).length,
+            label: `${getLocalizedField('categories', null, c.id, c.label)} (${featuredBase.filter(p => p.category === c.id).length})`
+          }))
+          .filter(c => c.count > 0)
       ];
+
+      if (activeFilter !== 'all' && !filterBtns.some(b => b.id === activeFilter)) {
+        activeFilter = 'all';
+      }
 
       filtersEl.innerHTML = filterBtns.map(btn => {
         const isActive = activeFilter === btn.id;
@@ -4000,8 +4259,8 @@ const firebaseConfig = {
       }).join('');
 
       filteredProjectsCache = activeFilter === 'all'
-        ? [...allProjects]
-        : allProjects.filter(p => p.category === activeFilter);
+        ? [...featuredBase]
+        : featuredBase.filter(p => p.category === activeFilter);
 
       if (filteredProjectsCache.length === 0) {
         grid.className = 'block';
@@ -4971,6 +5230,7 @@ const firebaseConfig = {
         document.getElementById('proj-external-link').value = proj.link || '';
         document.getElementById('proj-desc').value = proj.description || '';
         document.getElementById('proj-primary-media').value = proj.primaryMedia || 'auto';
+        document.getElementById('proj-featured').checked = Boolean(proj.featured);
         document.getElementById('proj-auto-cycle').checked = Boolean(proj.autoCycle);
         document.getElementById('proj-border-theme').value = proj.borderTheme || 'default';
         selectProjectOrientation(proj.orientation || 'auto');
@@ -4990,6 +5250,7 @@ const firebaseConfig = {
         document.getElementById('proj-external-link').value = '';
         document.getElementById('proj-desc').value = '';
         document.getElementById('proj-primary-media').value = 'auto';
+        document.getElementById('proj-featured').checked = false;
         document.getElementById('proj-auto-cycle').checked = false;
         document.getElementById('proj-border-theme').value = 'default';
         selectProjectOrientation('auto');
@@ -5143,6 +5404,7 @@ const firebaseConfig = {
         videoUrl: normalizeMediaPath(tempProjectVideo),
         primaryMedia: document.getElementById('proj-primary-media').value,
         orientation: document.getElementById('proj-orientation').value,
+        featured: document.getElementById('proj-featured').checked,
         autoCycle: document.getElementById('proj-auto-cycle').checked,
         borderTheme: document.getElementById('proj-border-theme').value,
         images: tempProjectImages.map(normalizeMediaPath).filter(Boolean)
@@ -5557,6 +5819,7 @@ const firebaseConfig = {
       renderAdminServicesList();
       renderSectionsControlList();
       renderAdminCvLists();
+      renderStoreAdminPanel();
       renderResponsiveControlPanel();
       renderManualIconsAdminList();
       populateIdentityInputs();
@@ -5569,7 +5832,7 @@ const firebaseConfig = {
     }
 
     function switchAdminTab(tabName) {
-      const tabs = ['design', 'responsive', 'icons', 'projects', 'animations', 'services', 'identity', 'cv', 'security'];
+      const tabs = ['design', 'responsive', 'icons', 'projects', 'animations', 'services', 'identity', 'cv', 'store', 'security'];
       tabs.forEach(t => {
         const panel = document.getElementById(`ad-tab-${t}`);
         const btn = document.getElementById(`ad-tab-btn-${t}`);
@@ -5644,16 +5907,21 @@ const firebaseConfig = {
       list.innerHTML = (appState.projects || []).map(p => {
         const cover = (p.images && p.images[0]) || 'https://placehold.co/120x80/172222/45B0AA?text=Work';
         const orient = getProjectEffectiveOrientation(p);
+        const isFeat = Boolean(p.featured);
         return `
-          <div class="p-3 rounded-[10px] bg-[var(--color-bg)] border border-[var(--color-border)] flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
+          <div class="p-3 rounded-[10px] bg-[var(--color-bg)] border ${isFeat ? 'border-[var(--color-accent)]/60' : 'border-[var(--color-border)]'} flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
               <img src="${escapeHTML(cover)}" alt="" class="w-14 h-11 rounded-[6px] object-cover shrink-0 bg-black" />
               <div class="min-w-0">
-                <h5 class="font-heading font-extrabold text-xs text-[var(--color-text)] truncate">${escapeHTML(p.title || 'مشروع بدون عنوان')}</h5>
+                <div class="flex items-center gap-1.5">
+                  <h5 class="font-heading font-extrabold text-xs text-[var(--color-text)] truncate">${escapeHTML(p.title || 'مشروع بدون عنوان')}</h5>
+                  ${isFeat ? '<span class="px-1.5 py-0.5 rounded bg-[var(--color-accent)] text-[#151E1E] text-[10px] font-extrabold shrink-0">⭐ مميز</span>' : ''}
+                </div>
                 <span class="text-[11px] text-[var(--color-muted)]">${orient === 'portrait' ? 'طولي 9:16' : 'أفقي 16:9'}${p.videoUrl ? ' • فيديو' : ''}</span>
               </div>
             </div>
-            <div class="flex items-center gap-1 shrink-0">
+            <div class="flex flex-wrap items-center gap-1 shrink-0">
+              <button type="button" onclick="toggleProjectFeatured('${p.id}')" title="تمييز أو إلغاء التمييز في الصفحة الرئيسية" class="px-2 py-1 rounded text-[11px] font-extrabold transition ${isFeat ? 'bg-[var(--color-accent)] text-[#151E1E]' : 'bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-muted)] hover:text-[var(--color-text)]'}">${isFeat ? '⭐ إلغاء التمييز' : '☆ تمييز'}</button>
               <button type="button" onclick="moveProjectToFirst('${p.id}')" title="جعله الأول" class="px-2 py-1 rounded bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] text-[11px] font-extrabold">الأول</button>
               <button type="button" onclick="moveProjectOrder('${p.id}', -1)" title="تحريك للأعلى" class="p-1.5 rounded bg-[var(--color-surface)] border border-[var(--color-border)]"><i data-lucide="arrow-up" class="w-3.5 h-3.5"></i></button>
               <button type="button" onclick="moveProjectOrder('${p.id}', 1)" title="تحريك للأسفل" class="p-1.5 rounded bg-[var(--color-surface)] border border-[var(--color-border)]"><i data-lucide="arrow-down" class="w-3.5 h-3.5"></i></button>
@@ -7347,6 +7615,195 @@ const firebaseConfig = {
         }
       }, { passive: true });
     })();
+
+
+    // ==================== إدارة المتجر والمنتجات (#admin) ====================
+    let tempStoreProductImages = [];
+
+    function ensureStoreState() {
+      if (!appState.store) {
+        appState.store = JSON.parse(JSON.stringify(FACTORY_DEFAULT_STATE.store));
+      }
+      if (!Array.isArray(appState.store.products)) appState.store.products = [];
+    }
+
+    function syncStoreAdminUI() {
+      ensureStoreState();
+      const tog = document.getElementById('store-enabled-toggle');
+      const lbl = document.getElementById('store-enabled-lbl');
+      const waInp = document.getElementById('store-whatsapp-input');
+      const curInp = document.getElementById('store-currency-input');
+      const isEn = Boolean(appState.store.enabled);
+      if (tog) tog.checked = isEn;
+      if (lbl) {
+        lbl.textContent = isEn ? 'مفعّل للزوار' : 'مخفي';
+        lbl.className = `text-xs font-extrabold ${isEn ? 'text-emerald-500' : 'text-[var(--color-muted)]'}`;
+      }
+      if (waInp) waInp.value = appState.store.whatsapp || appState.contact?.whatsapp || '';
+      if (curInp) curInp.value = appState.store.currency || '$';
+    }
+
+    function renderStoreAdminPanel() {
+      syncStoreAdminUI();
+      const list = document.getElementById('admin-store-products-list');
+      if (!list) return;
+      const products = appState.store.products || [];
+      if (products.length === 0) {
+        list.innerHTML = `<p class="text-xs text-[var(--color-muted)] text-center py-4">لا توجد منتجات مضافة بعد.</p>`;
+        return;
+      }
+      const curr = appState.store.currency || '$';
+      list.innerHTML = products.map(prod => {
+        const cover = (prod.images && prod.images[0]) ? normalizeMediaPath(prod.images[0]) : 'https://placehold.co/120x90/172222/45B0AA?text=Product';
+        return `
+          <div class="p-3 rounded-[10px] bg-[var(--color-surface)] border border-[var(--color-border)] flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <img src="${escapeHTML(cover)}" alt="" class="w-12 h-12 rounded-[8px] object-cover shrink-0 bg-black" />
+              <div class="min-w-0">
+                <h5 class="font-heading font-extrabold text-xs text-[var(--color-text)] truncate">${escapeHTML(prod.nameAr || prod.nameEn)}</h5>
+                <div class="flex items-center gap-2 text-[11px] text-[var(--color-muted)] mt-0.5">
+                  <span class="font-extrabold text-[var(--color-primary)]" dir="ltr">${escapeHTML(prod.price)} ${escapeHTML(curr)}</span>
+                  <span>•</span>
+                  <span>${prod.inStock !== false ? 'متوفر' : 'نفدت الكمية'}</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="openStoreProductModal('${prod.id}')" class="px-2.5 py-1 rounded bg-[var(--color-bg)] border border-[var(--color-border)] text-xs font-bold">تعديل</button>
+              <button type="button" onclick="deleteStoreProduct('${prod.id}')" class="px-2.5 py-1 rounded bg-[var(--color-danger-soft)] text-[var(--color-danger)] text-xs font-bold">حذف</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function toggleStoreEnabled(isEnabled) {
+      ensureStoreState();
+      appState.store.enabled = Boolean(isEnabled);
+      saveState();
+      syncStoreAdminUI();
+      renderNavigationAndSections();
+      if (window.lucide) window.lucide.createIcons();
+      showToast(isEnabled ? 'تم تفعيل المتجر وظهوره للزوار!' : 'تم إخفاء المتجر عن الزوار.');
+    }
+
+    function saveStoreSettings() {
+      ensureStoreState();
+      appState.store.whatsapp = document.getElementById('store-whatsapp-input').value.trim();
+      appState.store.currency = document.getElementById('store-currency-input').value.trim() || '$';
+      saveState();
+      renderStoreAdminPanel();
+      showToast('تم حفظ إعدادات المتجر بنجاح!');
+    }
+
+    function openStoreProductModal(prodId = null) {
+      ensureStoreState();
+      const modal = document.getElementById('store-product-modal');
+      const prod = prodId ? appState.store.products.find(p => p.id === prodId) : null;
+      document.getElementById('sp-modal-heading').textContent = prod ? 'تعديل المنتج' : 'إضافة منتج جديد';
+      document.getElementById('sp-edit-id').value = prod ? prod.id : '';
+      document.getElementById('sp-name-ar').value = prod ? (prod.nameAr || '') : '';
+      document.getElementById('sp-name-en').value = prod ? (prod.nameEn || '') : '';
+      document.getElementById('sp-desc-ar').value = prod ? (prod.descAr || '') : '';
+      document.getElementById('sp-desc-en').value = prod ? (prod.descEn || '') : '';
+      document.getElementById('sp-price').value = prod ? (prod.price || '') : '';
+      document.getElementById('sp-cat-ar').value = prod ? (prod.categoryAr || '') : '';
+      document.getElementById('sp-cat-en').value = prod ? (prod.categoryEn || '') : '';
+      document.getElementById('sp-cond-ar').value = prod ? (prod.conditionAr || '') : 'جديد';
+      document.getElementById('sp-cond-en').value = prod ? (prod.conditionEn || '') : 'New';
+      document.getElementById('sp-in-stock').checked = prod ? (prod.inStock !== false) : true;
+      tempStoreProductImages = prod ? [...(prod.images || [])] : [];
+      renderStoreProductGallery();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function closeStoreProductModal() {
+      const modal = document.getElementById('store-product-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function handleStoreProductFilesUpload(e) {
+      const files = Array.from(e.target.files || []);
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          tempStoreProductImages.push(ev.target.result);
+          renderStoreProductGallery();
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function addStoreProductImageByUrl() {
+      const inp = document.getElementById('sp-add-url-input');
+      const raw = inp.value.trim();
+      if (!raw) return;
+      const normalized = normalizeMediaPath(raw);
+      if (normalized !== raw) {
+        showToast('تم تحويل رابط GitHub إلى المسار المباشر: ' + normalized);
+      }
+      tempStoreProductImages.push(normalized);
+      inp.value = '';
+      renderStoreProductGallery();
+    }
+
+    function removeStoreProductImage(idx) {
+      tempStoreProductImages.splice(idx, 1);
+      renderStoreProductGallery();
+    }
+
+    function renderStoreProductGallery() {
+      document.getElementById('sp-images-count').textContent = `${tempStoreProductImages.length} صور`;
+      document.getElementById('sp-gallery-preview').innerHTML = tempStoreProductImages.map((src, idx) => `
+        <div class="relative rounded-[8px] overflow-hidden border border-[var(--color-border)] aspect-video bg-black">
+          <img src="${escapeHTML(src)}" alt="" class="w-full h-full object-cover" />
+          ${idx === 0 ? '<span class="absolute top-1 right-1 px-2 py-0.5 rounded bg-[var(--color-primary)] text-[var(--color-primary-text)] text-[10px] font-extrabold">غلاف</span>' : ''}
+          <button type="button" onclick="removeStoreProductImage(${idx})" class="absolute bottom-1 left-1 px-2 py-0.5 rounded bg-[var(--color-danger)] text-white text-[10px] font-bold">حذف</button>
+        </div>
+      `).join('');
+    }
+
+    function saveStoreProductForm(e) {
+      e.preventDefault();
+      ensureStoreState();
+      const editId = document.getElementById('sp-edit-id').value;
+      const data = {
+        id: editId || ('prod_' + Date.now()),
+        nameAr: document.getElementById('sp-name-ar').value.trim(),
+        nameEn: document.getElementById('sp-name-en').value.trim(),
+        descAr: document.getElementById('sp-desc-ar').value.trim(),
+        descEn: document.getElementById('sp-desc-en').value.trim(),
+        price: document.getElementById('sp-price').value.trim(),
+        categoryAr: document.getElementById('sp-cat-ar').value.trim(),
+        categoryEn: document.getElementById('sp-cat-en').value.trim(),
+        conditionAr: document.getElementById('sp-cond-ar').value.trim(),
+        conditionEn: document.getElementById('sp-cond-en').value.trim(),
+        inStock: document.getElementById('sp-in-stock').checked,
+        images: tempStoreProductImages.map(normalizeMediaPath).filter(Boolean)
+      };
+      if (editId) {
+        const idx = appState.store.products.findIndex(p => p.id === editId);
+        if (idx !== -1) appState.store.products[idx] = data;
+      } else {
+        appState.store.products.unshift(data);
+      }
+      saveState();
+      closeStoreProductModal();
+      renderStoreAdminPanel();
+      showToast('تم حفظ المنتج بنجاح!');
+    }
+
+    function deleteStoreProduct(prodId) {
+      ensureStoreState();
+      appState.store.products = appState.store.products.filter(p => p.id !== prodId);
+      saveState();
+      renderStoreAdminPanel();
+      showToast('تم حذف المنتج.');
+    }
 
     window.addEventListener('hashchange', checkAdminHashTrigger);
 
