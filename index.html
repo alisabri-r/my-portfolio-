@@ -45,8 +45,10 @@
 
   <!-- النواة المشتركة للأمان والأداء والأدوات -->
   <script src="assets/js/shared-core.js"></script>
+  <script src="assets/js/cinema-viewer.js"></script>
 
   <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="assets/css/cinema-viewer.css" />
   <style id="dynamic-responsive-styles"></style>
 </head>
 <body data-reveal-style="fade-up" class="antialiased selection:bg-[var(--color-primary)] selection:text-[var(--color-primary-text)]">
@@ -213,7 +215,7 @@
         </div>
 
         <!-- عرض كلمة PORTFOLIO الافتتاحية -->
-        <div id="hero-marquee-banner" class="mb-10 sm:mb-14 pt-1 pb-6 border-b border-[var(--color-border)]/70 text-center relative overflow-hidden">
+        <div id="hero-marquee-banner" class="mb-6 sm:mb-8 pt-0 pb-4 border-b border-[var(--color-border)]/60 text-center relative overflow-hidden">
           <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] text-[11px] font-bold text-[var(--color-muted)] mb-3 tracking-widest uppercase">
             <span class="w-1.5 h-1.5 rounded-full bg-[var(--color-primary)]"></span>
             <span id="hero-banner-kicker">CREATIVE SHOWCASE • 2026</span>
@@ -226,23 +228,22 @@
 
         <div id="hero-main-grid" class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 items-center">
           
-          <!-- عمود الصورة الشخصية -->
-          <div id="hero-image-col" class="order-1 lg:order-2 lg:col-span-5 flex justify-center">
-            <div class="relative w-full max-w-xs sm:max-w-sm lg:max-w-md mx-auto">
-              <div class="absolute -inset-3 rounded-[16px] bg-gradient-to-tr from-[var(--color-primary)]/15 via-transparent to-[var(--color-accent)]/15 blur-lg"></div>
-              <div id="hero-avatar-frame" class="relative overflow-hidden bg-[var(--color-surface)] border-2 sec1-dynamic-border shadow-xl aspect-[4/5] dynamic-card">
-                <button type="button" onclick="openAvatarEditorModal()" title="ضبط مقاس وموضع الصورة الشخصية" class="admin-only top-3 left-3 absolute px-2.5 py-1.5 rounded-[8px] bg-black/75 hover:bg-[var(--color-primary)] text-white text-[11px] font-bold backdrop-blur-md shadow z-20 items-center gap-1.5">
-                  <i data-lucide="crop" class="w-3.5 h-3.5"></i>
-                  <span>ضبط مقاس الصورة</span>
+          <!-- عمود الصورة الشخصية العائمة (PNG بخلفية شفافة بدون إطار) -->
+          <div id="hero-image-col" class="order-1 lg:order-2 lg:col-span-5 flex justify-center items-center">
+            <div class="relative w-full max-w-xs sm:max-w-sm lg:max-w-md mx-auto flex flex-col items-center justify-center">
+              <div id="hero-avatar-frame" class="hero-floating-stage">
+                <button type="button" onclick="openAvatarEditorModal()" title="رفع أو ضبط الصورة الشخصية الشفافة (PNG)" class="admin-only top-2 left-2 absolute px-3 py-1.5 rounded-[8px] bg-black/75 hover:bg-[var(--color-primary)] text-white text-[11px] font-bold backdrop-blur-md shadow z-20 items-center gap-1.5">
+                  <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
+                  <span>رفع / ضبط الصورة الشخصية</span>
                 </button>
                 <img
                   id="hero-portrait"
-                  src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=900&q=85"
-                  onerror="this.onerror=null;this.src='https://placehold.co/800x1000/172222/45B0AA?text=Portrait';"
+                  src=""
+                  onerror="this.classList.add('hidden');"
                   alt="الصورة الشخصية"
-                  class="w-full h-full object-cover object-center"
+                  class="hero-floating-portrait hidden"
                 />
-                <div id="hero-brand-logo-section" class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0E1515]/95 via-[#0E1515]/50 to-transparent p-5 flex items-center justify-center">
+                <div id="hero-brand-logo-section" class="mt-3 flex items-center justify-center">
                   <div id="hero-brand-logo-display" class="relative group inline-flex items-center justify-center"></div>
                 </div>
               </div>
@@ -370,12 +371,12 @@
           </div>
 
           <div id="about-pillars-grid" class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
-            <div id="about-card-p1" class="relative p-5 sm:p-6 dynamic-card bg-[var(--color-bg)] border-2 border-[var(--color-primary)]/45 flex items-start gap-4">
+            <div id="about-card-p1" data-default-fill-slot="primary" class="relative p-5 sm:p-6 dynamic-card bg-[var(--color-bg)] border-2 border-[var(--color-primary)]/45 flex items-start gap-4">
               <button type="button" onclick="openCardBorderModal('about-card-p1')" title="تخصيص لون إطار البطاقة" class="admin-only absolute top-3 left-3 p-1.5 rounded-[6px] bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-primary)]">
                 <i data-lucide="palette" class="w-3.5 h-3.5"></i>
               </button>
               <div class="relative shrink-0">
-                <div id="icon-slot-aboutPillar1" class="w-11 h-11 rounded-[10px] overflow-hidden bg-[var(--color-primary-soft)] text-[var(--color-primary)] flex items-center justify-center shrink-0">
+                <div id="icon-slot-aboutPillar1" class="auto-icon-badge w-11 h-11 rounded-[10px] overflow-hidden bg-[var(--color-primary-soft)] text-[var(--color-primary)] flex items-center justify-center shrink-0">
                   <i data-lucide="aperture" class="site-icon"></i>
                 </div>
                 <button type="button" onclick="openUniversalIconPicker('aboutPillar1')" title="تغيير الأيقونة يدوياً" class="admin-only -top-1.5 -right-1.5 absolute w-5 h-5 rounded-full bg-[var(--color-accent)] text-[#151E1E] items-center justify-center shadow z-10"><i data-lucide="edit-2" class="w-2.5 h-2.5"></i></button>
@@ -386,12 +387,12 @@
               </div>
             </div>
 
-            <div id="about-card-p2" class="relative p-5 sm:p-6 dynamic-card bg-[var(--color-bg)] border-2 sec1-dynamic-border flex items-start gap-4">
+            <div id="about-card-p2" data-default-fill-slot="accent" class="relative p-5 sm:p-6 dynamic-card bg-[var(--color-bg)] border-2 sec1-dynamic-border flex items-start gap-4">
               <button type="button" onclick="openCardBorderModal('about-card-p2')" title="تخصيص لون إطار البطاقة" class="admin-only absolute top-3 left-3 p-1.5 rounded-[6px] bg-[var(--color-surface)] border border-[var(--color-border)] sec1-dynamic-text">
                 <i data-lucide="palette" class="w-3.5 h-3.5"></i>
               </button>
               <div class="relative shrink-0">
-                <div id="icon-slot-aboutPillar2" class="w-11 h-11 rounded-[10px] overflow-hidden sec1-dynamic-bg sec1-dynamic-text flex items-center justify-center shrink-0">
+                <div id="icon-slot-aboutPillar2" class="auto-icon-badge w-11 h-11 rounded-[10px] overflow-hidden sec1-dynamic-bg sec1-dynamic-text flex items-center justify-center shrink-0">
                   <i data-lucide="pen-tool" class="site-icon"></i>
                 </div>
                 <button type="button" onclick="openUniversalIconPicker('aboutPillar2')" title="تغيير الأيقونة يدوياً" class="admin-only -top-1.5 -right-1.5 absolute w-5 h-5 rounded-full bg-[var(--color-accent)] text-[#151E1E] items-center justify-center shadow z-10"><i data-lucide="edit-2" class="w-2.5 h-2.5"></i></button>
@@ -708,9 +709,9 @@
             </p>
 
             <div class="space-y-3">
-              <div class="p-4 dynamic-card bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-between gap-3">
+              <div id="contact-card-email" data-default-fill-slot="primary" class="relative p-4 dynamic-card bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-between gap-3">
                 <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-10 h-10 rounded-[8px] bg-[var(--color-primary-soft)] text-[var(--color-primary)] flex items-center justify-center shrink-0">
+                  <div class="auto-icon-badge w-10 h-10 rounded-[8px] bg-[var(--color-primary-soft)] text-[var(--color-primary)] flex items-center justify-center shrink-0">
                     <i data-lucide="mail" class="w-5 h-5"></i>
                   </div>
                   <div class="min-w-0">
@@ -718,14 +719,17 @@
                     <span id="contact-email-display" dir="ltr" class="block font-heading font-extrabold text-sm text-[var(--color-text)] truncate">alsabriali@gmail.com</span>
                   </div>
                 </div>
-                <button type="button" onclick="copyContactEmail()" title="نسخ البريد" class="p-2 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-[var(--color-primary)] text-[var(--color-primary)] shrink-0">
-                  <i data-lucide="copy" class="w-4 h-4"></i>
-                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="openCardBorderModal('contact-card-email')" title="تخصيص لون ونمط البطاقة" class="admin-only p-1.5 rounded-[6px] text-xs"><i data-lucide="palette" class="w-3.5 h-3.5"></i></button>
+                  <button type="button" onclick="copyContactEmail()" title="نسخ البريد" class="auto-icon-badge p-2 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-[var(--color-primary)] text-[var(--color-primary)] shrink-0">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                  </button>
+                </div>
               </div>
 
-              <a id="contact-whatsapp-link" href="https://wa.me/966501234567" target="_blank" rel="noopener noreferrer" class="p-4 dynamic-card bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)] flex items-center justify-between gap-3 transition">
+              <a id="contact-whatsapp-link" data-default-fill-slot="whatsapp" href="https://wa.me/966501234567" target="_blank" rel="noopener noreferrer" class="relative p-4 dynamic-card bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)] flex items-center justify-between gap-3 transition">
                 <div class="flex items-center gap-3 min-w-0">
-                  <div class="w-10 h-10 rounded-[8px] bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
+                  <div class="auto-icon-badge w-10 h-10 rounded-[8px] bg-emerald-500/15 text-emerald-500 flex items-center justify-center shrink-0">
                     <i data-lucide="message-circle" class="w-5 h-5"></i>
                   </div>
                   <div class="min-w-0">
@@ -733,27 +737,33 @@
                     <span id="contact-whatsapp-display" dir="ltr" class="block font-heading font-extrabold text-sm text-[var(--color-text)] truncate">+966 50 123 4567</span>
                   </div>
                 </div>
-                <span id="contact-wa-badge" class="px-2.5 py-1 rounded-[6px] bg-emerald-500/15 text-emerald-500 text-xs font-extrabold shrink-0">مراسلة</span>
+                <span id="contact-wa-badge" class="auto-icon-badge px-2.5 py-1 rounded-[6px] bg-emerald-500/15 text-emerald-500 text-xs font-extrabold shrink-0">مراسلة</span>
               </a>
 
-              <div class="p-4 dynamic-card bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center gap-3">
-                <div class="w-10 h-10 rounded-[8px] sec1-dynamic-bg sec1-dynamic-text flex items-center justify-center shrink-0">
-                  <i data-lucide="phone" class="w-5 h-5"></i>
+              <div id="contact-card-phone" data-default-fill-slot="accent" class="relative p-4 dynamic-card bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="auto-icon-badge w-10 h-10 rounded-[8px] sec1-dynamic-bg sec1-dynamic-text flex items-center justify-center shrink-0">
+                    <i data-lucide="phone" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <span id="contact-lbl-phone" class="block text-[11px] text-[var(--color-muted)] font-bold">رقم الاتصال</span>
+                    <span id="contact-phone-display" dir="ltr" class="block font-heading font-extrabold text-sm text-[var(--color-text)]">+966 50 123 4567</span>
+                  </div>
                 </div>
-                <div>
-                  <span id="contact-lbl-phone" class="block text-[11px] text-[var(--color-muted)] font-bold">رقم الاتصال</span>
-                  <span id="contact-phone-display" dir="ltr" class="block font-heading font-extrabold text-sm text-[var(--color-text)]">+966 50 123 4567</span>
-                </div>
+                <button type="button" onclick="openCardBorderModal('contact-card-phone')" title="تخصيص لون ونمط البطاقة" class="admin-only p-1.5 rounded-[6px] text-xs shrink-0"><i data-lucide="palette" class="w-3.5 h-3.5"></i></button>
               </div>
 
-              <div class="p-4 dynamic-card bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center gap-3">
-                <div class="w-10 h-10 rounded-[8px] bg-[var(--color-primary-soft)] text-[var(--color-primary)] flex items-center justify-center shrink-0">
-                  <i data-lucide="map-pin" class="w-5 h-5"></i>
+              <div id="contact-card-location" data-default-fill-slot="tertiary" class="relative p-4 dynamic-card bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <div class="auto-icon-badge w-10 h-10 rounded-[8px] bg-[var(--color-primary-soft)] text-[var(--color-primary)] flex items-center justify-center shrink-0">
+                    <i data-lucide="map-pin" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <span id="contact-lbl-location" class="block text-[11px] text-[var(--color-muted)] font-bold">المدينة / الدولة</span>
+                    <span id="contact-location-display" class="block font-heading font-extrabold text-sm text-[var(--color-text)]">الرياض، المملكة العربية السعودية</span>
+                  </div>
                 </div>
-                <div>
-                  <span id="contact-lbl-location" class="block text-[11px] text-[var(--color-muted)] font-bold">المدينة / الدولة</span>
-                  <span id="contact-location-display" class="block font-heading font-extrabold text-sm text-[var(--color-text)]">الرياض، المملكة العربية السعودية</span>
-                </div>
+                <button type="button" onclick="openCardBorderModal('contact-card-location')" title="تخصيص لون ونمط البطاقة" class="admin-only p-1.5 rounded-[6px] text-xs shrink-0"><i data-lucide="palette" class="w-3.5 h-3.5"></i></button>
               </div>
             </div>
           </div>
@@ -939,80 +949,174 @@
   </div>
 
   <!-- ==================== نافذة عرض المشروع الكاملة (Lightbox مع قائمة المشاريع الجانبية) ==================== -->
-  <div id="lightbox-modal" role="dialog" aria-modal="true" aria-label="عارض المشروع" class="fixed inset-0 z-50 hidden items-center justify-center bg-[var(--color-bg)]/98 backdrop-blur-xl no-print" onclick="if(event.target.id==='lightbox-modal') closeLightbox()">
-    <div id="lightbox-layout-grid" class="relative w-screen h-screen bg-[var(--color-bg)] text-[var(--color-text)] overflow-hidden grid grid-cols-1 lg:grid-cols-12">
-      
-      <button type="button" onclick="closeLightbox()" aria-label="إغلاق" title="إغلاق (Esc)" class="fixed top-4 left-4 sm:top-5 sm:left-5 z-30 w-11 h-11 rounded-full bg-[var(--color-surface)] hover:bg-[var(--color-danger)] hover:text-white text-[var(--color-text)] border border-[var(--color-border)] flex items-center justify-center backdrop-blur-md shadow-xl transition">
-        <i data-lucide="x" class="w-5 h-5"></i>
-      </button>
+  <div id="lightbox-modal" role="dialog" aria-modal="true" aria-label="عارض المشروع" class="hidden items-center justify-center no-print">
+    <div id="lightbox-layout-grid" class="cinema-shell">
+      <!-- إضاءة محيطية ديناميكية تعكس ألوان العمل المعروض -->
+      <div id="lb-ambient-glow" class="cinema-ambient-glow"></div>
+      <div class="cinema-ambient-vignette"></div>
 
-      <!-- قائمة بقية المشاريع الجانبية (يمين الشاشة في العربية ويسارها في الإنجليزية) -->
-      <aside id="lightbox-other-projects-aside" class="order-3 lg:order-1 lg:col-span-3 bg-[var(--color-surface)] border-t lg:border-t-0 lg:border-l border-[var(--color-border)] p-4 sm:p-5 flex flex-col h-[28vh] lg:h-screen overflow-hidden">
-        <div class="flex items-center justify-between pb-3 mb-3 border-b border-[var(--color-border)] shrink-0">
-          <h4 id="lb-other-projects-heading" class="font-heading font-extrabold text-sm text-[var(--color-text)]">بقية المشاريع</h4>
-          <span id="lb-project-counter" class="px-2.5 py-0.5 rounded-full bg-[var(--color-primary-soft)] text-xs font-bold text-[var(--color-primary)]">1 / 1</span>
+      <!-- خلفية خفيفة لإغلاق النوافذ العائمة على الجوال -->
+      <div id="lb-sheet-backdrop" class="cinema-sheet-backdrop" onclick="window.CinemaViewer && window.CinemaViewer.closeAllPanels()"></div>
+
+      <!-- الشريط العلوي الزجاجي العائم -->
+      <div class="cinema-topbar">
+        <div class="flex items-center gap-2 min-w-0">
+          <button type="button" id="lb-toggle-projects-btn" onclick="window.CinemaViewer && window.CinemaViewer.toggleProjectsDrawer()" class="cinema-glass-btn cinema-desktop-only px-3.5 py-2 rounded-full text-xs font-extrabold shrink-0" title="بقية المشاريع">
+            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            <span id="lb-other-projects-btn-lbl">بقية المشاريع</span>
+            <span id="lb-project-counter" class="px-2 py-0.5 rounded-full bg-white/15 text-[11px] font-bold">1 / 1</span>
+          </button>
+
+          <span id="lb-slide-counter" class="cinema-glass px-3 py-1.5 rounded-full text-xs font-extrabold shrink-0">1 / 1</span>
+          <span id="lb-fs-project-title" class="text-xs sm:text-sm font-heading font-extrabold text-white/95 truncate max-w-[38vw] sm:max-w-[28vw]"></span>
         </div>
-        <div id="lightbox-other-projects-list" class="flex lg:flex-col gap-3 overflow-x-auto lg:overflow-y-auto flex-1 pr-0.5"></div>
-      </aside>
 
-      <!-- منطقة عرض الفيديو / الصورة الرئيسية للمشروع الحالي + مصغرات صور المشروع بالأسفل -->
-      <div id="lightbox-swipe-zone" class="order-1 lg:order-2 lg:col-span-6 bg-[var(--color-bg)] flex flex-col justify-between relative h-[48vh] lg:h-screen min-h-0">
-        <div class="relative z-20 flex items-center justify-between gap-2 px-4 pt-4 pb-2 pl-16">
-          <div class="flex items-center gap-2 min-w-0">
-            <span id="lb-slide-counter" class="px-3 py-1 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] text-xs font-extrabold backdrop-blur-md shrink-0">1 / 1</span>
-            <span id="lb-fs-project-title" class="hidden text-xs sm:text-sm font-heading font-extrabold text-white truncate"></span>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="lb-img-zoom-btn" onclick="window.CinemaViewer && window.CinemaViewer.toggleImageZoom()" class="cinema-glass-btn w-9 h-9 rounded-full" title="تكبير الصورة للتفاصيل">
+            <i id="lb-img-zoom-icon" data-lucide="zoom-in" class="w-4 h-4"></i>
+          </button>
+
+          <button type="button" onclick="toggleLightboxZoom()" id="lb-zoom-btn" class="cinema-glass-btn px-3 py-2 rounded-full text-xs font-bold shrink-0" title="ملء الشاشة الحقيقي">
+            <i id="lb-zoom-icon" data-lucide="maximize-2" class="w-4 h-4"></i>
+            <span id="lb-zoom-lbl" class="hidden sm:inline">ملء الشاشة</span>
+          </button>
+
+          <button type="button" id="lb-toggle-info-btn" onclick="window.CinemaViewer && window.CinemaViewer.toggleInfoPanel()" class="cinema-glass-btn cinema-desktop-only px-3.5 py-2 rounded-full text-xs font-extrabold shrink-0" title="تفاصيل المشروع">
+            <i data-lucide="info" class="w-4 h-4"></i>
+            <span id="lb-info-btn-lbl">التفاصيل</span>
+          </button>
+          <!-- تحكم المالك المنفصل في الزاوية العليا (مخفي عن الزوار) -->
+          <div id="lb-admin-menu-wrap" class="admin-only relative hidden">
+            <button type="button" onclick="window.CinemaViewer && window.CinemaViewer.toggleAdminMenu()" aria-label="خيارات المالك" title="خيارات المالك" class="cinema-glass-btn w-9 h-9 rounded-full">
+              <i data-lucide="more-vertical" class="w-4 h-4"></i>
+            </button>
+            <div id="lb-admin-menu" class="cinema-admin-menu cinema-glass hidden">
+              <button type="button" onclick="editCurrentLightboxProject()" class="w-full px-3 py-2 rounded-[8px] hover:bg-white/15 text-xs font-bold text-white flex items-center gap-2 transition">
+                <i data-lucide="pencil" class="w-3.5 h-3.5 text-[var(--color-accent)]"></i>
+                <span>تعديل المشروع</span>
+              </button>
+              <button type="button" onclick="deleteCurrentLightboxProject()" class="w-full px-3 py-2 rounded-[8px] hover:bg-[#E21F32]/85 text-xs font-bold text-[#ff8b96] hover:text-white flex items-center gap-2 transition">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                <span>حذف المشروع</span>
+              </button>
+            </div>
           </div>
-          <button type="button" onclick="toggleLightboxZoom()" id="lb-zoom-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--color-surface)] hover:border-[var(--color-primary)] border border-[var(--color-border)] text-[var(--color-text)] text-xs font-bold backdrop-blur-md transition shrink-0">
-            <i id="lb-zoom-icon" data-lucide="maximize-2" class="w-3.5 h-3.5 text-[var(--color-primary)]"></i>
-            <span id="lb-zoom-lbl">ملء الشاشة</span>
+
+          <button type="button" onclick="closeLightbox()" aria-label="إغلاق" title="إغلاق (Esc)" class="cinema-glass-btn cinema-close-btn w-9 h-9 sm:w-10 sm:h-10 rounded-full shrink-0">
+            <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
-
-        <div class="relative w-full flex-1 min-h-0 flex items-center justify-center overflow-hidden px-3 sm:px-6 py-2">
-          <!-- مشغل فيديو HTML5 -->
-          <video id="lightbox-video" controls playsinline onerror="handleVideoElementError(this)" class="hidden max-w-full max-h-full rounded-[10px] shadow-2xl bg-black"></video>
-          <!-- مشغل YouTube / Vimeo -->
-          <iframe id="lightbox-iframe" src="" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen class="hidden w-full aspect-video max-h-full rounded-[10px] shadow-2xl border-0 bg-black"></iframe>
-          <!-- عارض الصور -->
-          <img id="lightbox-img" onclick="toggleLightboxZoom()" src="" alt="" class="max-w-full max-h-full w-auto h-auto object-contain select-none rounded-[10px] shadow-2xl cursor-zoom-in transition-all duration-300" />
-          
-          <!-- زرا التقليب يمين ويسار صور ووسائط المشروع نفسه -->
-          <button type="button" id="lb-prev-img-btn" onclick="handleLightboxSideArrow(-1)" aria-label="السابق" class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-[var(--color-surface)]/95 hover:bg-[var(--color-primary)] hover:text-[var(--color-primary-text)] text-[var(--color-text)] border border-[var(--color-border)] flex items-center justify-center backdrop-blur-md shadow-lg transition">
-            <i data-lucide="chevron-right" class="w-6 h-6"></i>
-          </button>
-          <button type="button" id="lb-next-img-btn" onclick="handleLightboxSideArrow(1)" aria-label="التالي" class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-[var(--color-surface)]/95 hover:bg-[var(--color-primary)] hover:text-[var(--color-primary-text)] text-[var(--color-text)] border border-[var(--color-border)] flex items-center justify-center backdrop-blur-md shadow-lg transition">
-            <i data-lucide="chevron-left" class="w-6 h-6"></i>
-          </button>
-        </div>
-
-        <!-- شريط صور ووسائط المشروع الحالي بالحجم الكبير أسفل العرض -->
-        <div id="lightbox-thumbnails" class="flex items-center justify-center gap-3 px-4 py-3.5 bg-[var(--color-surface)] border-t border-[var(--color-border)] overflow-x-auto shrink-0"></div>
       </div>
 
-      <!-- لوحة معلومات وتفاصيل المشروع (تظهر الحقول المعبأة فقط) -->
-      <div id="lightbox-details-panel" class="order-2 lg:order-3 lg:col-span-3 bg-[var(--color-surface)] text-[var(--color-text)] border-t lg:border-t-0 lg:border-r border-[var(--color-border)] p-5 sm:p-6 lg:pt-16 flex flex-col justify-between h-[24vh] lg:h-screen overflow-y-auto">
-        <div class="space-y-4">
-          <div id="lb-badges-row" class="flex flex-wrap items-center gap-2">
-            <span id="lightbox-category" class="px-3 py-1 rounded-full text-xs font-extrabold bg-[var(--color-primary-soft)] text-[var(--color-primary)]"></span>
-            <span id="lightbox-year" class="px-2.5 py-1 rounded-full text-xs font-bold bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-muted)]"></span>
+      <!-- قائمة بقية المشاريع العائمة القابلة للطي (يمين الشاشة في العربية / يسار في الإنجليزية) -->
+      <aside id="lightbox-other-projects-aside" class="cinema-glass">
+        <span class="cinema-sheet-handle"></span>
+        <div class="flex items-center justify-between px-4 py-3.5 border-b border-white/10 shrink-0">
+          <div class="flex items-center gap-2">
+            <i data-lucide="layers" class="w-4 h-4 text-[var(--color-primary)]"></i>
+            <h4 id="lb-other-projects-heading" class="font-heading font-extrabold text-sm text-white">بقية المشاريع</h4>
+          </div>
+          <button type="button" onclick="window.CinemaViewer && window.CinemaViewer.toggleProjectsDrawer(false)" aria-label="إغلاق القائمة" class="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center text-white/80 hover:text-white transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+        <div id="lightbox-other-projects-list" class="flex flex-col gap-2.5 p-3.5 overflow-y-auto flex-1"></div>
+      </aside>
+
+      <!-- مسرح العرض السينمائي المركزي -->
+      <div id="lightbox-swipe-zone" onclick="if(event.target.id==='lightbox-swipe-zone' || event.target.classList.contains('cinema-media-viewport')) closeLightbox()">
+        <div class="cinema-media-viewport">
+          <!-- مشغل فيديو HTML5 مخصص بأزرار عائمة مصغّرة -->
+          <div id="lb-video-wrap" class="cinema-video-wrap hidden">
+            <video id="lightbox-video" playsinline loop onerror="handleVideoElementError(this)"></video>
+            <div id="lb-video-controls" class="cinema-video-controls cinema-glass hidden" onclick="event.stopPropagation()">
+              <button type="button" onclick="window.CinemaViewer && window.CinemaViewer.toggleVideoPlayPause()" aria-label="تشغيل / إيقاف" class="cinema-vbtn">
+                <i id="lb-vid-play-icon" data-lucide="pause" class="w-4 h-4"></i>
+              </button>
+              <button type="button" onclick="window.CinemaViewer && window.CinemaViewer.toggleVideoMute()" aria-label="كتم الصوت" class="cinema-vbtn">
+                <i id="lb-vid-mute-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+              </button>
+              <div id="lb-vid-progress-track" class="cinema-progress-track" onclick="window.CinemaViewer && window.CinemaViewer.seekVideoFromPointer(event)">
+                <div class="cinema-progress-rail">
+                  <div id="lb-vid-progress-fill" class="cinema-progress-fill"></div>
+                </div>
+              </div>
+              <span id="lb-vid-time" class="cinema-vtime">0:00 / 0:00</span>
+              <button type="button" id="lb-vid-loop-btn" onclick="window.CinemaViewer && window.CinemaViewer.toggleVideoLoop()" aria-label="تكرار تلقائي" title="تكرار تلقائي" class="cinema-vbtn is-loop-on">
+                <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
           </div>
 
-          <h3 id="lightbox-title" class="font-heading text-xl sm:text-2xl font-black text-[var(--color-text)] leading-snug"></h3>
-          <p id="lightbox-description" class="text-xs sm:text-sm text-[var(--color-muted)] leading-relaxed"></p>
+          <!-- مشغل YouTube / Vimeo -->
+          <iframe id="lightbox-iframe" src="" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen class="hidden"></iframe>
 
-          <div class="space-y-2.5 pt-2 text-xs">
-            <div id="lb-client-box" class="p-3 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)]">
-              <span id="lb-lbl-client" class="block text-[11px] text-[var(--color-muted)] font-bold mb-0.5">العميل / الجهة</span>
-              <span id="lightbox-client" class="font-heading font-extrabold text-[var(--color-text)]"></span>
+          <!-- عارض الصور عالية الدقة مع التكبير والتحريك -->
+          <img id="lightbox-img" src="" alt="" class="hidden" />
+        </div>
+
+        <!-- أسهم التنقل العائمة البسيطة -->
+        <button type="button" id="lb-prev-img-btn" onclick="event.stopPropagation(); handleLightboxSideArrow(-1)" aria-label="السابق" class="cinema-nav-arrow cinema-glass-btn">
+          <i data-lucide="chevron-right" class="w-6 h-6"></i>
+        </button>
+        <button type="button" id="lb-next-img-btn" onclick="event.stopPropagation(); handleLightboxSideArrow(1)" aria-label="التالي" class="cinema-nav-arrow cinema-glass-btn">
+          <i data-lucide="chevron-left" class="w-6 h-6"></i>
+        </button>
+      </div>
+
+      <!-- شريط المصغّرات السفلي الزجاجي العائم (Dock) -->
+      <div id="lb-dock-wrapper" class="cinema-dock-wrapper">
+        <div id="lightbox-thumbnails" class="cinema-glass"></div>
+      </div>
+
+      <!-- شريط الإجراءات السفلي المدمج للجوال -->
+      <div class="cinema-mobile-bar cinema-glass">
+        <button type="button" id="lb-mob-info-btn" onclick="window.CinemaViewer && window.CinemaViewer.toggleInfoPanel()" class="cinema-glass-btn">
+          <i data-lucide="info" class="w-4 h-4"></i>
+          <span>التفاصيل</span>
+        </button>
+        <button type="button" id="lb-mob-projects-btn" onclick="window.CinemaViewer && window.CinemaViewer.toggleProjectsDrawer()" class="cinema-glass-btn">
+          <i data-lucide="layout-grid" class="w-4 h-4"></i>
+          <span>المشاريع</span>
+        </button>
+        <button type="button" onclick="inquireCurrentLightboxProject()" class="cinema-glass-btn is-active">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>اطلب مشابهاً</span>
+        </button>
+      </div>
+
+      <!-- بطاقة تفاصيل المشروع الزجاجية العائمة -->
+      <div id="lightbox-details-panel" class="cinema-glass">
+        <span class="cinema-sheet-handle"></span>
+        <div class="flex items-center justify-between px-5 py-3.5 border-b border-white/10 shrink-0">
+          <span class="font-heading font-extrabold text-xs tracking-wide text-white/80">تفاصيل العمل</span>
+          <button type="button" onclick="window.CinemaViewer && window.CinemaViewer.toggleInfoPanel(false)" aria-label="إغلاق التفاصيل" class="w-8 h-8 rounded-full hover:bg-white/15 flex items-center justify-center text-white/80 hover:text-white transition">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <div class="p-5 space-y-4 overflow-y-auto flex-1">
+          <div id="lb-badges-row" class="cinema-stagger-item flex flex-wrap items-center gap-2" style="--stagger-i: 0">
+            <span id="lightbox-category" class="px-3 py-1 rounded-full text-xs font-extrabold bg-[var(--color-primary)] text-[var(--color-primary-text)]"></span>
+            <span id="lightbox-year" class="px-2.5 py-1 rounded-full text-xs font-bold bg-white/10 border border-white/15 text-white/85"></span>
+          </div>
+
+          <h3 id="lightbox-title" class="cinema-stagger-item font-heading text-xl sm:text-2xl font-black text-white leading-snug" style="--stagger-i: 1"></h3>
+          <p id="lightbox-description" class="cinema-stagger-item text-xs sm:text-sm text-white/80 leading-relaxed" style="--stagger-i: 2"></p>
+
+          <div class="cinema-stagger-item space-y-2.5 pt-1 text-xs" style="--stagger-i: 3">
+            <div id="lb-client-box" class="p-3 rounded-[10px] bg-white/5 border border-white/12">
+              <span id="lb-lbl-client" class="block text-[11px] text-white/60 font-bold mb-0.5">العميل / الجهة</span>
+              <span id="lightbox-client" class="font-heading font-extrabold text-white"></span>
             </div>
 
-            <div id="lb-tools-box" class="p-3 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)]">
-              <span id="lb-lbl-tools" class="block text-[11px] text-[var(--color-muted)] font-bold mb-0.5">المعدات / البرامج</span>
-              <span id="lightbox-tools" class="font-heading font-bold text-[var(--color-primary)]"></span>
+            <div id="lb-tools-box" class="p-3 rounded-[10px] bg-white/5 border border-white/12">
+              <span id="lb-lbl-tools" class="block text-[11px] text-white/60 font-bold mb-0.5">المعدات / البرامج</span>
+              <span id="lightbox-tools" class="font-heading font-bold text-[var(--color-accent)]"></span>
             </div>
 
             <div id="lightbox-link-wrapper" class="hidden pt-1">
-              <a id="lightbox-external-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs font-extrabold text-[var(--color-primary)] hover:underline">
+              <a id="lightbox-external-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 text-xs font-extrabold text-[var(--color-accent)] hover:underline">
                 <i data-lucide="external-link" class="w-4 h-4"></i>
                 <span id="lb-lbl-ext">معاينة رابط المشروع</span>
               </a>
@@ -1020,18 +1124,13 @@
           </div>
         </div>
 
-        <div class="pt-4 mt-4 border-t border-[var(--color-border)] flex flex-wrap items-center justify-between gap-2">
-          <div class="admin-only-flex hidden items-center gap-1.5">
-            <button type="button" onclick="editCurrentLightboxProject()" class="px-3 py-2 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)] text-xs font-bold">تعديل</button>
-            <button type="button" onclick="deleteCurrentLightboxProject()" class="px-3 py-2 rounded-[8px] bg-[var(--color-danger-soft)] text-[var(--color-danger)] text-xs font-bold">حذف</button>
-          </div>
-          <button type="button" onclick="inquireCurrentLightboxProject()" class="w-full sm:w-auto ms-auto site-btn-sm site-btn-primary inline-flex items-center justify-center gap-2 font-bold">
+        <div class="cinema-stagger-item p-4 border-t border-white/10 shrink-0" style="--stagger-i: 4">
+          <button type="button" onclick="inquireCurrentLightboxProject()" class="w-full site-btn-sm site-btn-primary inline-flex items-center justify-center gap-2 font-bold">
             <span id="lb-lbl-inquire">اطلب عملاً مشابهاً</span>
             <i id="lb-inquire-arrow" data-lucide="arrow-left" class="w-4 h-4"></i>
           </button>
         </div>
       </div>
-
     </div>
   </div>
 
@@ -1256,34 +1355,42 @@
       </div>
 
       <input type="hidden" id="sc-target-key" />
+      <div class="flex items-center justify-between p-2.5 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)] text-xs">
+        <span class="font-extrabold">نمط عرض القسم</span>
+        <div class="inline-flex rounded-[6px] border border-[var(--color-border)] overflow-hidden">
+          <button type="button" id="sc-mode-filled" onclick="setSectionModalMode('filled')" class="px-3 py-1 font-bold bg-[var(--color-primary)] text-[var(--color-primary-text)]">ممتلئ (Filled)</button>
+          <button type="button" id="sc-mode-outlined" onclick="setSectionModalMode('outlined')" class="px-3 py-1 font-bold bg-[var(--color-surface)] text-[var(--color-text)]">إطار (Outlined)</button>
+        </div>
+        <input type="hidden" id="sc-style-mode" value="filled" />
+      </div>
       <div class="grid grid-cols-2 gap-2.5 text-xs">
         <label class="flex items-center justify-between p-2.5 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)]">
           <span class="font-bold">خلفية القسم</span>
-          <input type="color" id="sc-col-bg" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
+          <input type="color" id="sc-col-bg" oninput="previewSectionColorsLive()" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
         </label>
         <label class="flex items-center justify-between p-2.5 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)]">
           <span class="font-bold">خلفية البطاقات</span>
-          <input type="color" id="sc-col-surface" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
+          <input type="color" id="sc-col-surface" oninput="previewSectionColorsLive()" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
         </label>
         <label class="flex items-center justify-between p-2.5 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)]">
           <span class="font-bold">اللون الأساسي / البار</span>
-          <input type="color" id="sc-col-primary" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
+          <input type="color" id="sc-col-primary" oninput="previewSectionColorsLive()" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
         </label>
         <label class="flex items-center justify-between p-2.5 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)]">
           <span class="font-bold">اللون الثانوي 1</span>
-          <input type="color" id="sc-col-accent" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
+          <input type="color" id="sc-col-accent" oninput="previewSectionColorsLive()" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
         </label>
         <label class="flex items-center justify-between p-2.5 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)]">
           <span class="font-bold">اللون الثانوي 2</span>
-          <input type="color" id="sc-col-tertiary" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
+          <input type="color" id="sc-col-tertiary" oninput="previewSectionColorsLive()" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
         </label>
         <label class="flex items-center justify-between p-2.5 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)]">
-          <span class="font-bold">لون النصوص</span>
-          <input type="color" id="sc-col-text" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
+          <span class="font-bold">لون النصوص (تلقائي)</span>
+          <input type="color" id="sc-col-text" oninput="previewSectionColorsLive()" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
         </label>
         <label class="col-span-2 flex items-center justify-between p-2.5 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)]">
           <span class="font-bold">لون الحدود والحواف</span>
-          <input type="color" id="sc-col-border" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
+          <input type="color" id="sc-col-border" oninput="previewSectionColorsLive()" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
         </label>
       </div>
 
@@ -1700,41 +1807,73 @@
         </button>
       </div>
 
-      <!-- تبويبات لوحة التحكم -->
-      <div class="flex border-b border-[var(--color-border)] px-3 sm:px-5 gap-1 overflow-x-auto bg-[var(--color-surface)] shrink-0">
-        <button type="button" id="ad-tab-btn-design" onclick="switchAdminTab('design')" class="ad-tab-btn py-3.5 px-3 font-heading font-bold text-xs sm:text-sm border-b-2 border-[var(--color-primary)] text-[var(--color-primary)] shrink-0">
-          التصميم والألوان
+      <!-- شريط الإجراءات السريعة للوصول الفوري لأهم المهام -->
+      <div class="px-4 sm:px-6 py-2.5 border-b border-[var(--color-border)] bg-[var(--color-surface)] flex flex-wrap items-center gap-2 shrink-0">
+        <span class="text-[11px] font-extrabold text-[var(--color-muted)] ml-1">وصول سريع:</span>
+        <button type="button" onclick="openProjectModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[7px] bg-[var(--color-primary)] text-[var(--color-primary-text)] text-[11px] font-extrabold hover:opacity-90 transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span>مشروع جديد</span>
         </button>
-        <button type="button" id="ad-tab-btn-responsive" onclick="switchAdminTab('responsive')" class="ad-tab-btn py-3.5 px-3 font-heading font-bold text-xs sm:text-sm border-b-2 border-transparent text-[var(--color-muted)] shrink-0">
-          الجوال والتابلت
+        <button type="button" onclick="switchAdminTab('store'); openStoreProductModal();" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[7px] bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-[var(--color-primary)] text-[var(--color-text)] text-[11px] font-bold transition">
+          <i data-lucide="shopping-bag" class="w-3.5 h-3.5 text-[var(--color-primary)]"></i>
+          <span>منتج جديد</span>
         </button>
-        <button type="button" id="ad-tab-btn-icons" onclick="switchAdminTab('icons')" class="ad-tab-btn py-3.5 px-3 font-heading font-bold text-xs sm:text-sm border-b-2 border-transparent text-[var(--color-muted)] shrink-0">
-          الأيقونات اليدوية
+        <button type="button" onclick="openAvatarEditorModal()" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[7px] bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-[var(--color-primary)] text-[var(--color-text)] text-[11px] font-bold transition">
+          <i data-lucide="user-round" class="w-3.5 h-3.5 text-[var(--color-primary)]"></i>
+          <span>الصورة الشخصية (PNG)</span>
         </button>
-        <button type="button" id="ad-tab-btn-projects" onclick="switchAdminTab('projects')" class="ad-tab-btn py-3.5 px-3 font-heading font-bold text-xs sm:text-sm border-b-2 border-transparent text-[var(--color-muted)] shrink-0">
-          المشاريع وطرق العرض
+        <button type="button" onclick="switchAdminTab('messages')" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[7px] bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-[var(--color-primary)] text-[var(--color-text)] text-[11px] font-bold transition">
+          <i data-lucide="inbox" class="w-3.5 h-3.5 text-[var(--color-primary)]"></i>
+          <span>الرسائل الواردة</span>
         </button>
-        <button type="button" id="ad-tab-btn-animations" onclick="switchAdminTab('animations')" class="ad-tab-btn py-3.5 px-3 font-heading font-bold text-xs sm:text-sm border-b-2 border-transparent text-[var(--color-muted)] shrink-0">
-          الأنيميشن والحركات
+      </div>
+
+      <!-- تبويبات لوحة التحكم المرتبة حسب الأولوية مع أيقونات توضيحية -->
+      <div class="admin-tabs-bar flex border-b border-[var(--color-border)] px-3 sm:px-5 gap-1 overflow-x-auto bg-[var(--color-bg)] shrink-0">
+        <button type="button" id="ad-tab-btn-projects" onclick="switchAdminTab('projects')" class="ad-tab-btn py-3 px-3 font-heading font-bold text-xs sm:text-sm border-b-2 border-transparent text-[var(--color-muted)] shrink-0 inline-flex items-center gap-1.5">
+          <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
+          <span>المشاريع</span>
         </button>
-        <button type="button" id="ad-tab-btn-services" onclick="switchAdminTab('services')" class="ad-tab-btn py-3.5 px-3 font-heading font-bold text-xs sm:text-sm border-b-2 border-transparent text-[var(--color-muted)] shrink-0">
-          الخدمات
+        <button type="button" id="ad-tab-btn-store" onclick="switchAdminTab('store')" class="ad-tab-btn py-3 px-3 font-heading font-bold text-xs sm:text-sm border-b-2 border-transparent text-[var(--color-muted)] shrink-0 inline-flex items-center gap-1.5">
+          <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+          <span>المتجر والطلبات</span>
         </button>
-        <button type="button" id="ad-tab-btn-identity" onclick="switchAdminTab('identity')" class="ad-tab-btn py-3.5 px-3 font-heading font-bold text-xs sm:text-sm border-b-2 border-transparent text-[var(--color-muted)] shrink-0">
-          الهوية والقوائم
+        <button type="button" id="ad-tab-btn-identity" onclick="switchAdminTab('identity')" class="ad-tab-btn py-3 px-3 font-heading font-bold text-xs sm:text-sm border-b-2 border-transparent text-[var(--color-muted)] shrink-0 inline-flex items-center gap-1.5">
+          <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+          <span>الهوية والقوائم</span>
         </button>
-        <button type="button" id="ad-tab-btn-cv" onclick="switchAdminTab('cv')" class="ad-tab-btn py-3.5 px-3 font-heading font-bold text-xs sm:text-sm border-b-2 border-transparent text-[var(--color-muted)] shrink-0">
-          السيرة الذاتية
+        <button type="button" id="ad-tab-btn-services" onclick="switchAdminTab('services')" class="ad-tab-btn py-3 px-3 font-heading font-bold text-xs sm:text-sm border-b-2 border-transparent text-[var(--color-muted)] shrink-0 inline-flex items-center gap-1.5">
+          <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+          <span>الخدمات</span>
         </button>
-        <button type="button" id="ad-tab-btn-store" onclick="switchAdminTab('store')" class="ad-tab-btn py-3.5 px-3 font-heading font-bold text-xs sm:text-sm border-b-2 border-transparent text-[var(--color-muted)] shrink-0">
-          إدارة المتجر والمنتجات
+        <button type="button" id="ad-tab-btn-cv" onclick="switchAdminTab('cv')" class="ad-tab-btn py-3 px-3 font-heading font-bold text-xs sm:text-sm border-b-2 border-transparent text-[var(--color-muted)] shrink-0 inline-flex items-center gap-1.5">
+          <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+          <span>السيرة الذاتية</span>
         </button>
-        <button type="button" id="ad-tab-btn-messages" onclick="switchAdminTab('messages')" class="ad-tab-btn py-3.5 px-3 font-heading font-bold text-xs sm:text-sm border-b-2 border-transparent text-[var(--color-muted)] hover:text-[var(--color-text)] whitespace-nowrap inline-flex items-center gap-1.5">
+        <button type="button" id="ad-tab-btn-messages" onclick="switchAdminTab('messages')" class="ad-tab-btn py-3 px-3 font-heading font-bold text-xs sm:text-sm border-b-2 border-transparent text-[var(--color-muted)] hover:text-[var(--color-text)] whitespace-nowrap inline-flex items-center gap-1.5">
+          <i data-lucide="mail" class="w-3.5 h-3.5"></i>
           <span>الرسائل</span>
           <span id="admin-messages-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-black bg-[var(--color-danger)] text-white">0</span>
         </button>
-        <button type="button" id="ad-tab-btn-security" onclick="switchAdminTab('security')" class="ad-tab-btn py-3.5 px-3 font-heading font-bold text-xs sm:text-sm border-b-2 border-transparent text-[var(--color-muted)] shrink-0">
-          الأمان والتصدير
+        <button type="button" id="ad-tab-btn-design" onclick="switchAdminTab('design')" class="ad-tab-btn py-3 px-3 font-heading font-bold text-xs sm:text-sm border-b-2 border-[var(--color-primary)] text-[var(--color-primary)] shrink-0 inline-flex items-center gap-1.5">
+          <i data-lucide="palette" class="w-3.5 h-3.5"></i>
+          <span>التصميم والألوان</span>
+        </button>
+        <button type="button" id="ad-tab-btn-responsive" onclick="switchAdminTab('responsive')" class="ad-tab-btn py-3 px-3 font-heading font-bold text-xs sm:text-sm border-b-2 border-transparent text-[var(--color-muted)] shrink-0 inline-flex items-center gap-1.5">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+          <span>الجوال والتابلت</span>
+        </button>
+        <button type="button" id="ad-tab-btn-icons" onclick="switchAdminTab('icons')" class="ad-tab-btn py-3 px-3 font-heading font-bold text-xs sm:text-sm border-b-2 border-transparent text-[var(--color-muted)] shrink-0 inline-flex items-center gap-1.5">
+          <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+          <span>الأيقونات</span>
+        </button>
+        <button type="button" id="ad-tab-btn-animations" onclick="switchAdminTab('animations')" class="ad-tab-btn py-3 px-3 font-heading font-bold text-xs sm:text-sm border-b-2 border-transparent text-[var(--color-muted)] shrink-0 inline-flex items-center gap-1.5">
+          <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+          <span>الحركات</span>
+        </button>
+        <button type="button" id="ad-tab-btn-security" onclick="switchAdminTab('security')" class="ad-tab-btn py-3 px-3 font-heading font-bold text-xs sm:text-sm border-b-2 border-transparent text-[var(--color-muted)] shrink-0 inline-flex items-center gap-1.5">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          <span>الأمان والتصدير</span>
         </button>
       </div>
 
@@ -1745,11 +1884,11 @@
           <div class="p-4 rounded-[12px] bg-[var(--color-bg)] border border-[var(--color-border)] space-y-3">
             <h4 class="font-heading font-extrabold text-sm text-[var(--color-primary)]">1. الوضع الفاتح والداكن</h4>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <button type="button" onclick="setColorMode('light')" class="p-3 rounded-[10px] border border-[#DCE4E4] bg-[#FFFFFF] text-right flex items-center justify-between">
+              <button type="button" id="btn-admin-mode-light" onclick="setColorMode('light', true)" class="p-3 rounded-[10px] border border-[#DCE4E4] bg-[#FFFFFF] text-right flex items-center justify-between">
                 <span class="text-xs font-extrabold text-[#151E1E]">الوضع الفاتح (Light Mode)</span>
                 <span class="flex gap-1"><i class="w-4 h-4 rounded-full bg-[#2D8883]"></i><i class="w-4 h-4 rounded-full bg-[#FAB627]"></i></span>
               </button>
-              <button type="button" onclick="setColorMode('dark')" class="p-3 rounded-[10px] border border-[#263636] bg-[#0E1515] text-right flex items-center justify-between">
+              <button type="button" id="btn-admin-mode-dark" onclick="setColorMode('dark', true)" class="p-3 rounded-[10px] border border-[#263636] bg-[#0E1515] text-right flex items-center justify-between">
                 <span class="text-xs font-extrabold text-[#EBF2F2]">الوضع الداكن (Dark Mode)</span>
                 <span class="flex gap-1"><i class="w-4 h-4 rounded-full bg-[#45B0AA]"></i><i class="w-4 h-4 rounded-full bg-[#FCC54E]"></i></span>
               </button>
@@ -1758,31 +1897,61 @@
 
           <div class="p-4 rounded-[12px] bg-[var(--color-bg)] border border-[var(--color-border)] space-y-4">
             <h4 class="font-heading font-extrabold text-sm text-[var(--color-primary)]">2. تخصيص الألوان ودرجة حضور الألوان الثانوية (0% - 100%)</h4>
+            <!-- تبديل نمط العرض العام: ممتلئ بالكامل (Filled) مقابل إطار فقط (Outlined) -->
+            <div class="p-3 rounded-[10px] bg-[var(--color-surface)] border border-[var(--color-border)] flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div>
+                <span class="font-extrabold block text-[var(--color-text)]">نمط عرض البطاقات والعناصر (Global Style)</span>
+                <span class="text-[11px] text-[var(--color-muted)]">يتبدل فورياً مع ضبط التباين التلقائي للنصوص والأيقونات (WCAG)</span>
+              </div>
+              <div class="inline-flex rounded-[8px] border border-[var(--color-border)] overflow-hidden">
+                <button type="button" id="btn-global-style-filled" onclick="setGlobalCardStyleMode('filled')" class="px-3.5 py-1.5 font-heading font-extrabold bg-[var(--color-primary)] text-[var(--color-primary-text)] transition">ممتلئ (Filled)</button>
+                <button type="button" id="btn-global-style-outlined" onclick="setGlobalCardStyleMode('outlined')" class="px-3.5 py-1.5 font-heading font-extrabold bg-[var(--color-bg)] text-[var(--color-text)] transition">إطار فقط (Outlined)</button>
+              </div>
+            </div>
+
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
-              <label class="flex items-center justify-between p-2.5 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)]">
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)]">
                 <span class="font-bold">اللون الأساسي (Primary)</span>
-                <input type="color" id="cp-primary" oninput="updateSingleColor('primary', this.value)" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
-              </label>
-              <label class="flex items-center justify-between p-2.5 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)]">
-                <span class="font-bold">اللون الثانوي الأول (ذهبي)</span>
-                <input type="color" id="cp-accent" oninput="updateSingleColor('accent', this.value)" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
-              </label>
-              <label class="flex items-center justify-between p-2.5 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)]">
-                <span class="font-bold">اللون الثانوي الثاني (مرجاني)</span>
-                <input type="color" id="cp-tertiary" oninput="updateSingleColor('tertiary', this.value)" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
-              </label>
-              <label class="flex items-center justify-between p-2.5 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)]">
+                <div class="flex items-center gap-1.5">
+                  <input type="text" id="cp-hex-primary" dir="ltr" maxlength="7" oninput="updateSingleColorFromHex('primary', this.value)" class="form-field-input w-20 px-2 py-1 text-[11px] font-mono uppercase text-center" />
+                  <input type="color" id="cp-primary" oninput="updateSingleColor('primary', this.value)" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent shrink-0" />
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)]">
+                <span class="font-bold">اللون الثانوي الأول (Accent)</span>
+                <div class="flex items-center gap-1.5">
+                  <input type="text" id="cp-hex-accent" dir="ltr" maxlength="7" oninput="updateSingleColorFromHex('accent', this.value)" class="form-field-input w-20 px-2 py-1 text-[11px] font-mono uppercase text-center" />
+                  <input type="color" id="cp-accent" oninput="updateSingleColor('accent', this.value)" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent shrink-0" />
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)]">
+                <span class="font-bold">اللون الثانوي الثاني (Secondary)</span>
+                <div class="flex items-center gap-1.5">
+                  <input type="text" id="cp-hex-tertiary" dir="ltr" maxlength="7" oninput="updateSingleColorFromHex('tertiary', this.value)" class="form-field-input w-20 px-2 py-1 text-[11px] font-mono uppercase text-center" />
+                  <input type="color" id="cp-tertiary" oninput="updateSingleColor('tertiary', this.value)" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent shrink-0" />
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)]">
                 <span class="font-bold">خلفية الموقع (Background)</span>
-                <input type="color" id="cp-bg" oninput="updateSingleColor('bg', this.value)" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
-              </label>
-              <label class="flex items-center justify-between p-2.5 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)]">
+                <div class="flex items-center gap-1.5">
+                  <input type="text" id="cp-hex-bg" dir="ltr" maxlength="7" oninput="updateSingleColorFromHex('bg', this.value)" class="form-field-input w-20 px-2 py-1 text-[11px] font-mono uppercase text-center" />
+                  <input type="color" id="cp-bg" oninput="updateSingleColor('bg', this.value)" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent shrink-0" />
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)]">
                 <span class="font-bold">خلفية البطاقات (Surface)</span>
-                <input type="color" id="cp-surface" oninput="updateSingleColor('surface', this.value)" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
-              </label>
-              <label class="flex items-center justify-between p-2.5 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)]">
+                <div class="flex items-center gap-1.5">
+                  <input type="text" id="cp-hex-surface" dir="ltr" maxlength="7" oninput="updateSingleColorFromHex('surface', this.value)" class="form-field-input w-20 px-2 py-1 text-[11px] font-mono uppercase text-center" />
+                  <input type="color" id="cp-surface" oninput="updateSingleColor('surface', this.value)" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent shrink-0" />
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 p-2.5 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)]">
                 <span class="font-bold">لون النصوص الرئيسية</span>
-                <input type="color" id="cp-text" oninput="updateSingleColor('text', this.value)" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent" />
-              </label>
+                <div class="flex items-center gap-1.5">
+                  <input type="text" id="cp-hex-text" dir="ltr" maxlength="7" oninput="updateSingleColorFromHex('text', this.value)" class="form-field-input w-20 px-2 py-1 text-[11px] font-mono uppercase text-center" />
+                  <input type="color" id="cp-text" oninput="updateSingleColor('text', this.value)" class="w-8 h-8 rounded cursor-pointer border-0 bg-transparent shrink-0" />
+                </div>
+              </div>
             </div>
 
             <!-- شريطا تحكم واقعيان لنسبة حضور اللون الثانوي الأول والثاني عبر كامل الصفحة -->
@@ -2621,7 +2790,7 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
         tagline: 'صناعة الهويات البصرية • تصوير المنتجات والبورتريه • الإخراج الفني',
         bio: 'أجمع بين عدسة الكاميرا الدقيقة وريشة التصميم الإبداعي لصناعة قصص بصرية لا تُنسى. متخصص في تصوير المنتجات والفيديو والبورتريه وتصميم الهويات البصرية المتكاملة.',
         aboutDetailed: 'أؤمن بأن كل علامة تجارية وكل لحظة إنسانية تستحق أن تُروى بصرياً بأعلى درجات الإتقان. خلال مسيرتي في التصوير الفوتوغرافي والتصميم الجرافيكي، عملت على دمج التكوين البصري المدروس مع الإضاءة السينمائية والهوية الطباعية العربية المعاصرة.',
-        avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=900&q=85',
+        avatar: '',
         stats: [
           { num: '+7', label: 'سنوات خبرة' },
           { num: '+160', label: 'مشروع مكتمل' },
@@ -2991,10 +3160,14 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
             try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
             renderAll();
             isApplyingCloudUpdate = false;
-          } else {
+          } else if (isAdminUnlocked) {
             const storeEn = Boolean(appState.store && appState.store.enabled);
-        firebaseDb.ref('settings/storeEnabled').set(storeEn).catch(() => {});
-        firebaseDb.ref('portfolioState').set(appState).catch(() => {});
+            const publicClone = JSON.parse(JSON.stringify(appState));
+            if (publicClone.store && Array.isArray(publicClone.store.orders)) {
+              publicClone.store.orders = [];
+            }
+            firebaseDb.ref('settings/storeEnabled').set(storeEn).catch(() => {});
+            firebaseDb.ref('portfolioState').set(publicClone).catch(() => {});
           }
         }, () => {
           isFirebaseReady = false;
@@ -3323,7 +3496,7 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
       const mode = appState.theme.activeMode === 'dark' ? 'dark' : 'light';
       root.classList.toggle('dark', mode === 'dark');
 
-      const palette = appState.theme[mode] || MODE_PALETTES[mode];
+      const palette = Object.assign({}, MODE_PALETTES[mode], (appState.theme && appState.theme[mode]) || {});
       const f = appState.theme.fonts || {};
       if (window.PortfolioCore) {
         window.PortfolioCore.loadGoogleFontOnDemand(f.heading);
@@ -3349,6 +3522,14 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
 
       root.style.setProperty('--color-tertiary', palette.tertiary || '#E06D53');
       root.style.setProperty('--color-tertiary-soft', palette.tertiarySoft || '#FDECE8');
+      root.style.setProperty('--color-danger', palette.danger || '#DB3736');
+      root.style.setProperty('--color-danger-soft', palette.dangerSoft || '#FDECEC');
+
+      const globalCardMode = appState.theme.cardStyleMode === 'outlined' ? 'outlined' : 'filled';
+      root.setAttribute('data-global-card-style', globalCardMode);
+      if (window.PortfolioCore && window.PortfolioCore.ColorEngine) {
+        window.PortfolioCore.ColorEngine.syncRootAutoContrast(palette);
+      }
 
       const s1 = Math.min(100, Math.max(0, parseInt(appState.theme.sec1Percent ?? 25, 10)));
       const s2 = Math.min(100, Math.max(0, parseInt(appState.theme.sec2Percent ?? 15, 10)));
@@ -3401,13 +3582,25 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
         contact: document.getElementById('contact')
       };
 
+      const ce = window.PortfolioCore && window.PortfolioCore.ColorEngine;
       Object.keys(map).forEach(key => {
         const el = map[key];
         if (!el) return;
         const custom = (appState.sectionColors || {})[key];
         if (custom) {
-          if (custom.bg) el.style.setProperty('--color-bg', custom.bg);
-          if (custom.bg && !key.startsWith('cv_')) el.style.backgroundColor = custom.bg;
+          const styleMode = custom.styleMode === 'outlined' ? 'outlined' : 'filled';
+          if (custom.bg) {
+            el.style.setProperty('--color-bg', custom.bg);
+            if (ce) {
+              if (styleMode === 'filled') {
+                ce.applyAutoContrastToElement(el, custom.bg, 'filled');
+              } else {
+                ce.applyAutoContrastToElement(el, custom.border || custom.primary || custom.bg, 'outlined');
+              }
+            } else if (!key.startsWith('cv_')) {
+              el.style.backgroundColor = custom.bg;
+            }
+          }
           if (custom.surface) el.style.setProperty('--color-surface', custom.surface);
           if (custom.primary) el.style.setProperty('--color-primary', custom.primary);
           if (custom.accent) {
@@ -3415,21 +3608,55 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
             el.style.setProperty('--color-accent-text', custom.accent);
           }
           if (custom.tertiary) el.style.setProperty('--color-tertiary', custom.tertiary);
-          if (custom.text) {
+          if (custom.text && styleMode === 'outlined') {
             el.style.setProperty('--color-text', custom.text);
             el.style.color = custom.text;
           }
           if (custom.border) {
             el.style.setProperty('--color-border', custom.border);
-            if (key.startsWith('cv_')) el.style.borderColor = custom.border;
           }
         } else {
+          if (ce) ce.applyAutoContrastToElement(el, null);
           ['--color-bg', '--color-surface', '--color-primary', '--color-accent', '--color-accent-text', '--color-tertiary', '--color-text', '--color-border'].forEach(v => el.style.removeProperty(v));
           el.style.backgroundColor = '';
           el.style.color = '';
           if (key.startsWith('cv_')) el.style.borderColor = '';
         }
       });
+    }
+
+    function setSectionModalMode(mode) {
+      const m = mode === 'outlined' ? 'outlined' : 'filled';
+      const hidden = document.getElementById('sc-style-mode');
+      const bFill = document.getElementById('sc-mode-filled');
+      const bOut = document.getElementById('sc-mode-outlined');
+      if (hidden) hidden.value = m;
+      if (bFill) bFill.className = m === 'filled' ? 'px-3 py-1 font-bold bg-[var(--color-primary)] text-[var(--color-primary-text)]' : 'px-3 py-1 font-bold bg-[var(--color-surface)] text-[var(--color-text)]';
+      if (bOut) bOut.className = m === 'outlined' ? 'px-3 py-1 font-bold bg-[var(--color-primary)] text-[var(--color-primary-text)]' : 'px-3 py-1 font-bold bg-[var(--color-surface)] text-[var(--color-text)]';
+      previewSectionColorsLive();
+    }
+
+    function previewSectionColorsLive() {
+      const key = document.getElementById('sc-target-key').value;
+      if (!key) return;
+      const bg = document.getElementById('sc-col-bg').value;
+      const ce = window.PortfolioCore && window.PortfolioCore.ColorEngine;
+      if (ce && bg) {
+        const autoTok = ce.getAutoContrastTokens(bg);
+        document.getElementById('sc-col-text').value = autoTok.text;
+      }
+      if (!appState.sectionColors) appState.sectionColors = {};
+      appState.sectionColors[key] = {
+        bg: bg,
+        surface: document.getElementById('sc-col-surface').value,
+        primary: document.getElementById('sc-col-primary').value,
+        accent: document.getElementById('sc-col-accent').value,
+        tertiary: document.getElementById('sc-col-tertiary').value,
+        text: document.getElementById('sc-col-text').value,
+        border: document.getElementById('sc-col-border').value,
+        styleMode: (document.getElementById('sc-style-mode') || {}).value || 'filled'
+      };
+      applyCustomSectionColors();
     }
 
     function openSectionColorModal(targetKey) {
@@ -3445,6 +3672,7 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
       document.getElementById('sc-col-tertiary').value = existing.tertiary || base.tertiary || '#E06D53';
       document.getElementById('sc-col-text').value = existing.text || base.text;
       document.getElementById('sc-col-border').value = existing.border || base.border;
+      setSectionModalMode(existing.styleMode || 'filled');
 
       const modal = document.getElementById('section-color-modal');
       modal.classList.remove('hidden');
@@ -3459,21 +3687,10 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
     }
 
     function saveSectionColors() {
-      const key = document.getElementById('sc-target-key').value;
-      if (!key) return;
-      appState.sectionColors[key] = {
-        bg: document.getElementById('sc-col-bg').value,
-        surface: document.getElementById('sc-col-surface').value,
-        primary: document.getElementById('sc-col-primary').value,
-        accent: document.getElementById('sc-col-accent').value,
-        tertiary: document.getElementById('sc-col-tertiary').value,
-        text: document.getElementById('sc-col-text').value,
-        border: document.getElementById('sc-col-border').value
-      };
+      previewSectionColorsLive();
       saveState();
-      applyCustomSectionColors();
       closeSectionColorModal();
-      showToast('تم تطبيق الألوان المخصصة بنجاح!');
+      showToast('تم تطبيق الألوان المخصصة والتباين التلقائي بنجاح!');
     }
 
     function resetSectionColors() {
@@ -3487,70 +3704,204 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
       showToast('تمت استعادة الألوان الافتراضية.');
     }
 
+    function resolveSlotColor(slot, palette) {
+      if (slot === 'primary') return palette.primary || '#2D8883';
+      if (slot === 'accent' || slot === 'sec1') return palette.accent || '#FAB627';
+      if (slot === 'tertiary' || slot === 'sec2') return palette.tertiary || '#E06D53';
+      if (slot === 'whatsapp') return '#16A34A';
+      return palette.primary || '#2D8883';
+    }
+
     function applyCustomCardBorders() {
-      const borders = appState.cardBorders || {};
-      Object.keys(borders).forEach(elId => {
-        const el = document.getElementById(elId);
-        if (el && borders[elId]) {
-          el.style.borderColor = borders[elId];
+      const ce = window.PortfolioCore && window.PortfolioCore.ColorEngine;
+      if (!ce) return;
+      const mode = appState.theme.activeMode === 'dark' ? 'dark' : 'light';
+      const palette = appState.theme[mode] || MODE_PALETTES[mode];
+      const globalStyle = appState.theme.cardStyleMode === 'outlined' ? 'outlined' : 'filled';
+      const overrides = appState.cardBorders || {};
+
+      document.querySelectorAll('[data-default-fill-slot]').forEach(el => {
+        const slot = el.getAttribute('data-default-fill-slot');
+        const ov = el.id ? overrides[el.id] : null;
+        if (ov) {
+          const col = typeof ov === 'string' ? ov : ov.color;
+          const stMode = (typeof ov === 'object' && ov.mode) ? ov.mode : globalStyle;
+          ce.applyAutoContrastToElement(el, col || resolveSlotColor(slot, palette), stMode);
+        } else {
+          ce.applyAutoContrastToElement(el, resolveSlotColor(slot, palette), globalStyle);
         }
+      });
+
+      Object.keys(overrides).forEach(elId => {
+        const el = document.getElementById(elId);
+        if (!el || el.hasAttribute('data-default-fill-slot')) return;
+        const ov = overrides[elId];
+        if (!ov) {
+          ce.applyAutoContrastToElement(el, null);
+          return;
+        }
+        const col = typeof ov === 'string' ? ov : ov.color;
+        const stMode = (typeof ov === 'object' && ov.mode) ? ov.mode : globalStyle;
+        ce.applyAutoContrastToElement(el, col, stMode);
       });
     }
 
     function openCardBorderModal(cardElementId) {
-      const current = (appState.cardBorders || {})[cardElementId] || '#2D8883';
+      const mode = appState.theme.activeMode === 'dark' ? 'dark' : 'light';
+      const palette = appState.theme[mode] || MODE_PALETTES[mode];
+      const el = document.getElementById(cardElementId);
+      const existing = (appState.cardBorders || {})[cardElementId];
+      const defaultSlot = el ? el.getAttribute('data-default-fill-slot') : null;
+      const currentColor = existing ? (typeof existing === 'string' ? existing : existing.color) : resolveSlotColor(defaultSlot || 'primary', palette);
+      const currentMode = (existing && typeof existing === 'object' && existing.mode) ? existing.mode : (appState.theme.cardStyleMode === 'outlined' ? 'outlined' : 'filled');
+
+      window._previewCardLive = function (col, m) {
+        const ce = window.PortfolioCore && window.PortfolioCore.ColorEngine;
+        const target = document.getElementById(cardElementId);
+        const norm = ce ? ce.normalizeHexColor(col) : col;
+        if (norm) {
+          const cp = document.getElementById('ent-card-border-col');
+          const hx = document.getElementById('ent-card-border-hex');
+          if (cp && cp.value.toUpperCase() !== norm) cp.value = norm;
+          if (hx && hx.value.toUpperCase() !== norm) hx.value = norm;
+          if (target && ce) ce.applyAutoContrastToElement(target, norm, m || document.getElementById('ent-card-style-mode').value);
+        }
+      };
+
+      window._setCardModalStyle = function (m) {
+        const modeVal = m === 'outlined' ? 'outlined' : 'filled';
+        document.getElementById('ent-card-style-mode').value = modeVal;
+        const bf = document.getElementById('ent-card-btn-filled');
+        const bo = document.getElementById('ent-card-btn-outlined');
+        if (bf) bf.className = modeVal === 'filled' ? 'flex-1 py-2 rounded-[7px] bg-[var(--color-primary)] text-[var(--color-primary-text)] text-xs font-extrabold' : 'flex-1 py-2 rounded-[7px] bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] text-xs font-bold';
+        if (bo) bo.className = modeVal === 'outlined' ? 'flex-1 py-2 rounded-[7px] bg-[var(--color-primary)] text-[var(--color-primary-text)] text-xs font-extrabold' : 'flex-1 py-2 rounded-[7px] bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] text-xs font-bold';
+        window._previewCardLive(document.getElementById('ent-card-border-col').value, modeVal);
+      };
+
+      window._resetSingleCardStyle = function () {
+        if (appState.cardBorders) delete appState.cardBorders[cardElementId];
+        const ce = window.PortfolioCore && window.PortfolioCore.ColorEngine;
+        const target = document.getElementById(cardElementId);
+        if (target && ce && !target.hasAttribute('data-default-fill-slot')) ce.applyAutoContrastToElement(target, null);
+        saveState();
+        applyCustomCardBorders();
+        closeEntityModal();
+        showToast('تمت استعادة لون ونمط البطاقة الافتراضي.');
+      };
+
       openEntityModal({
-        title: 'تخصيص لون إطار البطاقة',
+        title: 'تخصيص لون ونمط البطاقة (تباين تلقائي)',
         fieldsHTML: `
-          <div class="flex items-center justify-between p-3 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)]">
-            <span class="text-xs font-bold">اختر لون الإطار</span>
-            <input type="color" id="ent-card-border-col" value="${current}" class="w-10 h-10 rounded cursor-pointer border-0 bg-transparent" />
-          </div>
-          <div class="flex gap-2">
-            <button type="button" onclick="document.getElementById('ent-card-border-col').value='#2D8883'" class="flex-1 py-2 rounded bg-[#2D8883] text-white text-xs font-bold">أخضر</button>
-            <button type="button" onclick="document.getElementById('ent-card-border-col').value='#FAB627'" class="flex-1 py-2 rounded bg-[#FAB627] text-[#151E1E] text-xs font-bold">ذهبي</button>
-            <button type="button" onclick="document.getElementById('ent-card-border-col').value='#E06D53'" class="flex-1 py-2 rounded bg-[#E06D53] text-white text-xs font-bold">مرجاني</button>
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2 p-3 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)]">
+              <span class="text-xs font-bold">لون الخلفية / الإطار</span>
+              <div class="flex items-center gap-2">
+                <input type="text" id="ent-card-border-hex" dir="ltr" maxlength="7" value="${escapeHTML(currentColor)}" oninput="window._previewCardLive(this.value)" class="form-field-input w-24 px-2 py-1 text-xs font-mono uppercase text-center" />
+                <input type="color" id="ent-card-border-col" value="${escapeHTML(currentColor)}" oninput="window._previewCardLive(this.value)" class="w-9 h-9 rounded cursor-pointer border-0 bg-transparent" />
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <span class="text-[11px] font-bold text-[var(--color-muted)]">نمط عرض البطاقة</span>
+              <input type="hidden" id="ent-card-style-mode" value="${currentMode}" />
+              <div class="flex gap-2">
+                <button type="button" id="ent-card-btn-filled" onclick="window._setCardModalStyle('filled')" class="flex-1 py-2 rounded-[7px] ${currentMode === 'filled' ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] font-extrabold' : 'bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] font-bold'} text-xs">ممتلئ بالكامل (Filled)</button>
+                <button type="button" id="ent-card-btn-outlined" onclick="window._setCardModalStyle('outlined')" class="flex-1 py-2 rounded-[7px] ${currentMode === 'outlined' ? 'bg-[var(--color-primary)] text-[var(--color-primary-text)] font-extrabold' : 'bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-text)] font-bold'} text-xs">إطار فقط (Outlined)</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+              <button type="button" onclick="window._previewCardLive('#2D8883')" class="py-2 rounded-[7px] bg-[#2D8883] text-white text-xs font-bold">تركوازي</button>
+              <button type="button" onclick="window._previewCardLive('#E21F32')" class="py-2 rounded-[7px] bg-[#E21F32] text-white text-xs font-bold">أحمر حيوي</button>
+              <button type="button" onclick="window._previewCardLive('#FFC627')" class="py-2 rounded-[7px] bg-[#FFC627] text-[#111111] text-xs font-bold">أصفر مشرق</button>
+              <button type="button" onclick="window._previewCardLive('#E06D53')" class="py-2 rounded-[7px] bg-[#E06D53] text-white text-xs font-bold">مرجاني</button>
+              <button type="button" onclick="window._previewCardLive('#1E293B')" class="py-2 rounded-[7px] bg-[#1E293B] text-white text-xs font-bold">كحلي داكن</button>
+              <button type="button" onclick="window._resetSingleCardStyle()" class="py-2 rounded-[7px] bg-[var(--color-danger-soft)] text-[var(--color-danger)] text-xs font-bold">افتراضي</button>
+            </div>
           </div>
         `,
         onSave: () => {
-          appState.cardBorders[cardElementId] = document.getElementById('ent-card-border-col').value;
+          const chosenCol = document.getElementById('ent-card-border-col').value;
+          const chosenMode = document.getElementById('ent-card-style-mode').value || 'filled';
+          if (!appState.cardBorders) appState.cardBorders = {};
+          appState.cardBorders[cardElementId] = { color: chosenCol, mode: chosenMode };
           saveState();
           applyCustomCardBorders();
           closeEntityModal();
-          showToast('تم تحديث لون إطار البطاقة!');
+          showToast('تم حفظ لون ونمط البطاقة مع التباين التلقائي!');
         }
       });
     }
 
     function updateThemeModeToggleUI() {
-      const mode = appState.theme.activeMode || 'light';
-      const iconEl = document.getElementById('theme-mode-icon');
+      const mode = appState.theme.activeMode === 'dark' ? 'dark' : 'light';
+      if (window.PortfolioCore && window.PortfolioCore.ColorEngine && window.PortfolioCore.ColorEngine.updateThemeModeToggleIcon) {
+        window.PortfolioCore.ColorEngine.updateThemeModeToggleIcon(mode);
+      } else {
+        const iconEl = document.getElementById('theme-mode-icon');
+        if (iconEl) iconEl.setAttribute('data-lucide', mode === 'dark' ? 'sun' : 'moon');
+      }
       const labelEl = document.getElementById('theme-mode-label');
-      if (iconEl) iconEl.setAttribute('data-lucide', mode === 'dark' ? 'sun' : 'moon');
       if (labelEl) labelEl.textContent = mode === 'dark' ? tUI('الوضع الفاتح', 'lightModeLabel') : tUI('الوضع الداكن', 'darkModeLabel');
+      const btnLight = document.getElementById('btn-admin-mode-light');
+      const btnDark = document.getElementById('btn-admin-mode-dark');
+      if (btnLight) btnLight.classList.toggle('ring-2', mode === 'light');
+      if (btnLight) btnLight.classList.toggle('ring-[var(--color-primary)]', mode === 'light');
+      if (btnDark) btnDark.classList.toggle('ring-2', mode === 'dark');
+      if (btnDark) btnDark.classList.toggle('ring-[var(--color-primary)]', mode === 'dark');
     }
 
     function toggleColorMode() {
-      setColorMode(appState.theme.activeMode === 'dark' ? 'light' : 'dark');
+      setColorMode(appState.theme.activeMode === 'dark' ? 'light' : 'dark', false);
     }
 
-    function setColorMode(mode) {
+    function setColorMode(mode, persistToSite) {
       appState.theme.activeMode = mode === 'dark' ? 'dark' : 'light';
       try { localStorage.setItem(VISITOR_MODE_KEY, appState.theme.activeMode); } catch (e) {}
       applyThemeVariables();
       if (!document.getElementById('admin-drawer').classList.contains('hidden')) {
         syncDesignControlsUI();
       }
+      if (persistToSite) saveState();
       if (window.lucide) window.lucide.createIcons();
+    }
+
+    function setGlobalCardStyleMode(styleMode) {
+      appState.theme.cardStyleMode = styleMode === 'outlined' ? 'outlined' : 'filled';
+      syncGlobalStyleToggleUI();
+      applyThemeVariables();
+      saveState();
+    }
+
+    function syncGlobalStyleToggleUI() {
+      const isOutlined = appState.theme.cardStyleMode === 'outlined';
+      const bf = document.getElementById('btn-global-style-filled');
+      const bo = document.getElementById('btn-global-style-outlined');
+      if (bf) bf.className = !isOutlined ? 'px-3.5 py-1.5 font-heading font-extrabold bg-[var(--color-primary)] text-[var(--color-primary-text)] transition' : 'px-3.5 py-1.5 font-heading font-extrabold bg-[var(--color-bg)] text-[var(--color-text)] transition';
+      if (bo) bo.className = isOutlined ? 'px-3.5 py-1.5 font-heading font-extrabold bg-[var(--color-primary)] text-[var(--color-primary-text)] transition' : 'px-3.5 py-1.5 font-heading font-extrabold bg-[var(--color-bg)] text-[var(--color-text)] transition';
     }
 
     function updateSingleColor(key, value) {
       const mode = appState.theme.activeMode === 'dark' ? 'dark' : 'light';
-      appState.theme[mode][key] = value;
-      if (key === 'primary') appState.theme[mode].primaryHover = value;
-      if (key === 'accent') appState.theme[mode].accentText = value;
+      const ce = window.PortfolioCore && window.PortfolioCore.ColorEngine;
+      const norm = (ce && ce.normalizeHexColor(value)) || value;
+      if (!appState.theme[mode]) appState.theme[mode] = Object.assign({}, MODE_PALETTES[mode]);
+      appState.theme[mode][key] = norm;
+      if (key === 'primary') appState.theme[mode].primaryHover = norm;
+      if (key === 'accent') appState.theme[mode].accentText = norm;
+      const hexInp = document.getElementById(`cp-hex-${key}`);
+      if (hexInp && hexInp.value.toUpperCase() !== String(norm).toUpperCase()) hexInp.value = norm;
       applyThemeVariables();
       saveState();
+    }
+
+    function updateSingleColorFromHex(key, rawHex) {
+      const ce = window.PortfolioCore && window.PortfolioCore.ColorEngine;
+      const norm = ce ? ce.normalizeHexColor(rawHex) : null;
+      if (!norm) return;
+      const cp = document.getElementById(`cp-${key}`);
+      if (cp) cp.value = norm;
+      updateSingleColor(key, norm);
     }
 
     function updateFontSetting(target, fontValue) {
@@ -3853,7 +4204,16 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
       });
 
       const portraitEl = document.getElementById('hero-portrait');
-      if (portraitEl && p.avatar) portraitEl.src = p.avatar;
+      if (portraitEl) {
+        const cleanAvatar = normalizeMediaPath(p.avatar || '');
+        if (cleanAvatar) {
+          portraitEl.src = cleanAvatar;
+          portraitEl.classList.remove('hidden');
+        } else {
+          portraitEl.removeAttribute('src');
+          portraitEl.classList.add('hidden');
+        }
+      }
       applyAvatarSettingsToHero();
       renderHeroLogoShowcase();
       renderAllManualIconSlots();
@@ -3869,7 +4229,7 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
               <a href="${escapeHTML(sanitizeUrl(s.url))}" target="_blank" rel="noopener noreferrer" title="${escapeHTML(s.label)}" class="w-10 h-10 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)] text-[var(--color-text)] hover:text-[var(--color-primary-text)] flex items-center justify-center transition">
                 ${iconHtml}
               </a>
-              <button type="button" onclick="openSocialLinkModal('${s.id}')" class="admin-only -top-1.5 -right-1.5 absolute w-4 h-4 rounded-full bg-[var(--color-accent)] text-[#151E1E] items-center justify-center shadow text-[9px]">
+              <button type="button" onclick="openSocialLinkModal('${escapeHTML(s.id)}')" class="admin-only -top-1.5 -right-1.5 absolute w-4 h-4 rounded-full bg-[var(--color-accent)] text-[#151E1E] items-center justify-center shadow text-[9px]">
                 <i data-lucide="edit-2" class="w-2.5 h-2.5"></i>
               </button>
             </div>
@@ -3962,15 +4322,15 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
       const isFeat = Boolean(proj.featured);
       return `
         <div class="admin-only-flex hidden flex-wrap items-center gap-1 pt-2.5 mt-2.5 border-t border-[var(--color-border)]" onclick="event.stopPropagation()">
-          <button type="button" onclick="toggleProjectFeatured('${proj.id}')" title="تمييز للعرض في الصفحة الرئيسية" class="px-1.5 py-1 rounded-[6px] text-[10px] font-extrabold ${isFeat ? 'bg-[var(--color-accent)] text-[#151E1E]' : 'bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-muted)]'}">${isFeat ? '⭐ مميز' : '☆ تمييز'}</button>
-          <button type="button" onclick="moveProjectToFirst('${proj.id}')" title="جعله الأول" class="px-1.5 py-1 rounded-[6px] bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] text-[10px] font-extrabold">الأول</button>
-          <button type="button" onclick="moveProjectOrder('${proj.id}', -1)" title="تقديم" class="p-1 rounded-[6px] bg-[var(--color-bg)] border border-[var(--color-border)]"><i data-lucide="arrow-right" class="w-3 h-3"></i></button>
-          <button type="button" onclick="moveProjectOrder('${proj.id}', 1)" title="تأخير" class="p-1 rounded-[6px] bg-[var(--color-bg)] border border-[var(--color-border)]"><i data-lucide="arrow-left" class="w-3 h-3"></i></button>
-          <button type="button" onclick="toggleQuickOrientation('${proj.id}')" class="px-2 py-1 rounded-[6px] bg-[var(--color-bg)] border border-[var(--color-border)] text-[10px] font-bold">
+          <button type="button" onclick="toggleProjectFeatured('${escapeHTML(proj.id)}')" title="تمييز للعرض في الصفحة الرئيسية" class="px-1.5 py-1 rounded-[6px] text-[10px] font-extrabold ${isFeat ? 'bg-[var(--color-accent)] text-[#151E1E]' : 'bg-[var(--color-bg)] border border-[var(--color-border)] text-[var(--color-muted)]'}">${isFeat ? '⭐ مميز' : '☆ تمييز'}</button>
+          <button type="button" onclick="moveProjectToFirst('${escapeHTML(proj.id)}')" title="جعله الأول" class="px-1.5 py-1 rounded-[6px] bg-[var(--color-accent-soft)] text-[var(--color-accent-text)] text-[10px] font-extrabold">الأول</button>
+          <button type="button" onclick="moveProjectOrder('${escapeHTML(proj.id)}', -1)" title="تقديم" class="p-1 rounded-[6px] bg-[var(--color-bg)] border border-[var(--color-border)]"><i data-lucide="arrow-right" class="w-3 h-3"></i></button>
+          <button type="button" onclick="moveProjectOrder('${escapeHTML(proj.id)}', 1)" title="تأخير" class="p-1 rounded-[6px] bg-[var(--color-bg)] border border-[var(--color-border)]"><i data-lucide="arrow-left" class="w-3 h-3"></i></button>
+          <button type="button" onclick="toggleQuickOrientation('${escapeHTML(proj.id)}')" class="px-2 py-1 rounded-[6px] bg-[var(--color-bg)] border border-[var(--color-border)] text-[10px] font-bold">
             ${orient === 'portrait' ? 'طولي' : 'أفقي'}
           </button>
-          <button type="button" onclick="openProjectModal('${proj.id}')" class="px-2 py-1 rounded-[6px] bg-[var(--color-primary-soft)] text-[var(--color-primary)] text-[10px] font-bold">تعديل</button>
-          <button type="button" onclick="deleteProjectById('${proj.id}')" class="px-2 py-1 rounded-[6px] bg-[var(--color-danger-soft)] text-[var(--color-danger)] text-[10px] font-bold">حذف</button>
+          <button type="button" onclick="openProjectModal('${escapeHTML(proj.id)}')" class="px-2 py-1 rounded-[6px] bg-[var(--color-primary-soft)] text-[var(--color-primary)] text-[10px] font-bold">تعديل</button>
+          <button type="button" onclick="deleteProjectById('${escapeHTML(proj.id)}')" class="px-2 py-1 rounded-[6px] bg-[var(--color-danger-soft)] text-[var(--color-danger)] text-[10px] font-bold">حذف</button>
         </div>
       `;
     }
@@ -4339,30 +4699,45 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
       return slides;
     }
 
+    function ensureCinemaViewerInit() {
+      if (window.CinemaViewer) {
+        window.CinemaViewer.init({
+          onClose: closeLightbox,
+          onNextSlide: function () { navigateLightboxSlide(1); },
+          onPrevSlide: function () { navigateLightboxSlide(-1); },
+          getLang: function () { return currentLang === 'en' ? 'en' : 'ar'; }
+        });
+      }
+    }
+
     function openLightbox(projectIndex, slideIndex = 0) {
       if (!filteredProjectsCache[projectIndex]) return;
+      ensureCinemaViewerInit();
       currentLightboxProjectIndex = projectIndex;
       currentLightboxSlideIndex = slideIndex;
       isLightboxZoomed = false;
-      renderLightboxContent();
-      const modal = document.getElementById('lightbox-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      document.body.style.overflow = 'hidden';
+      renderLightboxContent(0, true);
+      if (window.CinemaViewer) {
+        window.CinemaViewer.open();
+      } else {
+        const modal = document.getElementById('lightbox-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      }
       if (window.lucide) window.lucide.createIcons();
     }
 
     function closeLightbox() {
-      const modal = document.getElementById('lightbox-modal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      document.body.style.overflow = '';
-      const vid = document.getElementById('lightbox-video');
-      const ifr = document.getElementById('lightbox-iframe');
-      if (vid) { window.safePauseVideo(vid); vid.removeAttribute('src'); }
-      if (ifr) ifr.src = '';
+      if (window.CinemaViewer) {
+        window.CinemaViewer.close();
+      } else {
+        const modal = document.getElementById('lightbox-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        document.body.style.overflow = '';
+      }
       isLightboxZoomed = false;
-      applyLightboxFullscreenUI();
     }
 
     function selectLightboxProject(idx) {
@@ -4370,11 +4745,15 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
       currentLightboxProjectIndex = idx;
       currentLightboxSlideIndex = 0;
       isLightboxZoomed = false;
-      renderLightboxContent();
+      if (window.CinemaViewer) window.CinemaViewer.resetImageZoom();
+      renderLightboxContent(0, true);
+      if (window.innerWidth < 768 && window.CinemaViewer) {
+        window.CinemaViewer.toggleProjectsDrawer(false);
+      }
       if (window.lucide) window.lucide.createIcons();
     }
 
-    function renderLightboxContent() {
+    function renderLightboxContent(slideDirection = 0, isProjectSwitch = false) {
       const proj = filteredProjectsCache[currentLightboxProjectIndex];
       if (!proj) return;
       const loc = getProjectLocalized(proj);
@@ -4385,110 +4764,134 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
 
       const currentSlide = slides[currentLightboxSlideIndex];
       const imgEl = document.getElementById('lightbox-img');
+      const vidWrap = document.getElementById('lb-video-wrap');
       const vidEl = document.getElementById('lightbox-video');
       const ifrEl = document.getElementById('lightbox-iframe');
-      const zoomBtn = document.getElementById('lb-zoom-btn');
+      const imgZoomBtn = document.getElementById('lb-img-zoom-btn');
 
-      window.safePauseVideo(vidEl);
-      vidEl.classList.add('hidden');
-      ifrEl.classList.add('hidden');
-      ifrEl.src = '';
-      imgEl.classList.add('hidden');
+      if (window.CinemaViewer) window.CinemaViewer.resetImageZoom();
+      if (vidEl) window.safePauseVideo(vidEl);
+      if (vidWrap) vidWrap.classList.add('hidden');
+      if (vidEl) vidEl.classList.add('hidden');
+      if (ifrEl) { ifrEl.classList.add('hidden'); ifrEl.src = ''; }
+      if (imgEl) imgEl.classList.add('hidden');
+
+      if (window.CinemaViewer) {
+        window.CinemaViewer.setAmbientGlow(currentSlide.thumb || currentSlide.src || '');
+      }
 
       if (currentSlide.kind === 'video') {
-        zoomBtn.classList.add('hidden');
+        if (imgZoomBtn) imgZoomBtn.classList.add('hidden');
         if (currentSlide.parsed.type === 'video') {
-          vidEl.src = currentSlide.parsed.src;
-          vidEl.poster = currentSlide.thumb;
-          vidEl.classList.remove('hidden');
-          window.safePlayVideo(vidEl);
-        } else {
+          if (vidWrap) vidWrap.classList.remove('hidden');
+          if (vidEl) {
+            vidEl.src = currentSlide.parsed.src;
+            vidEl.poster = currentSlide.thumb;
+            vidEl.classList.remove('hidden');
+            window.safePlayVideo(vidEl);
+          }
+          if (window.CinemaViewer) window.CinemaViewer.syncVideoControlsUI();
+        } else if (ifrEl) {
           ifrEl.src = currentSlide.parsed.src;
           ifrEl.classList.remove('hidden');
         }
       } else {
-        zoomBtn.classList.remove('hidden');
-        imgEl.src = currentSlide.src;
-        imgEl.alt = loc.title || '';
-        imgEl.classList.remove('hidden');
-        imgEl.classList.toggle('lightbox-img-zoomed', isLightboxZoomed);
+        if (imgZoomBtn) imgZoomBtn.classList.remove('hidden');
+        if (imgEl) {
+          imgEl.src = currentSlide.src;
+          imgEl.alt = loc.title || '';
+          imgEl.classList.remove('hidden');
+        }
+        if (window.CinemaViewer) window.CinemaViewer.syncVideoControlsUI();
       }
 
-      document.getElementById('lb-project-counter').textContent = `${currentLightboxProjectIndex + 1} / ${filteredProjectsCache.length}`;
-      document.getElementById('lb-slide-counter').textContent = `${currentLightboxSlideIndex + 1} / ${slides.length}`;
+      if (window.CinemaViewer) {
+        window.CinemaViewer.animateMediaTransition(slideDirection);
+        if (isProjectSwitch) window.CinemaViewer.triggerContentStagger();
+      }
+
+      const projCounter = document.getElementById('lb-project-counter');
+      if (projCounter) projCounter.textContent = `${currentLightboxProjectIndex + 1} / ${filteredProjectsCache.length}`;
+      const slideCounter = document.getElementById('lb-slide-counter');
+      if (slideCounter) slideCounter.textContent = `${currentLightboxSlideIndex + 1} / ${slides.length}`;
 
       const fsTitleEl = document.getElementById('lb-fs-project-title');
       if (fsTitleEl) fsTitleEl.textContent = loc.title || '';
       applyLightboxFullscreenUI();
 
-      // شريط صور ووسائط المشروع الحالي بالحجم الكبير أسفل العرض
+      // شريط المصغرات السفلي الزجاجي العائم (Dock)
+      const dockWrap = document.getElementById('lb-dock-wrapper');
       const thumbsEl = document.getElementById('lightbox-thumbnails');
-      thumbsEl.innerHTML = slides.map((sl, idx) => `
-        <button
-          type="button"
-          onclick="selectLightboxSlide(${idx})"
-          class="relative w-24 h-16 sm:w-28 sm:h-20 rounded-[8px] overflow-hidden border-2 shrink-0 transition ${idx === currentLightboxSlideIndex ? 'border-[var(--color-primary)] scale-105 shadow-lg' : 'border-[var(--color-border)] opacity-70 hover:opacity-100'}"
-        >
-          <img src="${escapeHTML(sl.thumb)}" alt="" class="w-full h-full object-cover" />
-          ${sl.kind === 'video' ? '<span class="absolute inset-0 bg-black/35 flex items-center justify-center"><i data-lucide="play" class="w-5 h-5 text-white fill-white"></i></span>' : ''}
-        </button>
-      `).join('');
-
-      // قائمة بقية المشاريع الجانبية الكبيرة والمحفزة للتنقل
-      const otherListEl = document.getElementById('lightbox-other-projects-list');
-      otherListEl.innerHTML = filteredProjectsCache.map((p, idx) => {
-        const pLoc = getProjectLocalized(p);
-        const pCover = (p.images && p.images[0]) || 'https://placehold.co/300x200/172222/45B0AA?text=Work';
-        const isCurrent = idx === currentLightboxProjectIndex;
-        return `
+      if (dockWrap) dockWrap.classList.toggle('hidden', slides.length <= 1);
+      if (thumbsEl) {
+        thumbsEl.innerHTML = slides.map((sl, idx) => `
           <button
             type="button"
-            onclick="selectLightboxProject(${idx})"
-            class="w-44 lg:w-full shrink-0 text-start rounded-[10px] overflow-hidden border transition flex flex-col lg:flex-row items-center gap-2.5 p-2 ${isCurrent
-              ? 'bg-[var(--color-primary-soft)] border-[var(--color-primary)]'
-              : 'bg-[var(--color-bg)] border-[var(--color-border)] hover:border-[var(--color-primary)]/60'}"
+            onclick="selectLightboxSlide(${idx})"
+            aria-label="${idx + 1}"
+            class="cinema-dock-item ${idx === currentLightboxSlideIndex ? 'is-active' : ''}"
           >
-            <img src="${escapeHTML(pCover)}" alt="" class="w-full lg:w-20 h-20 lg:h-16 rounded-[6px] object-cover shrink-0 bg-[var(--color-surface)]" />
-            <div class="min-w-0 flex-1 w-full">
-              <span class="block font-heading font-extrabold text-xs text-[var(--color-text)] truncate">${escapeHTML(pLoc.title || `#${idx + 1}`)}</span>
-              ${getCategoryLabel(p.category) ? `<span class="block text-[11px] text-[var(--color-muted)] truncate mt-0.5">${escapeHTML(getCategoryLabel(p.category))}</span>` : ''}
-            </div>
+            <img src="${escapeHTML(sl.thumb)}" alt="" />
+            ${sl.kind === 'video' ? '<span class="absolute inset-0 rounded-[8px] bg-black/40 flex items-center justify-center"><i data-lucide="play" class="w-4 h-4 text-white fill-white"></i></span>' : ''}
           </button>
-        `;
-      }).join('');
+        `).join('');
+      }
+
+      // قائمة بقية المشاريع العائمة القابلة للطي
+      const otherListEl = document.getElementById('lightbox-other-projects-list');
+      if (otherListEl) {
+        otherListEl.innerHTML = filteredProjectsCache.map((p, idx) => {
+          const pLoc = getProjectLocalized(p);
+          const pCover = (p.images && p.images[0]) || 'https://placehold.co/300x200/172222/45B0AA?text=Work';
+          const isCurrent = idx === currentLightboxProjectIndex;
+          return `
+            <button
+              type="button"
+              onclick="selectLightboxProject(${idx})"
+              class="cinema-project-card ${isCurrent ? 'is-current' : ''}"
+            >
+              <img src="${escapeHTML(pCover)}" alt="" class="w-16 h-12 rounded-[8px] object-cover shrink-0 bg-black/40" />
+              <div class="min-w-0 flex-1">
+                <span class="block font-heading font-extrabold text-xs text-white truncate">${escapeHTML(pLoc.title || `#${idx + 1}`)}</span>
+                ${getCategoryLabel(p.category) ? `<span class="block text-[11px] text-white/65 truncate mt-0.5">${escapeHTML(getCategoryLabel(p.category))}</span>` : ''}
+              </div>
+            </button>
+          `;
+        }).join('');
+      }
 
       // إخفاء الحقول غير المعبأة تلقائياً
       const catEl = document.getElementById('lightbox-category');
       const yearEl = document.getElementById('lightbox-year');
       const catLabel = getCategoryLabel(proj.category);
-      catEl.textContent = catLabel;
-      catEl.classList.toggle('hidden', !catLabel);
-      yearEl.textContent = proj.year || '';
-      yearEl.classList.toggle('hidden', !proj.year);
+      if (catEl) { catEl.textContent = catLabel; catEl.classList.toggle('hidden', !catLabel); }
+      if (yearEl) { yearEl.textContent = proj.year || ''; yearEl.classList.toggle('hidden', !proj.year); }
 
       const titleEl = document.getElementById('lightbox-title');
-      titleEl.textContent = loc.title || '';
-      titleEl.classList.toggle('hidden', !loc.title);
+      if (titleEl) { titleEl.textContent = loc.title || ''; titleEl.classList.toggle('hidden', !loc.title); }
 
       const descEl = document.getElementById('lightbox-description');
-      descEl.textContent = loc.description || '';
-      descEl.classList.toggle('hidden', !loc.description);
+      if (descEl) { descEl.textContent = loc.description || ''; descEl.classList.toggle('hidden', !loc.description); }
 
       const clientBox = document.getElementById('lb-client-box');
-      document.getElementById('lightbox-client').textContent = loc.client || '';
-      clientBox.classList.toggle('hidden', !loc.client);
+      const clientEl = document.getElementById('lightbox-client');
+      if (clientEl) clientEl.textContent = loc.client || '';
+      if (clientBox) clientBox.classList.toggle('hidden', !loc.client);
 
       const toolsBox = document.getElementById('lb-tools-box');
-      document.getElementById('lightbox-tools').textContent = proj.tools || '';
-      toolsBox.classList.toggle('hidden', !proj.tools);
+      const toolsEl = document.getElementById('lightbox-tools');
+      if (toolsEl) toolsEl.textContent = proj.tools || '';
+      if (toolsBox) toolsBox.classList.toggle('hidden', !proj.tools);
 
       const linkWrap = document.getElementById('lightbox-link-wrapper');
       const extLink = document.getElementById('lightbox-external-link');
-      if (proj.link && proj.link.trim() !== '') {
-        linkWrap.classList.remove('hidden');
-        extLink.href = proj.link;
-      } else {
-        linkWrap.classList.add('hidden');
+      if (linkWrap && extLink) {
+        if (proj.link && proj.link.trim() !== '') {
+          linkWrap.classList.remove('hidden');
+          extLink.href = proj.link;
+        } else {
+          linkWrap.classList.add('hidden');
+        }
       }
     }
 
@@ -4498,13 +4901,14 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
       const slides = getProjectSlidesList(proj);
       if (slides.length <= 1) return;
       currentLightboxSlideIndex = (currentLightboxSlideIndex + delta + slides.length) % slides.length;
-      renderLightboxContent();
+      renderLightboxContent(delta, false);
       if (window.lucide) window.lucide.createIcons();
     }
 
     function selectLightboxSlide(idx) {
+      const dir = idx > currentLightboxSlideIndex ? 1 : (idx < currentLightboxSlideIndex ? -1 : 0);
       currentLightboxSlideIndex = idx;
-      renderLightboxContent();
+      renderLightboxContent(dir, false);
       if (window.lucide) window.lucide.createIcons();
     }
 
@@ -4520,23 +4924,13 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
       const total = filteredProjectsCache.length;
       currentLightboxProjectIndex = (currentLightboxProjectIndex + delta + total) % total;
       currentLightboxSlideIndex = 0;
-      renderLightboxContent();
+      renderLightboxContent(delta, true);
       if (window.lucide) window.lucide.createIcons();
     }
 
     function applyLightboxFullscreenUI() {
-      const zone = document.getElementById('lightbox-swipe-zone');
-      const fsTitle = document.getElementById('lb-fs-project-title');
-      const icon = document.getElementById('lb-zoom-icon');
-      const lbl = document.getElementById('lb-zoom-lbl');
       const prevBtn = document.getElementById('lb-prev-img-btn');
       const nextBtn = document.getElementById('lb-next-img-btn');
-
-      if (zone) zone.classList.toggle('lightbox-fullscreen-active', isLightboxZoomed);
-      if (fsTitle) fsTitle.classList.toggle('hidden', !isLightboxZoomed);
-      if (icon) icon.setAttribute('data-lucide', isLightboxZoomed ? 'minimize-2' : 'maximize-2');
-      if (lbl) lbl.textContent = isLightboxZoomed ? (currentLang === 'en' ? 'Exit Fullscreen' : 'تصغير') : (currentLang === 'en' ? 'Fullscreen' : 'ملء الشاشة');
-
       const proj = filteredProjectsCache[currentLightboxProjectIndex];
       const slides = proj ? getProjectSlidesList(proj) : [];
       const showArrows = slides.length > 1;
@@ -4545,9 +4939,9 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
     }
 
     function toggleLightboxZoom() {
-      isLightboxZoomed = !isLightboxZoomed;
-      applyLightboxFullscreenUI();
-      if (window.lucide) window.lucide.createIcons();
+      if (window.CinemaViewer) {
+        window.CinemaViewer.toggleTrueFullscreen();
+      }
     }
 
     function editCurrentLightboxProject() {
@@ -4582,14 +4976,19 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
     function renderServices() {
       const grid = document.getElementById('services-grid');
       if (!grid) return;
-      grid.innerHTML = (appState.services || []).map(srv => {
+      const defaultSlots = ['primary', 'accent', 'tertiary'];
+      grid.innerHTML = (appState.services || []).map((srv, sIdx) => {
         const title = getLocalizedField('services', srv.id, 'title', srv.title);
         const desc = getLocalizedField('services', srv.id, 'description', srv.description);
         const borderCls = getCardBorderClass(srv.borderTheme);
+        const fillSlot = (srv.borderTheme === 'primary' || srv.borderTheme === 'sec1' || srv.borderTheme === 'sec2')
+          ? srv.borderTheme
+          : defaultSlots[sIdx % defaultSlots.length];
+        const safeId = escapeHTML(srv.id);
         return `
-          <div class="p-6 sm:p-7 dynamic-card bg-[var(--color-bg)] ${borderCls} hover:border-[var(--color-primary)] shadow-sm transition-all flex flex-col justify-between space-y-5">
+          <div id="srv-card-${safeId}" data-default-fill-slot="${fillSlot}" class="p-6 sm:p-7 dynamic-card bg-[var(--color-bg)] ${borderCls} hover:border-[var(--color-primary)] shadow-sm transition-all flex flex-col justify-between space-y-5">
             <div class="space-y-4">
-              <div class="w-12 h-12 rounded-[10px] bg-[var(--color-primary-soft)] text-[var(--color-primary)] flex items-center justify-center">
+              <div class="auto-icon-badge w-12 h-12 rounded-[10px] bg-[var(--color-primary-soft)] text-[var(--color-primary)] flex items-center justify-center">
                 ${renderIconSpecHTML(srv.customIcon || srv.icon || "camera", "site-icon")}
               </div>
               <div>
@@ -4598,19 +4997,21 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
               </div>
             </div>
 
-            <div class="pt-2 flex items-center justify-between gap-3">
-              <button type="button" onclick="orderServiceNow('${escapeHTML(title).replace(/'/g, "\\'")}')" class="inline-flex items-center gap-2 font-heading font-extrabold text-xs text-[var(--color-primary)] hover:underline">
+            <div class="auto-divider pt-3 border-t border-[var(--color-border)]/40 flex items-center justify-between gap-3">
+              <button type="button" onclick="orderServiceNow('${escapeHTML(title).replace(/'/g, "\\'")}')" class="inline-flex items-center gap-2 bg-transparent font-heading font-extrabold text-xs text-[var(--color-primary)] hover:underline">
                 <span>${tUI('اطلب الخدمة الآن', 'orderService')}</span>
                 <i data-lucide="${currentLang === 'en' ? 'arrow-right' : 'arrow-left'}" class="w-4 h-4"></i>
               </button>
               <div class="admin-only-flex hidden items-center gap-1.5">
-                <button type="button" onclick="openServiceModal('${srv.id}')" class="px-2.5 py-1 rounded-[6px] bg-[var(--color-surface)] border border-[var(--color-border)] text-[11px] font-bold">تعديل</button>
-                <button type="button" onclick="deleteServiceById('${srv.id}')" class="px-2.5 py-1 rounded-[6px] bg-[var(--color-danger-soft)] text-[var(--color-danger)] text-[11px] font-bold">حذف</button>
+                <button type="button" onclick="openCardBorderModal('srv-card-${safeId}')" title="تخصيص لون ونمط البطاقة" class="px-2 py-1 rounded-[6px] text-[11px] font-bold">لون</button>
+                <button type="button" onclick="openServiceModal('${safeId}')" class="px-2.5 py-1 rounded-[6px] bg-[var(--color-surface)] border border-[var(--color-border)] text-[11px] font-bold">تعديل</button>
+                <button type="button" onclick="deleteServiceById('${safeId}')" class="px-2.5 py-1 rounded-[6px] bg-[var(--color-danger-soft)] text-[var(--color-danger)] text-[11px] font-bold">حذف</button>
               </div>
             </div>
           </div>
         `;
       }).join('');
+      applyCustomCardBorders();
     }
 
     function orderServiceNow(serviceTitle) {
@@ -5715,6 +6116,12 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
       document.getElementById('cp-bg').value = p.bg;
       document.getElementById('cp-surface').value = p.surface;
       document.getElementById('cp-text').value = p.text;
+      const hexMap = { primary: p.primary, accent: p.accent, tertiary: p.tertiary || '#E06D53', bg: p.bg, surface: p.surface, text: p.text };
+      Object.keys(hexMap).forEach(k => {
+        const hi = document.getElementById(`cp-hex-${k}`);
+        if (hi) hi.value = String(hexMap[k] || '').toUpperCase();
+      });
+      syncGlobalStyleToggleUI();
 
       const s1 = appState.theme.sec1Percent ?? 25;
       const s2 = appState.theme.sec2Percent ?? 15;
@@ -5992,7 +6399,7 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
       appState.profile.bio = document.getElementById('in-hero-bio').value.trim();
       appState.profile.aboutDetailed = document.getElementById('in-about-text').value.trim();
       const av = normalizeMediaPath(document.getElementById('in-avatar-url').value.trim());
-      if (av) appState.profile.avatar = av;
+      appState.profile.avatar = av;
 
       appState.contact.email = document.getElementById('in-email').value.trim();
       appState.contact.phone = document.getElementById('in-phone').value.trim();
@@ -6214,16 +6621,7 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
         return;
       }
 
-      const lb = document.getElementById('lightbox-modal');
-      if (lb && !lb.classList.contains('hidden')) {
-        if (e.key === 'Escape') {
-          closeLightbox();
-        } else if (e.key === 'ArrowRight') {
-          navigateLightboxSlide(currentLang === 'ar' ? -1 : 1);
-        } else if (e.key === 'ArrowLeft') {
-          navigateLightboxSlide(currentLang === 'ar' ? 1 : -1);
-        }
-      }
+      /* Lightbox keyboard controls are managed by CinemaViewer */
     });
 
     window.addEventListener('resize', () => {
@@ -7057,7 +7455,7 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
     // ==================== ضبط مقاس وموضع الصورة الشخصية قبل الحفظ ====================
     function applyAvatarSettingsToHero() {
       const p = appState.profile || {};
-      const st = p.avatarSettings || { aspect: '4/5', width: 'lg', fit: 'cover', zoom: 100, offsetX: 0, offsetY: 0 };
+      const st = p.avatarSettings || { aspect: 'floating', width: 'lg', fit: 'contain', zoom: 100, offsetX: 0, offsetY: 0 };
       const frame = document.getElementById('hero-avatar-frame');
       const img = document.getElementById('hero-portrait');
       if (!frame || !img) return;
@@ -7070,18 +7468,17 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
         else wrap.classList.add('max-w-xs', 'sm:max-w-sm', 'lg:max-w-md');
       }
 
-      frame.classList.remove('aspect-[4/5]', 'aspect-square', 'aspect-[3/4]', 'aspect-[16/10]', 'rounded-full', 'dynamic-card');
-      if (st.aspect === '1/1') { frame.classList.add('aspect-square', 'dynamic-card'); }
-      else if (st.aspect === '3/4') { frame.classList.add('aspect-[3/4]', 'dynamic-card'); }
-      else if (st.aspect === '16/10') { frame.classList.add('aspect-[16/10]', 'dynamic-card'); }
-      else if (st.aspect === 'circle') { frame.classList.add('aspect-square', 'rounded-full'); }
-      else { frame.classList.add('aspect-[4/5]', 'dynamic-card'); }
+      // الحفاظ الدائم على التكوين العائم الشفاف بدون إطار أو قص
+      frame.classList.remove('aspect-[4/5]', 'aspect-square', 'aspect-[3/4]', 'aspect-[16/10]', 'rounded-full', 'dynamic-card', 'bg-[var(--color-surface)]', 'border-2', 'shadow-xl');
+      frame.classList.add('hero-floating-stage');
 
-      img.style.objectFit = st.fit === 'contain' ? 'contain' : 'cover';
+      img.style.objectFit = 'contain';
       const scale = (parseInt(st.zoom, 10) || 100) / 100;
       const ox = parseInt(st.offsetX, 10) || 0;
       const oy = parseInt(st.offsetY, 10) || 0;
-      img.style.transform = `translate(${ox}px, ${oy}px) scale(${scale})`;
+      img.style.setProperty('--avatar-ox', `${ox}px`);
+      img.style.setProperty('--avatar-oy', `${oy}px`);
+      img.style.setProperty('--avatar-scale', `${scale}`);
     }
 
     function openAvatarEditorModal(overrideUrl = null) {
@@ -7530,24 +7927,7 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
     }
 
 
-    (function initLightboxTouchSwipe() {
-      let touchStartX = 0;
-      const zone = document.getElementById('lightbox-swipe-zone');
-      if (!zone) return;
-      zone.addEventListener('touchstart', e => {
-        if (e.changedTouches && e.changedTouches[0]) {
-          touchStartX = e.changedTouches[0].screenX;
-        }
-      }, { passive: true });
-      zone.addEventListener('touchend', e => {
-        if (!e.changedTouches || !e.changedTouches[0]) return;
-        const dx = e.changedTouches[0].screenX - touchStartX;
-        if (Math.abs(dx) > 48) {
-          const delta = dx < 0 ? 1 : -1;
-          handleLightboxSideArrow(currentLang === 'ar' ? -delta : delta);
-        }
-      }, { passive: true });
-    })();
+    /* Touch swipe & pan managed by CinemaViewer */
 
 
     // ==================== إدارة المتجر والمنتجات (#admin) ====================
@@ -7998,11 +8378,30 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
       }
     });
 
+    function applyProjectInquiryFromUrl() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const projTitle = (params.get('project') || '').trim();
+        if (!projTitle) return;
+        const msgInput = document.getElementById('contact-message');
+        if (msgInput && !msgInput.value.trim()) {
+          msgInput.value = currentLang === 'en'
+            ? `Hello, I would like to inquire about a project similar to: ${projTitle}`
+            : `مرحباً، أود الاستفسار عن طلب عمل مشابه للمشروع: ${projTitle}`;
+        }
+        if (window.location.hash === '#contact') {
+          const contactSec = document.getElementById('contact');
+          if (contactSec) setTimeout(() => contactSec.scrollIntoView({ behavior: 'smooth' }), 150);
+        }
+      } catch (e) {}
+    }
+
     window.onload = function () {
       trackVisitCounter();
       renderAll();
       initFirebaseSync();
       checkAdminHashTrigger();
+      applyProjectInquiryFromUrl();
     };
   </script>
 </body>

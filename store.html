@@ -39,7 +39,9 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-database-compat.js"></script>
 
   <script src="assets/js/shared-core.js"></script>
+  <script src="assets/js/cinema-viewer.js"></script>
   <link rel="stylesheet" href="assets/css/styles.css" />
+  <link rel="stylesheet" href="assets/css/cinema-viewer.css" />
 </head>
 <body data-reveal-style="fade-up" class="antialiased selection:bg-[var(--color-primary)] selection:text-[var(--color-primary-text)] min-h-screen flex flex-col">
   <a href="#store-main-content" class="skip-to-content">تخطي إلى المحتوى الرئيسي</a>
@@ -133,10 +135,37 @@
               <span id="store-page-subtitle" class="block text-xs font-extrabold uppercase tracking-wider text-[var(--color-primary)] pt-1">معدات التصوير • المنتجات الرقمية • الأعمال الخاصة</span>
               <h1 id="store-page-title" class="font-heading dynamic-h1 font-black text-[var(--color-text)]">المتجر</h1>
             </div>
+
+            <!-- شريط البحث الفوري للمنتجات -->
+            <div class="w-full md:w-80 lg:w-96 relative">
+              <i data-lucide="search" class="w-4 h-4 text-[var(--color-muted)] absolute top-1/2 -translate-y-1/2 right-3.5 pointer-events-none"></i>
+              <input
+                type="text"
+                id="store-search-input"
+                oninput="handleStoreSearch(this.value)"
+                placeholder="ابحث باسم المنتج أو المواصفات..."
+                class="form-field-input w-full pr-10 pl-9 py-3 text-sm font-medium shadow-sm"
+              />
+              <button
+                type="button"
+                id="store-search-clear"
+                onclick="clearStoreSearch()"
+                aria-label="مسح البحث"
+                class="hidden absolute top-1/2 -translate-y-1/2 left-2.5 p-1 rounded-full hover:bg-[var(--color-surface)] text-[var(--color-muted)]"
+              >
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
           </div>
 
-          <!-- أزرار تصفية المنتجات حسب التصنيف -->
-          <div id="store-filters" class="flex flex-wrap items-center gap-2"></div>
+          <!-- شريط تصفية التصنيفات ونوع العرض (بيع/إيجار) وعداد المنتجات -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <div id="store-filters" class="flex flex-wrap items-center gap-2"></div>
+              <div id="store-mode-filters" class="flex items-center gap-1.5"></div>
+            </div>
+            <span id="store-results-count" class="text-xs font-bold text-[var(--color-muted)] px-3 py-1.5 rounded-full bg-[var(--color-surface)] border border-[var(--color-border)]"></span>
+          </div>
 
           <!-- شبكة عرض المنتجات -->
           <div id="store-products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 dynamic-grid"></div>
@@ -989,7 +1018,7 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
       const mode = appState.theme.activeMode === 'dark' ? 'dark' : 'light';
       root.classList.toggle('dark', mode === 'dark');
 
-      const palette = appState.theme[mode] || MODE_PALETTES[mode];
+      const palette = Object.assign({}, MODE_PALETTES[mode], (appState.theme && appState.theme[mode]) || {});
       const f = appState.theme.fonts || {};
       if (window.PortfolioCore) {
         window.PortfolioCore.loadGoogleFontOnDemand(f.heading);
@@ -1012,6 +1041,12 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
       root.style.setProperty('--color-accent-soft', palette.accentSoft);
       root.style.setProperty('--color-tertiary', palette.tertiary || '#E06D53');
       root.style.setProperty('--color-tertiary-soft', palette.tertiarySoft || '#FDECE8');
+      root.style.setProperty('--color-danger', palette.danger || '#DB3736');
+      root.style.setProperty('--color-danger-soft', palette.dangerSoft || '#FDECEC');
+      root.setAttribute('data-global-card-style', (appState.theme && appState.theme.cardStyleMode === 'outlined') ? 'outlined' : 'filled');
+      if (window.PortfolioCore && window.PortfolioCore.ColorEngine) {
+        window.PortfolioCore.ColorEngine.syncRootAutoContrast(palette);
+      }
 
       const s1 = Math.min(100, Math.max(0, parseInt(appState.theme.sec1Percent ?? 25, 10)));
       const s2 = Math.min(100, Math.max(0, parseInt(appState.theme.sec2Percent ?? 15, 10)));
@@ -1021,15 +1056,19 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
       root.style.setProperty('--font-body', f.body || "'Tajawal', sans-serif");
       root.style.setProperty('--font-button', f.button || "'Cairo', sans-serif");
 
-      const iconEl = document.getElementById('theme-mode-icon');
+      if (window.PortfolioCore && window.PortfolioCore.ColorEngine && window.PortfolioCore.ColorEngine.updateThemeModeToggleIcon) {
+        window.PortfolioCore.ColorEngine.updateThemeModeToggleIcon(mode);
+      } else {
+        const iconEl = document.getElementById('theme-mode-icon');
+        if (iconEl) iconEl.setAttribute('data-lucide', mode === 'dark' ? 'sun' : 'moon');
+      }
       const labelEl = document.getElementById('theme-mode-label');
-      if (iconEl) iconEl.setAttribute('data-lucide', mode === 'dark' ? 'sun' : 'moon');
       if (labelEl) labelEl.textContent = mode === 'dark' ? tUI('الوضع الفاتح', 'lightModeLabel') : tUI('الوضع الداكن', 'darkModeLabel');
       const custom = (appState.sectionColors || {}).store_page;
       const mainSec = document.querySelector('main section');
       if (mainSec) {
         if (custom) {
-          if (custom.bg) { mainSec.style.setProperty('--color-bg', custom.bg); mainSec.style.backgroundColor = custom.bg; }
+          if (custom.bg) { mainSec.style.setProperty('--color-bg', custom.bg); if (window.PortfolioCore && window.PortfolioCore.ColorEngine) { window.PortfolioCore.ColorEngine.applyAutoContrastToElement(mainSec, custom.bg, custom.styleMode === 'outlined' ? 'outlined' : 'filled'); } else { mainSec.style.backgroundColor = custom.bg; } }
           if (custom.surface) mainSec.style.setProperty('--color-surface', custom.surface);
           if (custom.primary) mainSec.style.setProperty('--color-primary', custom.primary);
           if (custom.accent) { mainSec.style.setProperty('--color-accent', custom.accent); mainSec.style.setProperty('--color-accent-text', custom.accent); }
@@ -1184,6 +1223,39 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
       return `https://wa.me/${cleanWa}?text=${encodeURIComponent(msg)}`;
     }
 
+    let activeStoreMode = 'all';
+    let storeSearchQuery = '';
+
+    function handleStoreSearch(val) {
+      storeSearchQuery = String(val || '').trim();
+      const clr = document.getElementById('store-search-clear');
+      if (clr) clr.classList.toggle('hidden', !storeSearchQuery);
+      renderStore();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function clearStoreSearch() {
+      storeSearchQuery = '';
+      const inp = document.getElementById('store-search-input');
+      const clr = document.getElementById('store-search-clear');
+      if (inp) inp.value = '';
+      if (clr) clr.classList.add('hidden');
+      renderStore();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function setStoreMode(mode) {
+      activeStoreMode = mode;
+      renderStore();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    function resetStoreFilters() {
+      activeStoreCategory = 'all';
+      activeStoreMode = 'all';
+      clearStoreSearch();
+    }
+
     function setStoreCategory(catKey) {
       activeStoreCategory = catKey;
       renderStore();
@@ -1240,13 +1312,60 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
         </button>
       `).join('');
 
-      const filtered = activeStoreCategory === 'all'
-        ? products
-        : products.filter(p => (p.categoryAr || p.categoryEn || '').trim() === activeStoreCategory);
+      const modeEl = document.getElementById('store-mode-filters');
+      const hasRentProducts = products.some(p => p.forRent && p.rentRatePerHour);
+      if (modeEl) {
+        if (hasRentProducts) {
+          const modes = [
+            { id: 'all', lbl: isEn ? 'All Types' : 'الكل (بيع وإيجار)' },
+            { id: 'sale', lbl: isEn ? 'For Sale' : 'للبيع' },
+            { id: 'rent', lbl: isEn ? 'For Rent' : 'للإيجار' }
+          ];
+          modeEl.innerHTML = modes.map(m => `
+            <button type="button" onclick="setStoreMode('${m.id}')" class="px-3 py-2 rounded-[8px] font-heading font-bold text-xs transition border ${activeStoreMode === m.id
+              ? 'bg-[var(--color-accent)] text-[#151E1E] border-[var(--color-accent)] shadow-sm'
+              : 'bg-[var(--color-bg)] text-[var(--color-muted)] border-[var(--color-border)] hover:border-[var(--color-accent)]'}">
+              ${m.lbl}
+            </button>
+          `).join('');
+        } else {
+          modeEl.innerHTML = '';
+        }
+      }
+
+      const searchInputEl = document.getElementById('store-search-input');
+      if (searchInputEl) {
+        searchInputEl.placeholder = isEn ? 'Search products or specs...' : 'ابحث باسم المنتج أو المواصفات...';
+      }
+
+      const sq = storeSearchQuery.toLowerCase();
+      const filtered = products.filter(p => {
+        if (activeStoreCategory !== 'all' && (p.categoryAr || p.categoryEn || '').trim() !== activeStoreCategory) return false;
+        if (activeStoreMode === 'sale' && p.forSale === false) return false;
+        if (activeStoreMode === 'rent' && !(p.forRent && p.rentRatePerHour)) return false;
+        if (!sq) return true;
+        const hay = [p.nameAr, p.nameEn, p.descAr, p.descEn, p.categoryAr, p.categoryEn, p.conditionAr, p.conditionEn].filter(Boolean).join(' ').toLowerCase();
+        return hay.includes(sq);
+      });
+
+      const countEl = document.getElementById('store-results-count');
+      if (countEl) {
+        countEl.textContent = isEn
+          ? `Showing ${filtered.length} of ${products.length}`
+          : `عرض ${filtered.length} من ${products.length} منتج`;
+      }
 
       const grid = document.getElementById('store-products-grid');
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full p-12 text-center dynamic-card bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-muted)] font-bold">${isEn ? 'No products available in this category yet.' : 'لا توجد منتجات في هذا التصنيف حالياً.'}</div>`;
+        const resetLbl = isEn ? 'Reset Filters' : 'إعادة ضبط البحث والتصفية';
+        grid.innerHTML = `
+          <div class="col-span-full p-12 text-center dynamic-card bg-[var(--color-surface)] border border-[var(--color-border)] space-y-4">
+            <p class="text-[var(--color-muted)] font-bold">${isEn ? 'No matching products found.' : 'لا توجد منتجات مطابقة لخيارات البحث أو التصنيف الحالية.'}</p>
+            <button type="button" onclick="resetStoreFilters()" class="site-btn-sm site-btn-primary inline-flex items-center gap-1.5 font-heading font-extrabold">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+              <span>${resetLbl}</span>
+            </button>
+          </div>`;
         return;
       }
 
@@ -1263,7 +1382,7 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
         return `
           <article class="dynamic-card overflow-hidden bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)] shadow-sm hover:shadow-xl transition-all flex flex-col justify-between">
             <div>
-              <div onclick="openProductPreview('${prod.id}')" class="relative aspect-[4/3] bg-black overflow-hidden cursor-pointer group">
+              <div onclick="openProductPreview('${escapeHTML(prod.id)}')" class="relative aspect-[4/3] bg-black overflow-hidden cursor-pointer group">
                 <img src="${escapeHTML(cover)}" alt="${escapeHTML(title)}" onerror="this.onerror=null;this.src='https://placehold.co/800x600/172222/45B0AA?text=Product';" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                 ${cond ? `<span class="absolute top-3 right-3 px-2.5 py-1 rounded-[6px] bg-black/75 text-[#FCC54E] text-[11px] font-extrabold backdrop-blur-sm">${escapeHTML(cond)}</span>` : ''}
                 ${imgs.length > 1 ? `<span class="absolute bottom-3 left-3 px-2 py-0.5 rounded bg-black/70 text-white text-[10px] font-bold backdrop-blur-sm">+${imgs.length - 1}</span>` : ''}
@@ -1276,7 +1395,7 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
                     ${inStock ? (isEn ? 'Available' : 'متوفر') : (isEn ? 'Out of Stock' : 'نفدت الكمية')}
                   </span>
                 </div>
-                <h3 onclick="openProductPreview('${prod.id}')" class="font-heading text-lg font-extrabold text-[var(--color-text)] hover:text-[var(--color-primary)] cursor-pointer transition line-clamp-1">${escapeHTML(title)}</h3>
+                <h3 onclick="openProductPreview('${escapeHTML(prod.id)}')" class="font-heading text-lg font-extrabold text-[var(--color-text)] hover:text-[var(--color-primary)] cursor-pointer transition line-clamp-1">${escapeHTML(title)}</h3>
                 <p class="text-xs text-[var(--color-muted)] leading-relaxed line-clamp-2">${escapeHTML(desc)}</p>
               </div>
             </div>
@@ -1293,13 +1412,13 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
               ${inStock ? `
                 <div class="flex flex-wrap items-center gap-1.5">
                   ${prod.forSale !== false ? `
-                    <button type="button" onclick="openDirectCheckout('${prod.id}', 'sale')" class="flex-1 site-btn-sm site-btn-primary inline-flex items-center justify-center gap-1 font-extrabold shadow-sm">
+                    <button type="button" onclick="openDirectCheckout('${escapeHTML(prod.id)}', 'sale')" class="flex-1 site-btn-sm site-btn-primary inline-flex items-center justify-center gap-1 font-extrabold shadow-sm">
                       <i data-lucide="shopping-cart" class="w-3.5 h-3.5"></i>
                       <span>${isEn ? 'Buy' : 'شراء'}</span>
                     </button>
                   ` : ''}
                   ${prod.forRent && prod.rentRatePerHour ? `
-                    <button type="button" onclick="openDirectCheckout('${prod.id}', 'rent')" class="flex-1 site-btn-sm site-btn-accent inline-flex items-center justify-center gap-1 font-extrabold shadow-sm">
+                    <button type="button" onclick="openDirectCheckout('${escapeHTML(prod.id)}', 'rent')" class="flex-1 site-btn-sm site-btn-accent inline-flex items-center justify-center gap-1 font-extrabold shadow-sm">
                       <i data-lucide="clock" class="w-3.5 h-3.5"></i>
                       <span>${isEn ? 'Rent' : 'إيجار'}</span>
                     </button>
@@ -1389,7 +1508,7 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
 
       document.getElementById('ppm-price').textContent = prod.forSale !== false ? `${prod.price} ${curr}` : `${prod.rentRatePerHour || 0} ${curr}/${isEn ? 'hr' : 'س'}`;
       document.getElementById('ppm-wa-wrap').innerHTML = inStock
-        ? `<div class="flex flex-wrap gap-2">${prod.forSale !== false ? `<button type="button" onclick="closeProductPreview();openDirectCheckout('${prod.id}', 'sale')" class="flex-1 site-btn site-btn-primary inline-flex items-center justify-center gap-2 font-heading font-extrabold shadow-md"><i data-lucide="shopping-cart" class="w-4 h-4"></i><span>${isEn ? 'Buy Now' : 'شراء مباشر'}</span></button>` : ''}${prod.forRent && prod.rentRatePerHour ? `<button type="button" onclick="closeProductPreview();openDirectCheckout('${prod.id}', 'rent')" class="flex-1 site-btn site-btn-accent inline-flex items-center justify-center gap-2 font-heading font-extrabold shadow-md"><i data-lucide="clock" class="w-4 h-4"></i><span>${isEn ? 'Rent Now' : 'حجز إيجار'}</span></button>` : ''}<a href="${buildWhatsAppOrderUrl(prod)}" target="_blank" rel="noopener noreferrer" class="site-btn bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-emerald-500 text-emerald-500 inline-flex items-center justify-center gap-2 font-heading font-extrabold"><i data-lucide="message-circle" class="w-4 h-4"></i></a></div>`
+        ? `<div class="flex flex-wrap gap-2">${prod.forSale !== false ? `<button type="button" onclick="closeProductPreview();openDirectCheckout('${escapeHTML(prod.id)}', 'sale')" class="flex-1 site-btn site-btn-primary inline-flex items-center justify-center gap-2 font-heading font-extrabold shadow-md"><i data-lucide="shopping-cart" class="w-4 h-4"></i><span>${isEn ? 'Buy Now' : 'شراء مباشر'}</span></button>` : ''}${prod.forRent && prod.rentRatePerHour ? `<button type="button" onclick="closeProductPreview();openDirectCheckout('${escapeHTML(prod.id)}', 'rent')" class="flex-1 site-btn site-btn-accent inline-flex items-center justify-center gap-2 font-heading font-extrabold shadow-md"><i data-lucide="clock" class="w-4 h-4"></i><span>${isEn ? 'Rent Now' : 'حجز إيجار'}</span></button>` : ''}<a href="${buildWhatsAppOrderUrl(prod)}" target="_blank" rel="noopener noreferrer" class="site-btn bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-emerald-500 text-emerald-500 inline-flex items-center justify-center gap-2 font-heading font-extrabold"><i data-lucide="message-circle" class="w-4 h-4"></i></a></div>`
         : `<div class="w-full py-3 rounded-[8px] bg-[var(--color-bg)] border border-[var(--color-border)] text-center text-xs font-bold text-[var(--color-muted)]">${isEn ? 'Currently Out of Stock' : 'نفدت الكمية حالياً'}</div>`;
     }
 
@@ -1477,7 +1596,7 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
       document.getElementById('chk-payment-methods').innerHTML = methods.map((m, idx) => `
         <label class="block p-3 rounded-[10px] bg-[var(--color-bg)] border border-[var(--color-border)] hover:border-[var(--color-primary)] cursor-pointer transition">
           <div class="flex items-center gap-2.5">
-            <input type="radio" name="chk_pm" value="${m.id}" ${idx === 0 ? 'checked' : ''} onchange="selectedPaymentMethodId='${m.id}'" class="accent-[var(--color-primary)]" />
+            <input type="radio" name="chk_pm" value="${escapeHTML(m.id)}" ${idx === 0 ? 'checked' : ''} onchange="selectedPaymentMethodId='${escapeHTML(m.id)}'" class="accent-[var(--color-primary)]" />
             <span class="font-heading font-extrabold text-xs text-[var(--color-text)]">${escapeHTML(isEn ? (m.nameEn || m.nameAr) : (m.nameAr || m.nameEn))}</span>
           </div>
           ${m.details ? `<p class="text-[11px] text-[var(--color-muted)] mt-1 ps-6 leading-relaxed">${escapeHTML(m.details)}</p>` : ''}
@@ -1542,6 +1661,14 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
       const pmObj = methods.find(m => m.id === selectedPaymentMethodId) || methods[0];
       const pmLabel = pmObj ? (isEn ? (pmObj.nameEn || pmObj.nameAr) : (pmObj.nameAr || pmObj.nameEn)) : 'Direct';
 
+      const custName = (document.getElementById('chk-cust-name').value || '').trim();
+      const custPhone = (document.getElementById('chk-cust-phone').value || '').trim();
+      const custNotes = (document.getElementById('chk-cust-notes').value || '').trim();
+      if (!custName || !custPhone) {
+        showToast(isEn ? 'Please enter your name and phone number.' : 'يرجى إدخال الاسم ورقم الهاتف بشكل صحيح.');
+        return;
+      }
+
       const orderId = (isRent ? 'rent_' : 'ord_') + Date.now();
       const rentStart = isRent ? (document.getElementById('chk-rent-start').value || '') : '';
       const orderData = {
@@ -1559,21 +1686,19 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
         currency: curr,
         paymentMethodId: selectedPaymentMethodId,
         paymentMethodLabel: pmLabel,
-        customerName: document.getElementById('chk-cust-name').value.trim(),
-        customerPhone: document.getElementById('chk-cust-phone').value.trim(),
-        notes: document.getElementById('chk-cust-notes').value.trim(),
+        customerName: custName.slice(0, 120),
+        customerPhone: custPhone.slice(0, 40),
+        notes: custNotes.slice(0, 1000),
         status: 'new',
         isRead: false,
         createdAt: new Date().toISOString()
       };
 
       if (firebaseDb) {
-        firebaseDb.ref(`storeOrders/${orderId}`).set(orderData).catch(() => {});
+        firebaseDb.ref(`storeOrders/${orderId}`).set(orderData).catch(() => {
+          showToast(isEn ? 'Could not sync order to cloud; please confirm via WhatsApp.' : 'تعذر مزامنة الطلب سحابياً؛ يمكنك تأكيده عبر واتساب.');
+        });
       }
-      if (!appState.store) appState.store = {};
-      if (!Array.isArray(appState.store.orders)) appState.store.orders = [];
-      appState.store.orders.unshift(orderData);
-      try { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState)); } catch (err) {}
 
       document.getElementById('chk-form').classList.add('hidden');
       document.getElementById('chk-success-view').classList.remove('hidden');
@@ -1647,6 +1772,22 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
       renderStore();
       if (window.lucide) window.lucide.createIcons();
     }
+
+    window.addEventListener('scroll', () => {
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = docHeight > 0 ? Math.min(100, (window.scrollY / docHeight) * 100) : 0;
+      const bar = document.getElementById('reading-progress-fill');
+      if (bar) bar.style.width = `${progress}%`;
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const chkModal = document.getElementById('direct-checkout-modal');
+        if (chkModal && !chkModal.classList.contains('hidden')) { closeDirectCheckout(); return; }
+        const prevModal = document.getElementById('product-preview-modal');
+        if (prevModal && !prevModal.classList.contains('hidden')) { closeProductPreview(); }
+      }
+    });
 
     window.onload = function () {
       trackVisitCounterLocal();
