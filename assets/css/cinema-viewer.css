@@ -1,0 +1,682 @@
+/* ==========================================================================
+   Cinematic Project Showcase Viewer (Shared Across index.html, works.html, store.html)
+   Scoped strictly to #lightbox-modal so zero conflicts with page styles.
+   ========================================================================== */
+
+#lightbox-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(6, 10, 11, 0.94);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.34s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.34s ease;
+}
+
+#lightbox-modal.cinema-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+#lightbox-modal .cinema-shell {
+  position: relative;
+  width: 100vw;
+  height: 100dvh;
+  height: 100vh;
+  overflow: hidden;
+  color: #F4F8F8;
+  transform: scale(0.96);
+  opacity: 0;
+  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.34s ease;
+}
+
+#lightbox-modal.cinema-open .cinema-shell {
+  transform: scale(1);
+  opacity: 1;
+}
+
+/* Dynamic Ambient Glow behind active media */
+#lightbox-modal .cinema-ambient-glow {
+  position: absolute;
+  inset: -12%;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  filter: blur(85px) saturate(1.55) brightness(0.68);
+  opacity: 0.44;
+  transform: scale(1.12);
+  pointer-events: none;
+  transition: background-image 0.55s ease, opacity 0.55s ease;
+}
+
+#lightbox-modal .cinema-ambient-vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: radial-gradient(circle at center, rgba(6, 10, 11, 0.14) 0%, rgba(6, 10, 11, 0.72) 100%);
+  pointer-events: none;
+}
+
+/* Glassmorphism surfaces */
+#lightbox-modal .cinema-glass {
+  background: rgba(14, 21, 22, 0.62);
+  backdrop-filter: blur(20px) saturate(1.35);
+  -webkit-backdrop-filter: blur(20px) saturate(1.35);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 14px 40px -8px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  color: #F4F8F8;
+}
+
+#lightbox-modal .cinema-glass-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background: rgba(14, 21, 22, 0.58);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #F4F8F8;
+  box-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.45);
+  transition: background-color 0.22s ease, border-color 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), color 0.22s ease, box-shadow 0.22s ease;
+  cursor: pointer;
+}
+
+#lightbox-modal .cinema-glass-btn:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.34);
+  transform: translateY(-1px);
+}
+
+#lightbox-modal .cinema-glass-btn.is-active {
+  background: var(--color-primary, #2D8883);
+  border-color: var(--color-primary, #2D8883);
+  color: var(--color-primary-text, #FFFFFF);
+  box-shadow: 0 0 22px -2px color-mix(in srgb, var(--color-primary, #2D8883) 65%, transparent);
+}
+
+#lightbox-modal .cinema-close-btn:hover {
+  background: #E21F32;
+  border-color: #E21F32;
+  color: #FFFFFF;
+}
+
+/* Floating Top Bar */
+#lightbox-modal .cinema-topbar {
+  position: absolute;
+  top: 0;
+  inset-inline: 0;
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.15rem;
+  background: linear-gradient(to bottom, rgba(6, 10, 11, 0.74) 0%, rgba(6, 10, 11, 0) 100%);
+  pointer-events: none;
+  transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#lightbox-modal .cinema-topbar > * {
+  pointer-events: auto;
+}
+
+/* Center Stage */
+#lightbox-modal #lightbox-swipe-zone {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4.5rem 1.25rem 6.25rem;
+  box-sizing: border-box;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+#lightbox-modal.cinema-true-fs #lightbox-swipe-zone {
+  padding: 0.5rem;
+}
+
+#lightbox-modal .cinema-media-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Image with smooth click-to-zoom & pan */
+#lightbox-modal #lightbox-img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 28px 70px -16px rgba(0, 0, 0, 0.72);
+  user-select: none;
+  -webkit-user-drag: none;
+  cursor: zoom-in;
+  transform-origin: center center;
+  will-change: transform, opacity;
+  transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease, border-radius 0.28s ease;
+}
+
+#lightbox-modal.cinema-true-fs #lightbox-img {
+  border-radius: 4px;
+}
+
+#lightbox-modal #lightbox-img.is-zoomed {
+  cursor: grab;
+  border-radius: 4px;
+}
+
+#lightbox-modal #lightbox-img.is-dragging {
+  cursor: grabbing;
+  transition: none;
+}
+
+/* Video & Iframe */
+#lightbox-modal .cinema-video-wrap {
+  position: relative;
+  max-width: 100%;
+  max-height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+#lightbox-modal #lightbox-video {
+  max-width: 100%;
+  max-height: calc(100dvh - 11.5rem);
+  width: auto;
+  height: auto;
+  border-radius: 12px;
+  background: #000;
+  box-shadow: 0 28px 70px -16px rgba(0, 0, 0, 0.76);
+  cursor: pointer;
+}
+
+#lightbox-modal.cinema-true-fs #lightbox-video {
+  max-height: 98dvh;
+  border-radius: 4px;
+}
+
+#lightbox-modal #lightbox-iframe {
+  width: min(92vw, 1180px);
+  aspect-ratio: 16 / 9;
+  max-height: calc(100dvh - 11.5rem);
+  border-radius: 12px;
+  border: 0;
+  background: #000;
+  box-shadow: 0 28px 70px -16px rgba(0, 0, 0, 0.76);
+}
+
+/* Minimalist Custom Floating Video Controls */
+#lightbox-modal .cinema-video-controls {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  width: min(92%, 520px);
+  padding: 0.55rem 0.9rem;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  transition: opacity 0.32s ease, transform 0.32s ease;
+}
+
+#lightbox-modal .cinema-vbtn {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.18s ease, transform 0.18s ease, color 0.18s ease;
+}
+
+#lightbox-modal .cinema-vbtn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: scale(1.07);
+}
+
+#lightbox-modal .cinema-vbtn.is-loop-on {
+  background: var(--color-primary, #2D8883);
+  border-color: var(--color-primary, #2D8883);
+  color: var(--color-primary-text, #FFFFFF);
+}
+
+#lightbox-modal .cinema-progress-track {
+  position: relative;
+  flex: 1;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+
+#lightbox-modal .cinema-progress-rail {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+  transition: height 0.18s ease;
+}
+
+#lightbox-modal .cinema-progress-track:hover .cinema-progress-rail {
+  height: 6px;
+}
+
+#lightbox-modal .cinema-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-primary, #2D8883), var(--color-accent, #FAB627));
+  transition: width 0.08s linear;
+}
+
+#lightbox-modal .cinema-vtime {
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.85);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Media Crossfade + Directional Slide Animations */
+@keyframes cinemaMediaNext {
+  0% { opacity: 0; transform: translateX(-28px) scale(0.98); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes cinemaMediaPrev {
+  0% { opacity: 0; transform: translateX(28px) scale(0.98); }
+  100% { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes cinemaMediaFade {
+  0% { opacity: 0; transform: scale(0.975); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+#lightbox-modal .cinema-anim-next {
+  animation: cinemaMediaNext 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#lightbox-modal .cinema-anim-prev {
+  animation: cinemaMediaPrev 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+#lightbox-modal .cinema-anim-fade {
+  animation: cinemaMediaFade 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Floating Navigation Arrows */
+#lightbox-modal .cinema-nav-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 28;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  transition: opacity 0.35s ease, transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.22s ease;
+}
+
+#lightbox-modal .cinema-nav-arrow:hover {
+  transform: translateY(-50%) scale(1.09);
+  background: var(--color-primary, #2D8883);
+  border-color: var(--color-primary, #2D8883);
+  color: var(--color-primary-text, #FFFFFF);
+}
+
+#lightbox-modal #lb-prev-img-btn {
+  right: 1.25rem;
+}
+
+#lightbox-modal #lb-next-img-btn {
+  left: 1.25rem;
+}
+
+/* Floating Bottom Thumbnails Dock (macOS-dock-style) */
+#lightbox-modal .cinema-dock-wrapper {
+  position: absolute;
+  bottom: 1.15rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 32;
+  max-width: min(92vw, 760px);
+  transition: opacity 0.38s ease, transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+#lightbox-modal #lightbox-thumbnails {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 999px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+#lightbox-modal #lightbox-thumbnails::-webkit-scrollbar {
+  display: none;
+}
+
+#lightbox-modal .cinema-dock-item {
+  position: relative;
+  width: 62px;
+  height: 44px;
+  border-radius: 10px;
+  overflow: visible;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  background: rgba(0, 0, 0, 0.45);
+  flex-shrink: 0;
+  cursor: pointer;
+  opacity: 0.72;
+  transform-origin: bottom center;
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+#lightbox-modal .cinema-dock-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 8px;
+  display: block;
+}
+
+#lightbox-modal .cinema-dock-item:hover {
+  opacity: 1;
+  transform: scale(1.2) translateY(-5px);
+  border-color: rgba(255, 255, 255, 0.65);
+  z-index: 3;
+}
+
+#lightbox-modal .cinema-dock-item:hover + .cinema-dock-item,
+#lightbox-modal .cinema-dock-item:has(+ .cinema-dock-item:hover) {
+  transform: scale(1.08) translateY(-2px);
+  opacity: 0.92;
+}
+
+#lightbox-modal .cinema-dock-item.is-active {
+  opacity: 1;
+  border-color: var(--color-primary, #2D8883);
+  transform: scale(1.12) translateY(-3px);
+  box-shadow: 0 0 18px 0 color-mix(in srgb, var(--color-primary, #2D8883) 70%, transparent);
+}
+
+#lightbox-modal .cinema-dock-item.is-active::after {
+  content: '';
+  position: absolute;
+  bottom: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--color-accent, #FAB627);
+  box-shadow: 0 0 8px var(--color-accent, #FAB627);
+}
+
+/* Floating Collapsible "Other Projects" Drawer (Right side in RTL, Left in LTR) */
+#lightbox-modal #lightbox-other-projects-aside {
+  position: absolute;
+  top: 4.75rem;
+  bottom: 1.25rem;
+  inset-inline-start: 1.15rem;
+  width: min(340px, 88vw);
+  z-index: 42;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(28px);
+  transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+}
+
+html[dir="ltr"] #lightbox-modal #lightbox-other-projects-aside {
+  transform: translateX(-28px);
+}
+
+#lightbox-modal #lightbox-other-projects-aside.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+#lightbox-modal .cinema-project-card {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.55rem;
+  border-radius: 12px;
+  text-align: start;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: #F4F8F8;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+#lightbox-modal .cinema-project-card:hover {
+  background: rgba(255, 255, 255, 0.11);
+  border-color: rgba(255, 255, 255, 0.25);
+  transform: translateY(-1px);
+}
+
+#lightbox-modal .cinema-project-card.is-current {
+  background: color-mix(in srgb, var(--color-primary, #2D8883) 26%, rgba(14, 21, 22, 0.7));
+  border-color: var(--color-primary, #2D8883);
+  box-shadow: 0 0 18px -6px color-mix(in srgb, var(--color-primary, #2D8883) 65%, transparent);
+}
+
+/* Floating Project Info Glass Panel (Left side in RTL, Right in LTR) */
+#lightbox-modal #lightbox-details-panel {
+  position: absolute;
+  top: 4.75rem;
+  bottom: 1.25rem;
+  inset-inline-end: 1.15rem;
+  width: min(360px, 90vw);
+  z-index: 42;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-28px);
+  transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+}
+
+html[dir="ltr"] #lightbox-modal #lightbox-details-panel {
+  transform: translateX(28px);
+}
+
+#lightbox-modal #lightbox-details-panel.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+/* Content Stagger Fade-Up when switching projects */
+@keyframes cinemaStaggerUp {
+  0% { opacity: 0; transform: translateY(14px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+#lightbox-modal .cinema-stagger-active .cinema-stagger-item {
+  animation: cinemaStaggerUp 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--stagger-i, 0) * 55ms);
+}
+
+/* Discreet Admin Floating Menu */
+#lightbox-modal .cinema-admin-menu {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  inset-inline-end: 0;
+  min-width: 148px;
+  padding: 0.4rem;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  z-index: 50;
+}
+
+#lightbox-modal .cinema-admin-menu.hidden {
+  display: none;
+}
+
+/* Idle Auto-Fade (dim floating controls so artwork shines uninterrupted) */
+#lightbox-modal.cinema-ui-idle .cinema-topbar,
+#lightbox-modal.cinema-ui-idle .cinema-nav-arrow,
+#lightbox-modal.cinema-ui-idle .cinema-dock-wrapper,
+#lightbox-modal.cinema-ui-idle .cinema-video-controls,
+#lightbox-modal.cinema-ui-idle .cinema-mobile-bar {
+  opacity: 0.08;
+}
+
+#lightbox-modal.cinema-ui-idle.cinema-true-fs .cinema-topbar,
+#lightbox-modal.cinema-ui-idle.cinema-true-fs .cinema-dock-wrapper,
+#lightbox-modal.cinema-ui-idle.cinema-true-fs .cinema-nav-arrow {
+  opacity: 0;
+}
+
+/* Sheet Backdrop (Mobile & Drawer Dismiss) */
+#lightbox-modal .cinema-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 38;
+  background: rgba(0, 0, 0, 0.42);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s ease;
+}
+
+#lightbox-modal .cinema-sheet-backdrop.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Mobile Compact Floating Bottom Action Bar */
+#lightbox-modal .cinema-mobile-bar {
+  display: none;
+}
+
+#lightbox-modal .cinema-sheet-handle {
+  display: none;
+}
+
+/* Responsive Mobile Experience (< 768px): 9:16 edge-to-edge + slide-up bottom sheets */
+@media (max-width: 767px) {
+  #lightbox-modal .cinema-topbar {
+    padding: 0.65rem 0.75rem;
+  }
+
+  #lightbox-modal .cinema-desktop-only {
+    display: none !important;
+  }
+
+  #lightbox-modal #lightbox-swipe-zone {
+    padding: 3.6rem 0.35rem 7.8rem;
+  }
+
+  #lightbox-modal #lightbox-img,
+  #lightbox-modal #lightbox-video {
+    max-height: calc(100dvh - 11.4rem);
+    border-radius: 10px;
+  }
+
+  #lightbox-modal .cinema-nav-arrow {
+    width: 38px;
+    height: 38px;
+  }
+  #lightbox-modal #lb-prev-img-btn { right: 0.45rem; }
+  #lightbox-modal #lb-next-img-btn { left: 0.45rem; }
+
+  #lightbox-modal .cinema-dock-wrapper {
+    bottom: 4.35rem;
+    max-width: 94vw;
+  }
+
+  #lightbox-modal .cinema-dock-item {
+    width: 48px;
+    height: 36px;
+  }
+
+  #lightbox-modal .cinema-mobile-bar {
+    position: absolute;
+    bottom: 0.75rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 35;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.55rem;
+    border-radius: 999px;
+    transition: opacity 0.35s ease;
+  }
+
+  #lightbox-modal .cinema-mobile-bar .cinema-glass-btn {
+    padding: 0.5rem 0.85rem;
+    font-size: 12px;
+    font-weight: 700;
+    border-radius: 999px;
+    min-height: 40px;
+  }
+
+  /* Transform Side Drawers into Smooth Slide-Up Bottom Sheets on Mobile */
+  #lightbox-modal #lightbox-other-projects-aside,
+  #lightbox-modal #lightbox-details-panel {
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    inset-inline: 0;
+    width: 100%;
+    max-height: 76dvh;
+    border-radius: 22px 22px 0 0;
+    transform: translateY(104%) !important;
+    opacity: 0;
+  }
+
+  #lightbox-modal #lightbox-other-projects-aside.is-open,
+  #lightbox-modal #lightbox-details-panel.is-open {
+    transform: translateY(0) !important;
+    opacity: 1;
+  }
+
+  #lightbox-modal .cinema-sheet-handle {
+    display: block;
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.28);
+    margin: 0.55rem auto 0.2rem;
+    flex-shrink: 0;
+  }
+}
