@@ -233,10 +233,12 @@
   /* -------------------- Custom Minimalist Floating Video Player -------------------- */
   function syncVideoControlsUI() {
     const vid = $('lightbox-video');
+    const vidWrap = $('lb-video-wrap');
     const ctrl = $('lb-video-controls');
     if (!vid || !ctrl) return;
-    const isVisible = !vid.classList.contains('hidden');
+    const isVisible = !vid.classList.contains('hidden') && (!vidWrap || !vidWrap.classList.contains('hidden'));
     ctrl.classList.toggle('hidden', !isVisible);
+    if (vidWrap && !isVisible) vidWrap.classList.add('hidden');
     if (!isVisible) return;
 
     vid.loop = state.videoLoop;

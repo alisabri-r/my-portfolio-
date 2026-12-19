@@ -680,3 +680,13 @@ html[dir="ltr"] #lightbox-modal #lightbox-details-panel {
     flex-shrink: 0;
   }
 }
+
+/* ضمان إخفاء العناصر المخفية (.hidden) فوق جميع قواعد display:flex داخل العارض */
+#lightbox-modal .hidden,
+#lightbox-modal .cinema-video-wrap.hidden,
+#lightbox-modal .cinema-video-controls.hidden,
+#lightbox-modal .cinema-glass-btn.hidden,
+#lightbox-modal .cinema-dock-wrapper.hidden,
+#lightbox-modal .cinema-nav-arrow.hidden {
+  display: none !important;
+}
