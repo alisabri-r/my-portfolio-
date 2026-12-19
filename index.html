@@ -264,11 +264,6 @@
               </p>
             </div>
 
-            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--color-primary-soft)] border border-[var(--color-primary)]/25 text-[var(--color-primary)] text-sm font-bold">
-              <span class="w-2 h-2 rounded-full bg-[var(--color-primary)] animate-pulse"></span>
-              <span id="hero-badge">متاح لاستقبال مشاريع التصوير والتصميم لعام 2026</span>
-            </div>
-
             <p id="hero-bio" class="text-[var(--color-muted)] leading-relaxed max-w-2xl mx-auto lg:mx-0">
               أجمع بين عدسة الكاميرا الدقيقة وريشة التصميم الإبداعي لصناعة قصص بصرية لا تُنسى. متخصص في تصوير المنتجات والبورتريه وتصميم الهويات البصرية المتكاملة التي تمنح علامتك التجارية حضراً استثنائياً.
             </p>
@@ -4192,7 +4187,7 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
         if (el) el.textContent = brandSub;
       });
 
-      document.getElementById('hero-badge').textContent = getLocalizedField('profile', null, 'badge', p.badge);
+      const _heroBadgeEl = document.getElementById('hero-badge'); if (_heroBadgeEl) _heroBadgeEl.textContent = getLocalizedField('profile', null, 'badge', p.badge);
       document.getElementById('hero-headline').textContent = getLocalizedField('profile', null, 'headline', p.headline);
       document.getElementById('hero-tagline').textContent = getLocalizedField('profile', null, 'tagline', p.tagline);
       document.getElementById('hero-bio').textContent = getLocalizedField('profile', null, 'bio', p.bio);
@@ -4224,9 +4219,11 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
       const socialsBar = document.getElementById('hero-socials-bar');
       if (socialsBar) {
         socialsBar.innerHTML = (appState.contact.socialLinks || []).map(s => {
-          const iconHtml = s.icon
-            ? `<i data-lucide="${escapeHTML(s.icon)}" class="w-4 h-4"></i>`
-            : `<span class="font-heading font-black text-xs">${escapeHTML(s.text || '🔗')}</span>`;
+          const iconHtml = s.customIcon
+            ? `<img src="${escapeHTML(s.customIcon)}" alt="${escapeHTML(s.label)}" class="w-5 h-5 object-contain rounded-[4px]" />`
+            : (s.icon
+              ? `<i data-lucide="${escapeHTML(s.icon)}" class="w-4 h-4"></i>`
+              : `<span class="font-heading font-black text-xs">${escapeHTML(s.text || '🔗')}</span>`);
           return `
             <div class="relative inline-flex items-center">
               <a href="${escapeHTML(sanitizeUrl(s.url))}" target="_blank" rel="noopener noreferrer" title="${escapeHTML(s.label)}" class="w-10 h-10 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)] hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)] text-[var(--color-text)] hover:text-[var(--color-primary-text)] flex items-center justify-center transition">
@@ -5154,7 +5151,10 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
                   return `
                     <div>
                       <div class="flex items-center justify-between text-xs font-bold mb-1.5 gap-2">
-                        <span class="text-[var(--color-text)]">${escapeHTML(skName)}</span>
+                        <span class="inline-flex items-center gap-2 text-[var(--color-text)] min-w-0">
+                          ${sk.customIcon ? `<img src="${escapeHTML(sk.customIcon)}" alt="" class="w-6 h-6 rounded-[6px] object-contain shrink-0 bg-[var(--color-bg)] border border-[var(--color-border)] p-0.5" />` : ''}
+                          <span class="truncate">${escapeHTML(skName)}</span>
+                        </span>
                         <div class="flex items-center gap-1.5">
                           <span class="text-[var(--color-primary)] font-extrabold" dir="ltr">${score10} / 10</span>
                           <div class="admin-only-flex hidden items-center gap-1 no-print">
@@ -5996,23 +5996,111 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
       if (window.lucide) window.lucide.createIcons();
     }
 
+    function syncCustomIconPreview(urlInputId, previewImgId, previewEmptyId, clearBtnId) {
+      const inp = document.getElementById(urlInputId);
+      const img = document.getElementById(previewImgId);
+      const empty = document.getElementById(previewEmptyId);
+      const clr = document.getElementById(clearBtnId);
+      const val = inp ? inp.value.trim() : '';
+      if (img) {
+        if (val) { img.src = val; img.classList.remove('hidden'); }
+        else { img.removeAttribute('src'); img.classList.add('hidden'); }
+      }
+      if (empty) empty.classList.toggle('hidden', !!val);
+      if (clr) clr.classList.toggle('hidden', !val);
+    }
+
+    function handleCustomIconUploadForInput(fileInput, urlInputId, previewImgId, previewEmptyId, clearBtnId) {
+      const file = fileInput && fileInput.files && fileInput.files[0];
+      if (!file) return;
+      const isSvg = file.type === 'image/svg+xml' || /\.svg$/i.test(file.name);
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const dataUrl = ev.target.result;
+        const applyVal = finalUrl => {
+          const inp = document.getElementById(urlInputId);
+          if (inp) inp.value = finalUrl;
+          syncCustomIconPreview(urlInputId, previewImgId, previewEmptyId, clearBtnId);
+          showToast('تم رفع الأيقونة بنجاح', 'success');
+        };
+        if (isSvg) {
+          applyVal(dataUrl);
+          return;
+        }
+        const imgObj = new Image();
+        imgObj.onload = () => {
+          try {
+            const maxDim = 160;
+            let w = imgObj.naturalWidth || maxDim;
+            let h = imgObj.naturalHeight || maxDim;
+            if (w > maxDim || h > maxDim) {
+              const scale = Math.min(maxDim / w, maxDim / h);
+              w = Math.max(1, Math.round(w * scale));
+              h = Math.max(1, Math.round(h * scale));
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, w, h);
+            ctx.drawImage(imgObj, 0, 0, w, h);
+            applyVal(canvas.toDataURL('image/png'));
+          } catch (e) {
+            applyVal(dataUrl);
+          }
+        };
+        imgObj.onerror = () => applyVal(dataUrl);
+        imgObj.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearCustomIconInput(urlInputId, previewImgId, previewEmptyId, clearBtnId) {
+      const inp = document.getElementById(urlInputId);
+      if (inp) inp.value = '';
+      syncCustomIconPreview(urlInputId, previewImgId, previewEmptyId, clearBtnId);
+    }
+
     function openSkillModal(id = null, defaultCatId = null) {
       const item = id ? (appState.skills || []).find(x => x.id === id) : null;
+      const existingIcon = (item && item.customIcon) ? item.customIcon : '';
       const catOptions = (appState.skillCategories || []).map(c => `<option value="${c.id}" ${(item ? item.category === c.id : c.id === defaultCatId) ? 'selected' : ''}>${escapeHTML(c.title)}</option>`).join('');
       openEntityModal({
         title: item ? 'تعديل مهارة' : 'إضافة مهارة',
         fieldsHTML: `
-          <input type="text" id="ent-sk-name" required value="${item ? escapeHTML(item.name) : ''}" placeholder="اسم المهارة / البرنامج" class="form-field-input w-full px-3.5 py-2 text-xs" />
+          <input type="text" id="ent-sk-name" required value="${item ? escapeHTML(item.name) : ''}" placeholder="اسم المهارة / البرنامج (مثال: Adobe Photoshop)" class="form-field-input w-full px-3.5 py-2 text-xs" />
           <select id="ent-sk-cat" class="form-field-input w-full px-3.5 py-2 text-xs">${catOptions}</select>
           <input type="number" id="ent-sk-lvl" min="1" max="10" step="0.1" required value="${item ? getSkillOutOf10(item.level) : 9}" placeholder="التقييم من 10 (مثال: 9.5)" class="form-field-input w-full px-3.5 py-2 text-xs" />
+          <div class="p-3 rounded-[10px] bg-[var(--color-bg)] border border-[var(--color-border)] space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-[var(--color-text)]">أيقونة التطبيق / المهارة (اختياري)</span>
+              <button type="button" id="ent-sk-icon-clear" onclick="clearCustomIconInput('ent-sk-icon-url','ent-sk-icon-prev','ent-sk-icon-empty','ent-sk-icon-clear')" class="${existingIcon ? '' : 'hidden'} text-[11px] font-bold text-[var(--color-danger)] hover:underline">إزالة الأيقونة</button>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center shrink-0 overflow-hidden p-1">
+                <img id="ent-sk-icon-prev" src="${escapeHTML(existingIcon)}" alt="" class="${existingIcon ? '' : 'hidden'} w-full h-full object-contain" />
+                <i id="ent-sk-icon-empty" data-lucide="image-plus" class="${existingIcon ? 'hidden' : ''} w-5 h-5 text-[var(--color-muted)]"></i>
+              </div>
+              <div class="flex-1 space-y-2 min-w-0">
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] site-btn-primary text-[11px] font-bold cursor-pointer">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  <span>رفع أيقونة (PNG / SVG / JPG)</span>
+                  <input type="file" accept="image/*,.svg" class="hidden" onchange="handleCustomIconUploadForInput(this,'ent-sk-icon-url','ent-sk-icon-prev','ent-sk-icon-empty','ent-sk-icon-clear')" />
+                </label>
+                <input type="text" id="ent-sk-icon-url" dir="ltr" value="${escapeHTML(existingIcon)}" oninput="syncCustomIconPreview('ent-sk-icon-url','ent-sk-icon-prev','ent-sk-icon-empty','ent-sk-icon-clear')" placeholder="أو الصق رابط أيقونة مباشر (https://...)" class="form-field-input w-full px-2.5 py-1.5 text-[11px]" />
+              </div>
+            </div>
+          </div>
         `,
         onSave: () => {
           const rawVal = parseFloat(document.getElementById('ent-sk-lvl').value) || 9;
+          const customIconVal = (document.getElementById('ent-sk-icon-url') ? document.getElementById('ent-sk-icon-url').value.trim() : '');
           const obj = {
             id: item ? item.id : ('sk_' + Date.now()),
             name: document.getElementById('ent-sk-name').value.trim(),
             category: document.getElementById('ent-sk-cat').value,
-            level: Math.min(10, Math.max(1, Math.round(rawVal * 10) / 10))
+            level: Math.min(10, Math.max(1, Math.round(rawVal * 10) / 10)),
+            customIcon: customIconVal
           };
           if (item) {
             const idx = appState.skills.findIndex(x => x.id === item.id);
@@ -6039,8 +6127,19 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
       if (window.lucide) window.lucide.createIcons();
     }
 
+    async function deleteSocialLinkById(id) {
+      const ok = await showConfirmDialog({ title: 'حذف رابط التواصل', message: 'هل أنت متأكد من حذف منصة التواصل هذه؟', confirmText: 'نعم، احذف' });
+      if (!ok) return;
+      appState.contact.socialLinks = (appState.contact.socialLinks || []).filter(s => s.id !== id);
+      saveState();
+      closeEntityModal();
+      renderProfileAndHero();
+      if (window.lucide) window.lucide.createIcons();
+    }
+
     function openSocialLinkModal(id = null) {
       const item = id ? (appState.contact.socialLinks || []).find(s => s.id === id) : null;
+      const existingIcon = (item && item.customIcon) ? item.customIcon : '';
       openEntityModal({
         title: item ? 'تعديل رابط تواصل' : 'إضافة رابط تواصل',
         fieldsHTML: `
@@ -6049,15 +6148,38 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
           <select id="ent-soc-icon" class="form-field-input w-full px-3.5 py-2 text-xs">
             ${SOCIAL_ICON_OPTIONS.map(o => `<option value="${o.icon}|${o.text}" ${item && item.icon === o.icon && item.text === o.text ? 'selected' : ''}>${o.label}</option>`).join('')}
           </select>
+          <div class="p-3 rounded-[10px] bg-[var(--color-bg)] border border-[var(--color-border)] space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold text-[var(--color-text)]">أيقونة مخصصة للمنصة (رفع يدوي اختياري)</span>
+              <button type="button" id="ent-soc-icon-clear" onclick="clearCustomIconInput('ent-soc-icon-url','ent-soc-icon-prev','ent-soc-icon-empty','ent-soc-icon-clear')" class="${existingIcon ? '' : 'hidden'} text-[11px] font-bold text-[var(--color-danger)] hover:underline">إزالة الأيقونة</button>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-center shrink-0 overflow-hidden p-1">
+                <img id="ent-soc-icon-prev" src="${escapeHTML(existingIcon)}" alt="" class="${existingIcon ? '' : 'hidden'} w-full h-full object-contain" />
+                <i id="ent-soc-icon-empty" data-lucide="image-plus" class="${existingIcon ? 'hidden' : ''} w-5 h-5 text-[var(--color-muted)]"></i>
+              </div>
+              <div class="flex-1 space-y-2 min-w-0">
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[7px] site-btn-primary text-[11px] font-bold cursor-pointer">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  <span>رفع أيقونة (PNG / SVG / JPG)</span>
+                  <input type="file" accept="image/*,.svg" class="hidden" onchange="handleCustomIconUploadForInput(this,'ent-soc-icon-url','ent-soc-icon-prev','ent-soc-icon-empty','ent-soc-icon-clear')" />
+                </label>
+                <input type="text" id="ent-soc-icon-url" dir="ltr" value="${escapeHTML(existingIcon)}" oninput="syncCustomIconPreview('ent-soc-icon-url','ent-soc-icon-prev','ent-soc-icon-empty','ent-soc-icon-clear')" placeholder="أو الصق رابط أيقونة مباشر (https://...)" class="form-field-input w-full px-2.5 py-1.5 text-[11px]" />
+              </div>
+            </div>
+          </div>
+          ${item ? `<button type="button" onclick="deleteSocialLinkById('${escapeHTML(item.id)}')" class="w-full py-2 rounded-[8px] bg-[var(--color-danger-soft)] text-[var(--color-danger)] text-xs font-extrabold">حذف هذه المنصة</button>` : ''}
         `,
         onSave: () => {
           const [icon, text] = document.getElementById('ent-soc-icon').value.split('|');
+          const customIconVal = (document.getElementById('ent-soc-icon-url') ? document.getElementById('ent-soc-icon-url').value.trim() : '');
           const obj = {
             id: item ? item.id : ('soc_' + Date.now()),
             label: document.getElementById('ent-soc-lbl').value.trim(),
             url: document.getElementById('ent-soc-url').value.trim(),
             icon: icon || '',
-            text: text || ''
+            text: text || '',
+            customIcon: customIconVal
           };
           if (item) {
             const idx = appState.contact.socialLinks.findIndex(s => s.id === item.id);
@@ -6350,7 +6472,7 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
       if (skillsEl) {
         skillsEl.innerHTML = (appState.skills || []).map(s => `
           <div class="p-2.5 rounded-[8px] bg-[var(--color-surface)] border border-[var(--color-border)] flex items-center justify-between gap-2 text-xs">
-            <span class="font-bold truncate">${escapeHTML(s.name)} (${getSkillOutOf10(s.level)}/10)</span>
+            <span class="inline-flex items-center gap-2 font-bold truncate min-w-0">${s.customIcon ? `<img src="${escapeHTML(s.customIcon)}" alt="" class="w-5 h-5 rounded object-contain shrink-0 bg-[var(--color-bg)] border border-[var(--color-border)] p-0.5" />` : ''}<span class="truncate">${escapeHTML(s.name)} (${getSkillOutOf10(s.level)}/10)</span></span>
             <div class="flex items-center gap-1 shrink-0">
               <button type="button" onclick="openSkillModal('${s.id}')" class="px-2 py-1 rounded bg-[var(--color-bg)] border border-[var(--color-border)]">تعديل</button>
               <button type="button" onclick="deleteSkillById('${s.id}')" class="px-2 py-1 rounded bg-[var(--color-danger-soft)] text-[var(--color-danger)]">حذف</button>
@@ -7643,28 +7765,48 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
         eduRows += `<tr>${eduHtml[i]}<td style="width:2%;"></td>${eduHtml[i+1] || '<td style="width:49%;"></td>'}</tr><tr><td colspan="3" style="height:8px;"></td></tr>`;
       }
 
+      const pdfTheme = Object.assign({}, MODE_PALETTES.light, (appState.theme && appState.theme.light) || {});
+      const pdfPrimary = pdfTheme.primary || '#2D8883';
+      const pdfPrimarySoft = pdfTheme.primarySoft || '#E8F4F3';
+
+      const socialBadgesHtml = (appState.contact && Array.isArray(appState.contact.socialLinks) && appState.contact.socialLinks.length > 0)
+        ? `<div style="margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;">${appState.contact.socialLinks.map(s => `
+            <span style="display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:5px;border:1px solid #DCE4E4;background:#F4F7F7;font-size:10px;font-weight:700;color:#151E1E;">
+              ${s.customIcon ? `<img src="${escapeHTML(s.customIcon)}" alt="" style="width:13px;height:13px;object-fit:contain;border-radius:2px;display:inline-block;" />` : ''}
+              <span>${escapeHTML(s.label || '')}</span>
+            </span>
+          `).join('')}</div>`
+        : '';
+
       const skillsCards = (appState.skillCategories || []).map(cat => {
         const catSkills = (appState.skills || []).filter(s => s.category === cat.id);
+        const catIconSpec = cat.customIcon ? inferIconSpecFromRaw(cat.customIcon) : null;
+        const catIconImg = (catIconSpec && catIconSpec.type === 'image' && catIconSpec.value)
+          ? `<img src="${escapeHTML(catIconSpec.value)}" alt="" style="width:18px;height:18px;object-fit:contain;border-radius:4px;vertical-align:middle;margin-${isEn ? 'right' : 'left'}:6px;" />`
+          : '';
         return `
           <td style="width:49%;vertical-align:top;padding:10px 12px;border:1px solid #DCE4E4;border-radius:8px;background:#FFFFFF;">
-            <strong style="display:block;font-size:12.5px;color:#151E1E;margin-bottom:8px;">${escapeHTML(getLocalizedField('skillCategories', cat.id, 'title', cat.title))}</strong>
+            <strong style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:#151E1E;margin-bottom:8px;">${catIconImg}<span>${escapeHTML(getLocalizedField('skillCategories', cat.id, 'title', cat.title))}</span></strong>
             ${catSkills.map(sk => {
               const skName = (isEn && EN_TRANSLATIONS.skills[sk.id]) ? EN_TRANSLATIONS.skills[sk.id] : sk.name;
               const s10 = getSkillOutOf10(sk.level);
               const pct = Math.min(100, Math.max(5, Math.round(s10 * 10)));
               const rem = 100 - pct;
+              const skIconHtml = sk.customIcon
+                ? `<img src="${escapeHTML(sk.customIcon)}" alt="" style="width:17px;height:17px;object-fit:contain;border-radius:4px;vertical-align:middle;margin-${isEn ? 'right' : 'left'}:6px;border:1px solid #DCE4E4;padding:1px;background:#FFFFFF;" />`
+                : '';
               return `
                 <div style="margin-bottom:9px;">
                   <table style="width:100%;border-collapse:collapse;margin-bottom:3px;">
                     <tr>
-                      <td style="font-size:11px;font-weight:700;color:#151E1E;">${escapeHTML(skName)}</td>
-                      <td dir="ltr" style="font-size:11px;font-weight:800;color:#2D8883;text-align:${isEn ? 'right' : 'left'};white-space:nowrap;">${s10} / 10</td>
+                      <td style="font-size:11px;font-weight:700;color:#151E1E;">${skIconHtml}<span style="vertical-align:middle;">${escapeHTML(skName)}</span></td>
+                      <td dir="ltr" style="font-size:11px;font-weight:800;color:${pdfPrimary};text-align:${isEn ? 'right' : 'left'};white-space:nowrap;">${s10} / 10</td>
                     </tr>
                   </table>
                   <table style="width:100%;border-collapse:collapse;border:1px solid #DCE4E4;">
                     <tr>
-                      <td style="width:${pct}%;height:9px;background-color:#2D8883;padding:0;"></td>
-                      ${rem > 0 ? `<td style="width:${rem}%;height:9px;background-color:#E8F4F3;padding:0;"></td>` : ''}
+                      <td style="width:${pct}%;height:9px;background-color:${pdfPrimary};padding:0;"></td>
+                      ${rem > 0 ? `<td style="width:${rem}%;height:9px;background-color:${pdfPrimarySoft};padding:0;"></td>` : ''}
                     </tr>
                   </table>
                 </div>
@@ -7692,6 +7834,7 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
               <h1 style="font-family:Cairo,sans-serif;font-size:21px;font-weight:900;margin:0;color:#151E1E;">${escapeHTML(name)}</h1>
               <div style="color:#2D8883;font-weight:800;font-size:13px;margin:4px 0;">${escapeHTML(headline)}</div>
               <div style="font-size:11px;color:#526362;" dir="ltr">${escapeHTML(c.email || '')} • ${escapeHTML(c.phone || '')} • ${escapeHTML(locText)}</div>
+              ${socialBadgesHtml}
             </td>
           </tr>
         </table>
@@ -7714,7 +7857,16 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
         if (document.fonts && document.fonts.ready) {
           await document.fonts.ready;
         }
-        await new Promise(r => setTimeout(r, 250));
+        const pdfImgs = Array.from(pdfSheet.querySelectorAll('img'));
+        await Promise.all(pdfImgs.map(im => {
+          if (im.complete && im.naturalWidth > 0) return Promise.resolve();
+          return new Promise(res => {
+            im.onload = res;
+            im.onerror = res;
+            setTimeout(res, 1500);
+          });
+        }));
+        await new Promise(r => setTimeout(r, 180));
 
         try { await window.PortfolioCore.ensureHtml2PdfLoaded(); } catch (e) {}
         if (typeof window.html2pdf === 'function') {
@@ -7748,7 +7900,10 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
       const aboutTitleEl = document.getElementById('cv-print-about-title');
       const aboutTextEl = document.getElementById('cv-print-about-text');
 
-      if (img) img.src = p.avatar || '';
+      if (img) {
+        if (p.avatar) { img.src = p.avatar; img.style.display = ''; }
+        else { img.removeAttribute('src'); img.style.display = 'none'; }
+      }
       if (nameEl) nameEl.textContent = getLocalizedField('profile', null, 'brandName', p.brandName);
       if (headEl) headEl.textContent = getLocalizedField('profile', null, 'headline', p.headline);
       if (contEl) contEl.textContent = `${c.email || ''}  •  ${c.phone || ''}  •  ${currentLang === 'en' ? tUI('', 'locationVal') : (c.location || '')}`;
@@ -7808,7 +7963,7 @@ const firebaseConfig = window.PORTFOLIO_FIREBASE_CONFIG;
               const skName = (isEn && EN_TRANSLATIONS.skills[sk.id]) ? EN_TRANSLATIONS.skills[sk.id] : sk.name;
               return `
                 <div style="margin-bottom:8px;">
-                  <div class="row-between" style="font-size:12px;"><span>${escapeHTML(skName)}</span><span dir="ltr">${getSkillOutOf10(sk.level)} / 10</span></div>
+                  <div class="row-between" style="font-size:12px;"><span style="display:inline-flex;align-items:center;gap:6px;">${sk.customIcon ? `<img src="${escapeHTML(sk.customIcon)}" alt="" style="width:16px;height:16px;object-fit:contain;border-radius:3px;" />` : ''}<span>${escapeHTML(skName)}</span></span><span dir="ltr">${getSkillOutOf10(sk.level)} / 10</span></div>
                   <div class="bar-bg"><div class="bar-fill" style="width:${Math.min(100, getSkillOutOf10(sk.level) * 10)}%"></div></div>
                 </div>
               `;
