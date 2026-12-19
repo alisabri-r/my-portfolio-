@@ -393,7 +393,7 @@
 
     // Keep controls awake while hovering interactive floating UI
     modal.addEventListener('pointerover', function (e) {
-      state.hoveringUI = !!(e.target && e.target.closest('.cinema-topbar, .cinema-dock-wrapper, .cinema-video-controls, .cinema-nav-arrow, #lightbox-other-projects-aside, #lightbox-details-panel, .cinema-mobile-bar'));
+      state.hoveringUI = !!(e.target && e.target.closest('.cinema-topbar, .cinema-bottom-stack, .cinema-dock-wrapper, .cinema-video-controls, .cinema-nav-arrow, #lightbox-other-projects-aside, #lightbox-details-panel, .cinema-mobile-bar'));
       if (state.hoveringUI) modal.classList.remove('cinema-ui-idle');
     }, { passive: true });
 

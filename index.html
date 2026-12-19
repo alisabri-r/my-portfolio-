@@ -1064,25 +1064,28 @@
         </button>
       </div>
 
-      <!-- شريط المصغّرات السفلي الزجاجي العائم (Dock) -->
-      <div id="lb-dock-wrapper" class="cinema-dock-wrapper">
-        <div id="lightbox-thumbnails" class="cinema-glass"></div>
-      </div>
+      <!-- المنطقة السفلية المرتبة عمودياً بدون تداخل (المصغّرات + شريط الجوال) -->
+      <div class="cinema-bottom-stack">
+        <!-- شريط المصغّرات السفلي الزجاجي العائم (Dock) -->
+        <div id="lb-dock-wrapper" class="cinema-dock-wrapper">
+          <div id="lightbox-thumbnails" class="cinema-glass"></div>
+        </div>
 
-      <!-- شريط الإجراءات السفلي المدمج للجوال -->
-      <div class="cinema-mobile-bar cinema-glass">
-        <button type="button" id="lb-mob-info-btn" onclick="window.CinemaViewer && window.CinemaViewer.toggleInfoPanel()" class="cinema-glass-btn">
-          <i data-lucide="info" class="w-4 h-4"></i>
-          <span>التفاصيل</span>
-        </button>
-        <button type="button" id="lb-mob-projects-btn" onclick="window.CinemaViewer && window.CinemaViewer.toggleProjectsDrawer()" class="cinema-glass-btn">
-          <i data-lucide="layout-grid" class="w-4 h-4"></i>
-          <span>المشاريع</span>
-        </button>
-        <button type="button" onclick="inquireCurrentLightboxProject()" class="cinema-glass-btn is-active">
-          <i data-lucide="sparkles" class="w-4 h-4"></i>
-          <span>اطلب مشابهاً</span>
-        </button>
+        <!-- شريط الإجراءات السفلي المدمج للجوال -->
+        <div class="cinema-mobile-bar cinema-glass">
+          <button type="button" id="lb-mob-info-btn" onclick="window.CinemaViewer && window.CinemaViewer.toggleInfoPanel()" class="cinema-glass-btn">
+            <i data-lucide="info" class="w-4 h-4"></i>
+            <span>التفاصيل</span>
+          </button>
+          <button type="button" id="lb-mob-projects-btn" onclick="window.CinemaViewer && window.CinemaViewer.toggleProjectsDrawer()" class="cinema-glass-btn">
+            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            <span>المشاريع</span>
+          </button>
+          <button type="button" onclick="inquireCurrentLightboxProject()" class="cinema-glass-btn is-active">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span>اطلب مشابهاً</span>
+          </button>
+        </div>
       </div>
 
       <!-- بطاقة تفاصيل المشروع الزجاجية العائمة -->
